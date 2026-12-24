@@ -4,6 +4,9 @@ extends Resource
 ## What the player owns: money, materials, items, the enchantments they know, and the
 ## commissions they have taken on.
 
+## Days a collected commission is kept, counting back from today
+const COMMISSION_HISTORY_DAYS := 28
+
 @export var money: int = 0
 @export var material_inventory: Dictionary[EnchantmentMaterialDefinition, int] = {}
 @export var items: Array[ItemInstance] = []
@@ -56,3 +59,13 @@ func spend(amount: int) -> bool:
 		return false
 	money -= amount
 	return true
+
+
+## Drops commissions collected more than COMMISSION_HISTORY_DAYS days before `today`, so saves
+## don't grow forever. Commissions not yet collected are always kept.
+func forget_old_commissions(today: int) -> void:
+	var kept: Array[Commission] = []
+	for c in commissions:
+		if not c.collected or today - c.collected_on() <= COMMISSION_HISTORY_DAYS:
+			kept.append(c)
+	commissions = kept

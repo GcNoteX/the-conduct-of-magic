@@ -123,6 +123,7 @@ func is_day_over() -> bool:
 
 func start_next_day() -> void:
 	day_number += 1
+	player.forget_old_commissions(day_number)
 	_start_day()
 	SaveManager.autosave(to_save())
 
@@ -157,6 +158,7 @@ func to_save() -> SaveGame:
 func load_game(game: SaveGame) -> void:
 	_open_player(game.player)
 	day_number = game.day_number
+	player.forget_old_commissions(day_number)
 	plan = schedule.plan_for(day_number)
 	time_left = {
 		ShopSide.COUNTER: game.counter_seconds_left,

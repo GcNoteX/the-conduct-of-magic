@@ -14,6 +14,8 @@ enum Progress { MISSING, PLANNED, DONE }
 @export var collected: bool = false
 ## What the customer paid on collecting it
 @export var paid: int = 0
+## The day it was collected, counting from 1. 0 in saves from before it was kept.
+@export var collected_day: int = 0
 
 
 static func create(v: CustomerVisit, inst: ItemInstance, day_number: int) -> Commission:
@@ -22,6 +24,12 @@ static func create(v: CustomerVisit, inst: ItemInstance, day_number: int) -> Com
 	c.item = inst
 	c.accepted_day = day_number
 	return c
+
+
+## The day it was collected. Saves from before the day was kept count it as the day after it
+## was accepted.
+func collected_on() -> int:
+	return collected_day if collected_day > 0 else accepted_day + 1
 
 
 ## The customer is back to collect on this day
@@ -85,9 +93,10 @@ func payout() -> int:
 
 ## Hands the item back to the customer, who pays the payout; returns what they paid. Materials
 ## still planned on the item go back to the player rather than leaving with it.
-func collect(player: Player) -> int:
+func collect(player: Player, day_number: int = 0) -> int:
 	paid = payout()
 	collected = true
+	collected_day = day_number
 	player.money += paid
 	if item.enchantment_graph_state != null:
 		var held := item.enchantment_graph_state.drop_plans()
