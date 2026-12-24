@@ -412,6 +412,8 @@ func _button(parent: Control, label: String, action: Callable, variation: String
 	b.text = label
 	b.theme_type_variation = variation
 	b.custom_minimum_size = Vector2(220, 64)
+	# Unfocusable, so Space or Enter after a click doesn't accept the next customer unseen
+	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
