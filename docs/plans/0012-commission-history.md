@@ -1,4 +1,4 @@
-# 0009: Keep 28 days of collected commissions
+# 0012: Keep 28 days of collected commissions
 
 **Status:** Approved (2026-12-24)
 **Design doc:** none; this follows the long bot playtest finding that saves keep every commission ever taken. Gavin chose 28 days on 2026-12-24.
@@ -46,4 +46,4 @@ None beyond the 28 days, which he chose.
 A GUT test plays 40 days of collections and checks that only the last 28 days of collected commissions remain, that uncollected ones stay, and that a save and load keeps `collected_day`. The bot playtest's end-of-run "Commissions kept" column drops from thousands to under about 100.
 
 ## Steps
-1. One PR: the fields, the pruning, the tests, and this sheet as `docs/plans/0009-commission-history.md`.
+1. One PR: the fields, the pruning, the tests, and this sheet as `docs/plans/0012-commission-history.md`.
