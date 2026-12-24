@@ -185,8 +185,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
 	if key.keycode == KEY_R:
 		_rotate_held(-1 if key.shift_pressed else 1)
-	elif key.keycode == KEY_ESCAPE:
-		_cancel()
+	elif key.keycode == KEY_ESCAPE and (held_enchantment or is_drawing()):
+		# Escape puts down what's held; with nothing held it falls through to the pause menu
+		cancel()
+		get_viewport().set_input_as_handled()
 
 
 func mouse_left() -> void:
@@ -221,7 +223,7 @@ func _rotate_held(steps: int) -> void:
 		queue_redraw()
 
 
-func _cancel() -> void:
+func cancel() -> void:
 	held_enchantment = null
 	_path.clear()
 	_blocked_reason = ""
@@ -304,7 +306,7 @@ func _finish_path() -> void:
 
 func _on_right_pressed() -> void:
 	if held_enchantment or is_drawing():
-		_cancel()
+		cancel()
 		return
 	var key := _hover_key
 	if key != "" and board.node_material(key) and not board.node_placement(key).committed:
@@ -684,6 +686,17 @@ func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 	return true
 
 
+## A material sitting in a node of `radius`: its own art when the skin allows it and it has some,
+## otherwise a disc of its colour
+func _draw_material(mat: EnchantmentMaterialDefinition, pos: Vector2, radius: float) -> void:
+	var art := mat.inventory_sprite_normal if skin.material_art else null
+	if art == null:
+		draw_circle(pos, radius * skin.material_fill, mat.color, true, -1.0, true)
+		return
+	var corner := Vector2.ONE * radius * skin.material_art_size
+	draw_texture_rect(art, Rect2(pos - corner, corner * 2.0), false)
+
+
 ## Empty nodes show what they accept; filled nodes show their material and condition progress
 func _draw_enchantment_node(k: String) -> void:
 	var pos := _screen(k)
@@ -709,7 +722,7 @@ func _draw_enchantment_node(k: String) -> void:
 			var corner := Vector2(radius, radius)
 			draw_texture_rect(art, Rect2(pos - corner, corner * 2.0), false, tint)
 		if mat:
-			draw_circle(pos, radius * skin.material_fill, mat.color, true, -1.0, true)
+			_draw_material(mat, pos, radius)
 	var ring := COLOR_COMMITTED if p.committed else COLOR_FIXED_LINE
 	if mat and not p.committed:
 		ring = COLOR_ACTIVE if board.is_node_active(k) else COLOR_UNMET

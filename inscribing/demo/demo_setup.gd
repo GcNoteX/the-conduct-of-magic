@@ -1,19 +1,20 @@
 class_name DemoSetup
 extends Resource
 
-## What a test player starts the inscribing table with
+## What a player starts with: money, materials, items and the enchantments they know. The Day
+## uses day/demo/shop_start.tres; the test bench uses inscribing/demo/demo_setup.tres.
 
+@export var money: int = 0
 @export var materials: Dictionary[EnchantmentMaterialDefinition, int] = {}
 @export var items: Array[EnchantableItemDefinition] = []
 ## Items that arrive already carved. The player gets a copy of each.
 @export var carved_items: Array[ItemInstance] = []
 @export var enchantments: Array[Enchantment] = []
-## Length of the enchanting day for playtesting
-@export var day_length_seconds: float = 3600.0
 
 
 func create_player() -> Player:
 	var p := Player.new()
+	p.money = money
 	for m in materials:
 		p.add_material(m, materials[m])
 	for i in items.size():
@@ -27,3 +28,10 @@ func create_player() -> Player:
 		p.items.append(inst)
 	p.known_enchantments = enchantments.duplicate()
 	return p
+
+
+## The starting materials, in the order they are listed
+func shown_materials() -> Array[EnchantmentMaterialDefinition]:
+	var out: Array[EnchantmentMaterialDefinition] = []
+	out.assign(materials.keys())
+	return out
