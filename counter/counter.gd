@@ -139,7 +139,7 @@ func hand_back() -> void:
 		return
 	var wanted := c.visit.slip.enchantments.size()
 	var done := c.fulfilled_count()
-	var paid := c.collect(player)
+	var paid := c.collect(player, _day_number)
 	collections.append(c)
 	var who := c.visit.slip.customer_name
 	if done == wanted:
