@@ -36,5 +36,5 @@ Acceptance criteria:
 
 ## Known gaps
 - The music is generated placeholder audio, made by `tools/placeholder_audio/make_placeholder_music.py`. It is meant to be replaced.
-- There are no volume sliders yet. The Settings menu thread adds them, using these buses.
+- The Settings menu's Music and Sound effects sliders control these buses.
 - The day-over screen keeps the last side's music playing; it has no track of its own.
