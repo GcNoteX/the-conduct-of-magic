@@ -28,7 +28,7 @@ None beyond the 28 days, which he chose.
 |---|---|---|---|
 | Resource | `Commission` | Changed | New `collected_day`; `collect()` takes the day and sets it |
 | Resource | `Player` | Changed | New `forget_old_commissions(today)` and a `COMMISSION_HISTORY_DAYS := 28` constant |
-| Class | `Day` | Changed | Calls it in `start_next_day()`, and passes the day to `collect()` through the counter |
+| Class | `Day` | Changed | Calls it in `start_next_day()` and when loading a save |
 | Class | `Counter` | Changed | Passes the day number to `collect()` |
 
 ## Save data impact
@@ -40,7 +40,7 @@ None beyond the 28 days, which he chose.
 
 ## Risks
 - Something that later wants a longer history (a yearly ledger, reputation) would need the limit raised. Old data dropped before then can't come back.
-- An item must not be dropped while the player still holds it. Collected items have already left the player, so this holds; a test checks it.
+- An item must not be dropped while the player still holds it. Only collected commissions are dropped, and collecting already takes the item from the player, so this holds.
 
 ## How to see it working
 A GUT test plays 40 days of collections and checks that only the last 28 days of collected commissions remain, that uncollected ones stay, and that a save and load keeps `collected_day`. The bot playtest's end-of-run "Commissions kept" column drops from thousands to under about 100.
