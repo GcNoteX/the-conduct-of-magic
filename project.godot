@@ -15,9 +15,11 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 [application]
 
 config/name="The Conduct of Magic"
-run/main_scene="res://menus/main_menu.tscn"
+run/main_scene="res://menus/splash_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://placeholder_assets/icon.svg"
+boot_splash/show_image=false
+boot_splash/bg_color=Color(0.078431375, 0.047058824, 0.03137255, 1)
 
 [autoload]
 
@@ -28,6 +30,7 @@ PlayerManager="*res://globals/player_manager.gd"
 UtilityFunctions="*res://globals/UtilityFunctions.gd"
 EmapUpdateManager="*res://globals/emap_update_manager.gd"
 GameCalendar="*res://globals/game_calendar.gd"
+Settings="*res://globals/settings.gd"
 SaveManager="*res://globals/save_manager.gd"
 
 [display]
@@ -46,6 +49,10 @@ enabled=PackedStringArray("res://addons/devlog/plugin.cfg", "res://addons/gut/pl
 enchantment=""
 mapline=""
 mapnode=""
+
+[gui]
+
+theme/custom="res://ui/main_theme.tres"
 
 [input]
 
@@ -98,6 +105,11 @@ cursor_toggle_draw={
 cursor_toggle_emap_layout={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":67,"key_label":0,"unicode":99,"location":0,"echo":false,"script":null)
+]
+}
+toggle_settings={
+"deadzone": 0.2,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":0,"physical_keycode":4194341,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)
 ]
 }
 
