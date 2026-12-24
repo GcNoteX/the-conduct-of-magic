@@ -6,10 +6,11 @@ Needs numpy (pip install numpy) and ffmpeg with libvorbis on the PATH.
 
 Each loop is synthesised from scratch with a fixed random seed, so a re-run gives the same files.
 Notes that ring past the end of a loop are wrapped round to its start, so the loop is seamless.
-- counter_theme.ogg: a light folk tune for the shop counter. Plucked lute, recorder melody, bass and
-  a soft frame drum, in D major at 96 bpm, 16 bars.
-- table_theme.ogg: a calm, glassy loop for the inscribing table. Slow pads, a low drone and sparse
-  bells, in A minor at 66 bpm, 16 bars.
+Both are music box pieces, which Gavin picked: slow, chill and homey, with no drums.
+- counter_theme.ogg: the counter tune on a music box, with a gently rocking accompaniment and a
+  soft warm pad underneath, in D major at 72 bpm, 16 bars.
+- table_theme.ogg: a slower, sparser music box lullaby over a quiet pad, for the inscribing table,
+  in D major at 60 bpm, 16 bars.
 """
 
 import os
@@ -21,7 +22,8 @@ import numpy as np
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "..", "audio", "placeholder_music")
 RATE = 44100
-PEAK = 0.7  # final peak level, leaves headroom under the SFX
+TARGET_RMS = 0.06  # final loudness: quiet, so the music sits well under the SFX
+PEAK = 0.5  # hard ceiling for the loudest moments
 
 
 def midi_hz(note):
@@ -40,38 +42,6 @@ def envelope(n, attack, release):
     return env
 
 
-def pluck(freq, seconds, brightness=0.5, decay=0.996, rng=None):
-    """Karplus-Strong plucked string, computed a period at a time."""
-    period = max(int(RATE / freq), 2)
-    n = int(seconds * RATE)
-    out = np.zeros(n + period + 1)
-    noise = rng.uniform(-1.0, 1.0, period)
-    # Soften the excitation: a darker pluck has less high-frequency noise
-    for _ in range(int((1.0 - brightness) * 6)):
-        noise = 0.5 * (noise + np.roll(noise, 1))
-    out[:period] = noise
-    pos = period
-    while pos < n + 1:
-        end = min(pos + period, n + 1)
-        prev = out[pos - period : end - period]
-        prev_next = out[pos - period + 1 : end - period + 1]
-        out[pos:end] = decay * 0.5 * (prev + prev_next)
-        pos = end
-    sig = out[:n]
-    return sig * envelope(n, 0.002, 0.05)
-
-
-def recorder(freq, seconds):
-    """A breathy wind tone: sine plus soft harmonics, a gentle vibrato and a little breath noise."""
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    vib = 1.0 + 0.004 * np.sin(2 * np.pi * 5.2 * t) * np.clip(t / 0.3, 0.0, 1.0)
-    phase = 2 * np.pi * freq * np.cumsum(vib) / RATE
-    tone = np.sin(phase) + 0.25 * np.sin(2 * phase) + 0.08 * np.sin(3 * phase)
-    breath = np.random.default_rng(int(freq)).normal(0.0, 0.03, n)
-    return (tone + breath) * envelope(n, 0.04, min(0.12, seconds * 0.4))
-
-
 def pad(freq, seconds):
     """Three slightly detuned soft tones with slow swells."""
     n = int(seconds * RATE)
@@ -82,33 +52,6 @@ def pad(freq, seconds):
         sig += np.sin(2 * np.pi * f * t) + 0.15 * np.sin(4 * np.pi * f * t)
     tremolo = 1.0 + 0.08 * np.sin(2 * np.pi * 0.25 * t)
     return sig / 3.0 * tremolo * envelope(n, 1.6, 1.8)
-
-
-def bell(freq, seconds):
-    """FM bell: an inharmonic modulator whose depth fades with the note."""
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    decay = np.exp(-t * 2.2)
-    index = 2.5 * np.exp(-t * 3.0)
-    sig = np.sin(2 * np.pi * freq * t + index * np.sin(2 * np.pi * freq * 3.5 * t))
-    return sig * decay * envelope(n, 0.003, 0.2)
-
-
-def frame_drum(seconds=0.6):
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    freq = 55.0 + 70.0 * np.exp(-t * 25.0)
-    body = np.sin(2 * np.pi * np.cumsum(freq) / RATE) * np.exp(-t * 7.0)
-    slap = np.random.default_rng(7).normal(0.0, 1.0, n) * np.exp(-t * 60.0) * 0.15
-    return body + slap
-
-
-def shaker(seconds=0.09):
-    n = int(seconds * RATE)
-    t = np.arange(n) / RATE
-    noise = np.random.default_rng(11).normal(0.0, 1.0, n)
-    noise = noise - np.roll(noise, 1)  # brighter
-    return noise * np.exp(-t * 45.0) * envelope(n, 0.01, 0.02)
 
 
 class Track:
@@ -125,14 +68,21 @@ class Track:
         self.buf[start:end] += sig[: end - start] * gain
 
     def render(self):
+        """The loop with its tail wrapped to the start, before any mastering."""
         loop = self.buf[: self.length].copy()
         tail = self.buf[self.length :]
         loop[: len(tail)] += tail
-        loop -= loop.mean()
-        return loop / np.max(np.abs(loop)) * PEAK
+        return loop
 
 
-# --- Counter: D major, 96 bpm ------------------------------------------------------------------
+def finish(loop):
+    """Sets the loop to TARGET_RMS, softly limiting any peaks above PEAK."""
+    loop = loop - loop.mean()
+    loop *= TARGET_RMS / np.sqrt(np.mean(loop**2))
+    return np.tanh(loop / PEAK) * PEAK
+
+
+# --- Tune: D major, shared by both loops ----------------------------------------------------------
 
 D, E, Fs, G, A, B, Cs = 62, 64, 66, 67, 69, 71, 73
 REST = None
@@ -178,76 +128,84 @@ COUNTER_MELODY = [
 ]
 
 
-def make_counter():
-    rng = np.random.default_rng(1)
-    track = Track(bpm=96, bars=len(COUNTER_CHORDS))
-    for bar, (root, third, fifth) in enumerate(COUNTER_CHORDS):
+# --- Music box ----------------------------------------------------------------------------------
+
+
+def tine(freq, seconds=2.5):
+    """A music box tine: a sine with quickly fading inharmonic overtones and a tiny pluck click."""
+    t = np.arange(int(seconds * RATE)) / RATE
+    sig = (
+        np.sin(2 * np.pi * freq * t)
+        + 0.3 * np.sin(2 * np.pi * freq * 3.01 * t) * np.exp(-t * 5)
+        + 0.1 * np.sin(2 * np.pi * freq * 5.4 * t) * np.exp(-t * 10)
+    )
+    click = np.random.default_rng(int(freq)).normal(0.0, 1.0, len(t)) * np.exp(-t * 500) * 0.12
+    return (sig * np.exp(-t * 1.4) + click) * envelope(len(t), 0.0005, 0.1)
+
+
+def lowpass(sig, cutoff):
+    spec = np.fft.rfft(sig)
+    f = np.fft.rfftfreq(len(sig), 1.0 / RATE)
+    spec /= np.sqrt(1.0 + (f / cutoff) ** 4)
+    return np.fft.irfft(spec, len(sig))
+
+
+def reverb(loop, seconds, wet, seed=5):
+    """A decaying-noise reverb applied by circular convolution, so the tail wraps and the loop stays
+    seamless."""
+    n = len(loop)
+    t = np.arange(int(seconds * RATE)) / RATE
+    ir = np.random.default_rng(seed).normal(0.0, 1.0, len(t)) * np.exp(-t * 6.9 / seconds)
+    ir = lowpass(ir, 4500)
+    ir /= np.sqrt(np.sum(ir**2))
+    padded = np.zeros(n)
+    padded[: min(len(ir), n)] = ir[:n]
+    return loop + wet * np.fft.irfft(np.fft.rfft(loop) * np.fft.rfft(padded), n)
+
+
+def music_box_loop(track, chords, melody, rocking, pad_gain):
+    """Lays the melody an octave up on tines over a rocking broken chord and a soft pad."""
+    for bar, (root, third, fifth) in enumerate(chords):
         start = bar * 4
-        # Lute: eighth-note arpeggio over the chord
-        pattern = [root, fifth, root + 12, third + 12, fifth, root + 12, third + 12, fifth + 12]
-        for i, note in enumerate(pattern):
-            accent = 1.0 if i % 2 == 0 else 0.75
-            track.add(pluck(midi_hz(note), 1.6, 0.55, 0.995, rng), start + i * 0.5, 0.22 * accent)
-        # Bass on beats 1 and 3
-        for beat in (0, 2):
-            track.add(pluck(midi_hz(root - 12), 2.0, 0.2, 0.998, rng), start + beat, 0.35)
-        # Frame drum on 1 and 3, a lighter tap on the "and" of 4; shaker on the off-beats
-        track.add(frame_drum(), start, 0.32)
-        track.add(frame_drum(), start + 2, 0.24)
-        track.add(frame_drum(), start + 3.5, 0.12)
-        for i in range(4):
-            track.add(shaker(), start + i + 0.5, 0.05)
-    # Recorder melody, sitting back from the lute in the second half
-    for bar, notes in enumerate(COUNTER_MELODY):
+        for i, note in enumerate(rocking(root, third, fifth)):
+            track.add(tine(midi_hz(note)), start + i, 0.09 if i else 0.11)
+        for note in (root, third + 12):
+            track.add(pad(midi_hz(note), 4 * track.beat + 1.0), start - 0.25 if bar else start, pad_gain)
+    for bar, notes in enumerate(melody):
         at = bar * 4.0
-        gain = 0.16 if bar < 8 else 0.13
         for note, beats in notes:
             if note is not None:
-                track.add(recorder(midi_hz(note), beats * track.beat * 0.95), at, gain)
+                track.add(tine(midi_hz(note + 12), 3.0), at, 0.16)
             at += beats
-    return track.render()
+    return finish(reverb(lowpass(track.render(), 6000), 2.8, 0.4))
 
 
-# --- Table: A minor, 66 bpm --------------------------------------------------------------------
-
-TABLE_CHORDS = [
-    # One chord per two bars, voiced around octave 3-4
-    (57, 60, 64, 67),  # Am7
-    (53, 57, 60, 64),  # Fmaj7
-    (48, 55, 60, 64),  # C
-    (55, 59, 62, 67),  # G
-    (57, 60, 64, 69),  # Am
-    (53, 57, 60, 65),  # F
-    (50, 57, 62, 65),  # Dm
-    (52, 56, 59, 64),  # E
-]
-PENTATONIC = [69, 72, 74, 76, 79, 81, 84, 86, 88]  # A minor pentatonic, octaves 5 and 6
+def make_counter():
+    track = Track(bpm=72, bars=len(COUNTER_CHORDS), tail_seconds=5.0)
+    return music_box_loop(
+        track,
+        COUNTER_CHORDS,
+        COUNTER_MELODY,
+        lambda r, t, f: [r + 12, f + 12, t + 24, f + 12],
+        0.05,
+    )
 
 
 def make_table():
-    rng = np.random.default_rng(2)
-    track = Track(bpm=66, bars=len(TABLE_CHORDS) * 2, tail_seconds=6.0)
-    chord_beats = 8
-    for i, chord in enumerate(TABLE_CHORDS):
-        start = i * chord_beats
-        seconds = (chord_beats + 1.0) * track.beat  # overlap so the swells cross-fade
-        for note in chord:
-            track.add(pad(midi_hz(note), seconds), start - 0.5 if i else start, 0.14)
-        # Low drone on A, renewed every chord so it never runs dry
-        track.add(pad(midi_hz(45), seconds), start, 0.10)
-    # Sparse bells, a phrase every bar, avoiding the E chord's clash with G and C
-    for bar in range(len(TABLE_CHORDS) * 2):
-        chord = TABLE_CHORDS[bar // 2]
-        allowed = [n for n in PENTATONIC if (n % 12) in {c % 12 for c in chord} or n % 12 in (2, 9)]
-        if bar // 2 == 7:
-            allowed = [n for n in PENTATONIC if n % 12 in (4, 9)] + [80, 83]  # E, A, G#, B
-        beat = 0.0
-        while beat < 4.0:
-            if rng.random() < 0.55:
-                note = int(rng.choice(allowed))
-                track.add(bell(midi_hz(note), 3.0), bar * 4 + beat, 0.10 * rng.uniform(0.6, 1.0))
-            beat += float(rng.choice([1.0, 1.5, 2.0]))
-    return track.render()
+    # A slower lullaby: the counter's chords with a sparser tune that keeps only each bar's
+    # first note and its longest note, so it breathes more
+    melody = []
+    for notes in COUNTER_MELODY:
+        sounding = [(n, b) for n, b in notes if n is not None]
+        first = sounding[0]
+        longest = max(sounding[1:], key=lambda nb: nb[1]) if len(sounding) > 1 else None
+        bar = [(first[0], 2)]
+        bar.append((longest[0] - 12 if longest else None, 2))
+        melody.append(bar)
+    track = Track(bpm=60, bars=len(COUNTER_CHORDS), tail_seconds=6.0)
+    return music_box_loop(
+        track, COUNTER_CHORDS, melody, lambda r, t, f: [r + 12, t + 12, f + 12, t + 12], 0.07
+    )
 
 
 def write_ogg(name, samples):

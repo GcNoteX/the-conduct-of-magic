@@ -8,7 +8,7 @@ extends Node
 const SILENT := 0.0001
 
 @export_range(0.0, 5.0) var fade_seconds: float = 1.5
-@export_range(-40.0, 6.0) var volume_db: float = -8.0
+@export_range(-40.0, 6.0) var volume_db: float = -12.0
 
 var _players: Array[AudioStreamPlayer] = []
 var _current: int = 0
