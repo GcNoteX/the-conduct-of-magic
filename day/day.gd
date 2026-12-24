@@ -6,8 +6,9 @@ extends Control
 ## the clock; the counter comes first, and the day ends when the last side runs out of time.
 ## The inactive side is hidden and paused, so it picks up exactly where it stopped.
 ## Debug builds can jump between sides with the dev_switch_side action, whatever the plan says,
-## and run out the active side's time with dev_end_side.
-## Escape or the Menu button opens the pause menu, which can save the run.
+## and run out the active side's time with dev_end_side. Each side has its own music, which
+## cross-fades when the side changes. Escape or the Menu button opens the pause menu, which can
+## save the run.
 
 enum ShopSide { COUNTER, INSCRIBING }
 
@@ -20,8 +21,10 @@ const SIDE_NAMES: Dictionary[ShopSide, String] = {
 	ShopSide.INSCRIBING: "Inscribing",
 }
 
-@export var setup: DemoSetup = preload("res://inscribing/demo/demo_setup.tres")
+@export var setup: DemoSetup = preload("res://day/demo/shop_start.tres")
 @export var schedule: DaySchedule = preload("res://day/demo/demo_schedule.tres")
+@export var counter_music: AudioStream
+@export var table_music: AudioStream
 
 var player: Player
 var day_number: int = 1
@@ -37,6 +40,7 @@ var _pause_menu: PauseMenu
 
 @onready var counter: Counter = $Sides/Counter
 @onready var table: InscribingTable = $Sides/InscribingTable
+@onready var music: MusicPlayer = $Music
 
 
 func _ready() -> void:
@@ -106,8 +110,10 @@ func switch_to(new_side: ShopSide) -> void:
 		node.process_mode = Node.PROCESS_MODE_INHERIT if s == side else Node.PROCESS_MODE_DISABLED
 	if side == ShopSide.COUNTER:
 		counter.resume()
+		music.play(counter_music)
 	else:
 		table.resume()
+		music.play(table_music)
 	_refresh_clock()
 
 
@@ -284,8 +290,19 @@ func _refresh_clock() -> void:
 	if side == ShopSide.COUNTER and time_left.get(ShopSide.INSCRIBING, 0.0) > 0.0:
 		text += " · then inscribing"
 	if OS.is_debug_build():
-		text += "      (dev: F2 switches sides, F3 ends this side)"
+		text += (
+			"      (dev: %s switches sides, %s ends this side)"
+			% [_key_name(DEV_SWITCH_ACTION), _key_name(DEV_END_SIDE_ACTION)]
+		)
 	_clock_label.text = text
+
+
+## The key bound to an action in the Input Map, such as "F2"
+func _key_name(action: StringName) -> String:
+	for event in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return (event as InputEventKey).as_text_physical_keycode()
+	return "?"
 
 
 func _build_ui() -> void:
@@ -355,7 +372,7 @@ func _on_quit_requested(to_desktop: bool) -> void:
 	if to_desktop:
 		get_tree().quit()
 	else:
-		SaveManager.quit_to_main_menu()
+		SaveManager.open_main_menu()
 
 
 func _on_pause_menu_closed() -> void:
