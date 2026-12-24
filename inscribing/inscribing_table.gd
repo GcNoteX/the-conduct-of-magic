@@ -83,9 +83,10 @@ var _legend: RichTextLabel
 var _name_key: Label
 var _overview: ItemOverview
 ## Each item's commission, so the table doesn't scan every commission ever taken on each refresh.
-## Rebuilt when the number of commissions changes.
+## Rebuilt when the commissions change: a new one is added or old ones are dropped.
 var _commission_of_item: Dictionary[ItemInstance, Commission] = {}
 var _commissions_indexed: int = -1
+var _last_commission_indexed: Commission = null
 
 
 func _ready() -> void:
@@ -621,12 +622,14 @@ func _set_message(t: String) -> void:
 #
 ## The open commission this item was left for, or null for the player's own items
 func _commission_for(inst: ItemInstance) -> Commission:
-	if _commissions_indexed != player.commissions.size():
+	var last: Commission = player.commissions.back() if not player.commissions.is_empty() else null
+	if _commissions_indexed != player.commissions.size() or _last_commission_indexed != last:
 		_commission_of_item.clear()
 		for c in player.commissions:
 			if not c.collected:
 				_commission_of_item[c.item] = c
 		_commissions_indexed = player.commissions.size()
+		_last_commission_indexed = last
 	var c: Commission = _commission_of_item.get(inst)
 	return c if c != null and not c.collected else null
 

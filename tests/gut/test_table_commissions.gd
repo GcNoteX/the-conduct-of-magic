@@ -54,3 +54,13 @@ func test_many_old_commissions_dont_confuse_it() -> void:
 	var c := _take(false)
 	assert_eq(_table._commission_for(c.item), c)
 	assert_null(_table._commission_for(_player.commissions[0].item))
+
+
+func test_dropping_old_commissions_then_taking_new_ones_is_noticed() -> void:
+	var old := _take(true)
+	var first := _take(false)
+	assert_eq(_table._commission_for(first.item), first)
+	_player.commissions.erase(old)
+	var second := _take(false)
+	assert_eq(_player.commissions.size(), 2, "the same count as before")
+	assert_eq(_table._commission_for(second.item), second, "the new commission is found")
