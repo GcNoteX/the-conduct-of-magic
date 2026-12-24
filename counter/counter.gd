@@ -19,6 +19,8 @@ const SFX_ERROR := &"error"
 const CUSTOMER_ART := preload("res://placeholder_assets/human.png")
 const WOOD_ART := preload("res://counter/art/counter_wood.png")
 const SIDE_WIDTH := 600.0
+## How big an item's icon is drawn on the counter
+const ITEM_ICON_SIZE := 64
 const PORTRAIT_HEIGHT := 220.0
 const ID_TINT := Color("dce8f4")
 const PERMIT_TINT := Color("e2f0d6")
@@ -60,6 +62,7 @@ var _supplier: SupplierPanel
 
 
 func _ready() -> void:
+	Settings.register_theme(theme)
 	_build_ui()
 
 
@@ -72,17 +75,28 @@ func open(p: Player) -> void:
 ## Lines up the day's customers: those back to collect first, then the new ones. Anyone still
 ## waiting from before has left, and a collector who left comes back the next day.
 func open_day(day_number: int) -> void:
+	resume_day(day_number, [], [])
+
+
+## Lines the day up again part way through, as a loaded save left it: the calls already made and
+## the commissions already collected today. Customers already decided don't come back.
+func resume_day(
+	day_number: int, decided: Array[CounterDecision], collected: Array[Commission]
+) -> void:
 	_day_number = day_number
-	decisions.clear()
-	collections.clear()
+	decisions = decided.duplicate()
+	collections = collected.duplicate()
 	_returns.clear()
 	if player != null:
 		for c in player.commissions:
 			if c.is_due(day_number):
 				_returns.append(c)
+	var seen: Array[CustomerVisit] = []
+	for d in decisions:
+		seen.append(d.visit)
 	_queue.clear()
 	for v in visits:
-		if v.day == day_number:
+		if v.day == day_number and v not in seen:
 			_queue.append(v)
 	_status_label.text = ""
 	_refresh_rules()
@@ -245,13 +259,23 @@ func _show_current() -> void:
 	else:
 		_permit_text.text = "[i]No permit shown[/i]"
 	_item_text.text = (
-		"[b]On the counter[/b]\n%s" % (slip.item.display_name if slip.item else "Nothing")
+		"[b]On the counter[/b]\n%s%s"
+		% [_item_art(slip.item), slip.item.display_name if slip.item else "Nothing"]
 	)
+
+
+## The item's icon as BBCode, followed by a space, or nothing when it has no icon
+func _item_art(item: ItemDefinition) -> String:
+	if item == null or item.inventory_sprite_normal == null:
+		return ""
+	return "[img=%d]%s[/img] " % [ITEM_ICON_SIZE, item.inventory_sprite_normal.resource_path]
 
 
 ## The item being collected, each enchantment asked for ticked or crossed, and the payout
 func _return_text(c: Commission) -> String:
-	var text := "[b]Their %s[/b]\n" % InscriptionBoard.item_name(c.item)
+	var text := (
+		"%s[b]Their %s[/b]\n" % [_item_art(c.item.definition), InscriptionBoard.item_name(c.item)]
+	)
 	var done := c.fulfilled()
 	for i in done.size():
 		var e := c.visit.slip.enchantments[i]

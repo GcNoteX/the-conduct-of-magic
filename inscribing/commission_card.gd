@@ -5,7 +5,7 @@ extends PanelContainer
 ## for, each enchantment they asked for (committed, planned or not started), the offer and what
 ## they would pay if they collected the item now.
 
-const THEME := preload("res://counter/counter_theme.tres")
+const THEME := preload("res://ui/main_theme.tres")
 const DONE_COLOR := "#2f7a3a"
 const PLANNED_COLOR := "#8a6a1c"
 const MISSING_COLOR := "#a03028"

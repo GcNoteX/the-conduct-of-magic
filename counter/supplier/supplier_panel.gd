@@ -98,8 +98,11 @@ func refresh() -> void:
 		child.queue_free()
 	for m in catalogue.materials():
 		var icon := TextureRect.new()
-		icon.texture = STONE_ART
-		icon.self_modulate = m.color
+		if m.inventory_sprite_normal:
+			icon.texture = m.inventory_sprite_normal
+		else:
+			icon.texture = STONE_ART
+			icon.self_modulate = m.color
 		icon.custom_minimum_size = Vector2(40, 40)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
