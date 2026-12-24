@@ -87,6 +87,11 @@ var _legend: RichTextLabel
 ## The Disenchant-mode key to node names, above the board
 var _name_key: Label
 var _overview: ItemOverview
+## Each item's commission, so the table doesn't scan every commission ever taken on each refresh.
+## Rebuilt when the commissions change: a new one is added or old ones are dropped.
+var _commission_of_item: Dictionary[ItemInstance, Commission] = {}
+var _commissions_indexed: int = -1
+var _last_commission_indexed: Commission = null
 var _commission_card: CommissionCard
 var _supplier_button: Button
 ## A dimmer over the table holding the supplier while it is open
@@ -109,6 +114,7 @@ func _process(_delta: float) -> void:
 ## Starts the table on this player's items, opening the first one
 func open(p: Player, shown_materials: Array[EnchantmentMaterialDefinition]) -> void:
 	player = p
+	_commissions_indexed = -1
 	material_order = shown_materials
 	board = null
 	_view.board = null
@@ -664,10 +670,16 @@ func _set_message(t: String) -> void:
 #
 ## The open commission this item was left for, or null for the player's own items
 func _commission_for(inst: ItemInstance) -> Commission:
-	for c in player.commissions:
-		if c.item == inst and not c.collected:
-			return c
-	return null
+	var last: Commission = player.commissions.back() if not player.commissions.is_empty() else null
+	if _commissions_indexed != player.commissions.size() or _last_commission_indexed != last:
+		_commission_of_item.clear()
+		for c in player.commissions:
+			if not c.collected:
+				_commission_of_item[c.item] = c
+		_commissions_indexed = player.commissions.size()
+		_last_commission_indexed = last
+	var c: Commission = _commission_of_item.get(inst)
+	return c if c != null and not c.collected else null
 
 
 func _item_name(inst: ItemInstance) -> String:
