@@ -39,13 +39,22 @@ const DISENCHANT_LEGEND := (
 	+ "Nodes show their names: M4 is magic node 4, Keen B is Keen's second node.\n"
 	+ "Hover a node or line for its runes."
 )
+## How much of the workbench shows around the leather mat, in pixels
+const MAT_INSET := 18
+## How big item icons are drawn in the item picker
+const ITEM_ICON_SIZE := 28
 const LAYOUT_NAMES: Array[String] = ["Sidebar", "Quick palette (hold Space)"]
+const COUNTER_THEME := preload("res://ui/main_theme.tres")
 
 ## Dev tool: prints whether carved items can be disenchanted. Tick Enabled on it to use it.
 @export var solvability_check: SolvabilityCheck
 ## The art the board is drawn with (sheet 0006)
 @export var board_skin: BoardSkin = preload("res://art/placeholder/board_skin.tres")
 ## Draw the board with board_skin's art; untick to compare with the flat drawing
+## The stones you can rush-order at the table; none hides the Supplier button
+@export var supplier_catalogue: SupplierCatalogue
+## Rush orders at the table cost the catalogue price times this, rounded up
+@export var supplier_markup: float = 1.5
 @export var use_art: bool = true:
 	set(value):
 		use_art = value
@@ -78,10 +87,16 @@ var _legend: RichTextLabel
 ## The Disenchant-mode key to node names, above the board
 var _name_key: Label
 var _overview: ItemOverview
+var _commission_card: CommissionCard
+var _supplier_button: Button
+## A dimmer over the table holding the supplier while it is open
+var _supplier_popup: PanelContainer
+var _supplier: SupplierPanel
 
 
 func _ready() -> void:
 	_build_ui()
+	_supplier_button.visible = supplier_catalogue != null
 	_build_overview()
 	_set_layout(Layout.SIDEBAR)
 
@@ -107,6 +122,8 @@ func open(p: Player, shown_materials: Array[EnchantmentMaterialDefinition]) -> v
 	if not player.items.is_empty():
 		_item_picker.select(0)
 		_open_item(0)
+	else:
+		_refresh_all()
 	if solvability_check:
 		solvability_check.check_items(player.items, player)
 
@@ -130,9 +147,40 @@ func resume() -> void:
 
 ## Called before the table is frozen: puts down whatever the player is holding
 func suspend() -> void:
+	close_supplier()
 	_view.cancel()
 	get_viewport().gui_cancel_drag()
 	_tooltip.visible = false
+
+
+## Opens the supplier over the table, at the rush-order markup
+func open_supplier() -> void:
+	if player == null or supplier_catalogue == null:
+		return
+	_supplier.open(
+		player,
+		supplier_catalogue,
+		supplier_markup,
+		"Rush order (+%d%%)" % roundi((supplier_markup - 1.0) * 100.0)
+	)
+	_supplier_popup.visible = true
+
+
+func close_supplier() -> void:
+	if _supplier_popup:
+		_supplier_popup.visible = false
+
+
+## Buys one stone at the table's price; returns whether the player could afford it
+func buy(m: EnchantmentMaterialDefinition) -> bool:
+	if _supplier.player == null:
+		_supplier.open(player, supplier_catalogue, supplier_markup, "")
+	return _supplier.buy(m)
+
+
+func _on_supplier_purchased(_m: EnchantmentMaterialDefinition, _price: int) -> void:
+	_refresh_cards()
+	_refresh_commit()
 
 
 #
@@ -258,6 +306,10 @@ func _input(event: InputEvent) -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if _supplier_popup.visible and event.is_action_pressed(&"ui_cancel"):
+		close_supplier()
+		get_viewport().set_input_as_handled()
+		return
 	if _handle_overview_key(event as InputEventKey):
 		return
 	if _layout and _layout.handle_key(event as InputEventKey):
@@ -371,7 +423,12 @@ func _refresh_items() -> void:
 		var carved := inst.carved_effects() != "nothing"
 		var commission := _commission_for(inst)
 		var for_whom := " for %s" % commission.visit.slip.customer_name if commission else ""
-		_item_picker.add_item(_item_name(inst) + for_whom + ("  (carved)" if carved else ""))
+		var label := _item_name(inst) + for_whom + ("  (carved)" if carved else "")
+		var icon := inst.definition.inventory_sprite_normal if inst.definition else null
+		if icon:
+			_item_picker.add_icon_item(icon, label)
+		else:
+			_item_picker.add_item(label)
 	var open_index := player.items.find(board.item) if board else -1
 	if open_index >= 0:
 		_item_picker.select(open_index)
@@ -419,16 +476,16 @@ func _on_card_double_clicked(payload: Resource) -> void:
 
 
 func _refresh_item_panel() -> void:
+	_commission_card.show_commission(_commission_for(board.item) if board else null)
+	_commit_button.visible = board != null
 	if board == null:
+		_item_label.text = (
+			"[i]No items yet. A customer's item comes here when you accept it at the counter.[/i]"
+			if player != null and player.items.is_empty()
+			else ""
+		)
 		return
 	var text := "[b]%s[/b]\n" % _item_name(board.item)
-	var commission := _commission_for(board.item)
-	if commission != null:
-		var slip := commission.visit.slip
-		text += (
-			"For %s, who wants %s (%dg)\n"
-			% [slip.customer_name, slip.enchantment_names(), slip.payment]
-		)
 	text += "Carved: %s\n" % board.item.carved_effects()
 	var drafts: Array[String] = []
 	for p in board.state.placements:
@@ -704,8 +761,9 @@ func _handle_overview_key(event: InputEventKey) -> bool:
 func _build_ui() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE  # Let board clicks reach the BoardView
-	var bg := ColorRect.new()
-	bg.color = Color("17161c")
+	var bg := TextureRect.new()
+	bg.texture = WorkshopPalette.WORKBENCH
+	bg.stretch_mode = TextureRect.STRETCH_TILE
 	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(bg)
@@ -736,7 +794,6 @@ func _build_ui() -> void:
 	_rune_bar = RuneBar.new()
 	top.add_child(_rune_bar)
 	_name_key = Label.new()
-	_name_key.add_theme_color_override("font_color", Color("b8b4c4"))
 	_name_key.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_name_key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	top.add_child(_name_key)
@@ -744,6 +801,17 @@ func _build_ui() -> void:
 	board_stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	board_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_column.add_child(board_stack)
+	var mat := NinePatchRect.new()  # The leather mat the item lies on
+	mat.texture = WorkshopPalette.LEATHER_MAT
+	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+		mat.set_patch_margin(side, WorkshopPalette.LEATHER_MAT_MARGIN)
+	mat.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mat.offset_left = MAT_INSET
+	mat.offset_top = MAT_INSET
+	mat.offset_right = -MAT_INSET
+	mat.offset_bottom = -MAT_INSET
+	mat.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	board_stack.add_child(mat)
 	_board_area = BoardDropArea.new()
 	_board_area.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_board_area.resized.connect(_fit_board)
@@ -763,6 +831,11 @@ func _build_ui() -> void:
 	var right := _panel(root, 320)
 	_item_picker = _picker(right, "Item")
 	_item_picker.item_selected.connect(_on_item_picked)
+	_item_picker.add_theme_constant_override("icon_max_width", ITEM_ICON_SIZE)
+	_item_picker.get_popup().add_theme_constant_override("icon_max_width", ITEM_ICON_SIZE)
+	_commission_card = CommissionCard.new()
+	_commission_card.visible = false
+	right.add_child(_commission_card)
 	_item_label = _rich(right, 130)
 	_commit_button = Button.new()
 	_commit_button.custom_minimum_size.y = 44
@@ -770,10 +843,15 @@ func _build_ui() -> void:
 	_commit_button.focus_mode = Control.FOCUS_NONE
 	_commit_button.pressed.connect(_on_commit_pressed)
 	right.add_child(_commit_button)
+	_supplier_button = Button.new()
+	_supplier_button.text = "Supplier (rush order)"
+	_supplier_button.focus_mode = Control.FOCUS_NONE
+	_supplier_button.pressed.connect(open_supplier)
+	right.add_child(_supplier_button)
 	_message_label = Label.new()
 	_message_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_message_label.custom_minimum_size.y = 60
-	_message_label.add_theme_color_override("font_color", Color("f0d68a"))
+	_message_label.theme_type_variation = UiStyles.TAG_LABEL
 	right.add_child(_message_label)
 	_plan_panel = DisenchantPlanPanel.new()
 	_plan_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -786,17 +864,13 @@ func _build_ui() -> void:
 		_layout_picker.add_item(n)
 	_layout_picker.item_selected.connect(func(i: int): _set_layout(i as Layout))
 
+	_build_supplier_popup()
+
 	_tooltip = PanelContainer.new()
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tooltip.top_level = true
 	_tooltip.visible = false
-	var tip_style := StyleBoxFlat.new()
-	tip_style.bg_color = Color(0.1, 0.1, 0.12, 0.95)
-	tip_style.border_color = Color("45434f")
-	tip_style.set_border_width_all(1)
-	tip_style.set_corner_radius_all(6)
-	tip_style.set_content_margin_all(10)
-	_tooltip.add_theme_stylebox_override("panel", tip_style)
+	_tooltip.theme_type_variation = UiStyles.DARK_TOOLTIP_PANEL
 	_tooltip_label = RichTextLabel.new()
 	_tooltip_label.bbcode_enabled = true
 	_tooltip_label.fit_content = true
@@ -806,15 +880,40 @@ func _build_ui() -> void:
 	add_child(_tooltip)
 
 
+func _build_supplier_popup() -> void:
+	_supplier_popup = PanelContainer.new()
+	_supplier_popup.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_supplier_popup.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dim := StyleBoxFlat.new()
+	dim.bg_color = Color(0, 0, 0, 0.6)
+	_supplier_popup.add_theme_stylebox_override("panel", dim)
+	_supplier_popup.theme = COUNTER_THEME
+	_supplier_popup.visible = false
+	add_child(_supplier_popup)
+	var centre := CenterContainer.new()
+	_supplier_popup.add_child(centre)
+	var box := VBoxContainer.new()
+	box.custom_minimum_size.x = 600
+	box.add_theme_constant_override("separation", 12)
+	centre.add_child(box)
+	_supplier = SupplierPanel.new()
+	_supplier.message.connect(_set_message)
+	_supplier.purchased.connect(_on_supplier_purchased)
+	box.add_child(_supplier)
+	var close := Button.new()
+	close.text = "Close (Esc)"
+	close.focus_mode = Control.FOCUS_NONE
+	close.pressed.connect(close_supplier)
+	box.add_child(close)
+
+
 func _panel(parent: Control, width: float) -> VBoxContainer:
-	var margin := MarginContainer.new()
-	margin.custom_minimum_size.x = width
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 12)
-	parent.add_child(margin)
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.x = width
+	parent.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
-	margin.add_child(v)
+	panel.add_child(v)
 	return v
 
 
