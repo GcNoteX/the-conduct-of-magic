@@ -335,6 +335,25 @@ Difficulty comes from combining conditions. A formal ranking of enchantments wil
 
 **Commit needs a clean board.** You can only commit when every planned enchantment is fully active and every drawn line chains to an enchantment. A half-done enchantment or a dead chain blocks the commit until it's finished or taken off.
 
+### 7.8 Refining (to explore)
+**Status: an idea to explore, not decided.** Nothing here changes the current design until it's tested.
+
+**Narratively**, making an enchanted item has two steps:
+1. **Refining** builds the item's map and its magic nodes.
+2. **Inscribing** is the current mechanic: placing enchantments on that map.
+
+**Refining as gameplay** would be choosing the item's **resolution** (how many grid cells per unit length) and **where its magic nodes go**. Higher resolutions might add mechanics such as **fragility**, or another kind of difficulty.
+
+**Refinement seals** are patterns that say how the magic nodes must be laid out. For example: a fire magic node, two gap cells, another fire node, one gap, a water node, then a fire node and a water node with a set space between them.
+
+**Progression**
+- At the start the player can't design refinements. They pick a **resolution** they've unlocked and choose from **a few templates** for it. This is the current design (§7.4, node arrangements).
+- Later they can **create their own** refinements.
+
+**Cleaning.** The reverse of refining, as disenchanting is the reverse of inscribing. Working name; what it does is open.
+
+**To work out:** how refining relates to choosing and sealing a node arrangement (§7.4); what higher resolutions cost; what cleaning does.
+
 ## 8. Uses of enchanted items
 
 - **Commissions**: deliver them to the customer for payment and to move their story along.
@@ -507,6 +526,7 @@ The player keeps a **personal wall calendar** for the apprenticeship year. Plann
 | 2026-10-20 | **Stamina** is the night's time budget and replaces a separate night timer. Its cap is the night hours before the next day, and ending customer work earlier starts the night with more. **Room builds** fold into practical inscribing as **home projects** that upgrade things or unlock views, not stats. A **resume sheet** and **letters drawer** carry what the player must remember. Pressures are introduced **a season at a time** (§9.6). |
 | 2026-10-20 | For the spike, stamina shows as a **yellow progress bar** (§9.6). |
 | 2026-10-20 | A personal **wall calendar** (§9.7) follows the 2026 calendar with northern seasons and no leap years. It shows seasonal events, application day, the letter, deadlines and expected customer returns, but it isn't the source of truth. It may later hold the work schedule. |
+| 2026-12-24 | **Refining** (§7.8) is added as an idea to explore: a step before inscribing that sets an item's resolution and magic nodes, using **refinement seals**. Players start with templates and may design their own later. **Cleaning** would be its reverse. Not decided. |
 
 ## Appendix A: Idea archive
 Ideas kept for reference when we need more. **Nothing here is decided.**
