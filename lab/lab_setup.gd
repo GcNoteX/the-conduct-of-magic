@@ -25,9 +25,15 @@ const ITEM_TRIES := 8
 ## A Lab player: the setup's player, with a commission and an item for each practice job
 func create_lab_player() -> Player:
 	var p := create_player()
+	# Number each item among its own kind ("Kite shield #2"), not by its place in the list
+	var plain := p.items.duplicate()
+	p.items.clear()
+	for inst in plain:
+		inst.id = _next_id(p, inst.definition)
+		p.items.append(inst)
 	for slip in practice:
 		var inst := ItemInstance.new()
-		inst.id = StringName("%s_%d" % [slip.item.id, p.items.size() + 1])
+		inst.id = _next_id(p, slip.item)
 		inst.definition = slip.item
 		p.items.append(inst)
 		var visit := CustomerVisit.new()
@@ -55,7 +61,7 @@ func add_random_job(p: Player, rng: RandomNumberGenerator) -> Commission:
 	var wanted := slip.enchantments
 	slip.payment = pay_per_enchantment * wanted.size()
 	var inst := ItemInstance.new()
-	inst.id = StringName("%s_%d" % [slip.item.id, p.items.size() + 1])
+	inst.id = _next_id(p, slip.item)
 	inst.definition = slip.item
 	p.items.append(inst)
 	var visit := CustomerVisit.new()
@@ -63,6 +69,15 @@ func add_random_job(p: Player, rng: RandomNumberGenerator) -> Commission:
 	var c := Commission.create(visit, inst, 1)
 	p.commissions.append(c)
 	return c
+
+
+## An id for a new `def` the player is given, numbered after the ones of that kind they hold
+func _next_id(p: Player, def: ItemDefinition) -> StringName:
+	var count := 1
+	for inst in p.items:
+		if inst.definition == def:
+			count += 1
+	return StringName("%s_%d" % [def.id, count])
 
 
 ## Up to `count` enchantments, picked at random, that a checked Suggest on `item` leaves room to
