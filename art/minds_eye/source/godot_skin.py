@@ -19,7 +19,7 @@ def hx(h):
 CLEAR = np.zeros(4, np.uint8)
 # one family: night indigo body, lavender light from the top left
 VOID, DEEP, BODY, BODY2, MESH, MESH_HI, LIP, RIM = (hx(c) for c in (
-    '#04030a', '#0a0816', '#14112a', '#1a1636', '#2a2458', '#3a3478', '#6a62c0', '#a49cf0'))
+    '#04030a', '#0a0816', '#110e24', '#1a1636', '#241f4c', '#3a3478', '#6a62c0', '#a49cf0'))   # cells a step darker than the nodes' frames
 PLATE, DARK = hx('#07060e'), hx('#03020a')
 EL = {   # dark .. light; each element differs in lightness as well as hue
     'water': [hx(c) for c in ('#0e2448', '#1e4e9a', '#4a8ae8', '#9cc6ff', '#eef6ff')],   # lifted so it holds its own in greyscale
@@ -103,7 +103,7 @@ def cell():
 # ------------------------------------------------------------------ outline strip: the item's lit rim
 def outline():
     img = canvas(64, 12)
-    rows = [VOID, VOID, VOID, MESH_HI, MESH_HI, MESH_HI, MESH, MESH, MESH, None, None, None]   # a dark edge, then one quiet lit band
+    rows = [MESH_HI] * 4 + [None] * 8   # one quiet band: about 2 px on screen, no dark doubling
     for y, c in enumerate(rows):
         if c is not None:
             img[y] = c
@@ -143,10 +143,9 @@ def carve_glyph(img, cx, cy, strokes, rp, k=2):
 def plate(img, m, rp):
     """A recessed plate: dark floor, one solid band of the element's deep colour inside the wall, a lit lip
     up-left and a dark lip down-right."""
-    img[m] = PLATE
-    img[edge(m)] = rp[2]                  # one frame ring, even on all six edges
-    img[edge(erode(m))] = DARK            # the cut wall inside it
-    img[edge(erode(erode(m)))] = rp[0]    # and the floor's edge a step up from black, so the recess has depth
+    img[m] = rp[0]                        # a floor tinted by the element, so the plate reads as set in, not punched out
+    img[edge(m)] = rp[2]                  # frame ring, even on all six edges
+    img[edge(erode(m))] = rp[1]           # a second, deeper ring: the frame is a whole 2 px game pixel wide
 
 
 def magic_nodes():
@@ -177,10 +176,7 @@ def big_magic_node():
         carve_glyph(img, x0, 32, RUNES['fire'], rp, k=2)
     g = [(x, 32) for x in range(38, 75)] + [(x, 33) for x in range(38, 75)]
     for x, y in g:
-        img[y - 1, x] = DARK
-        img[y, x] = rp[2]
-    for x in range(38, 75):
-        img[34, x] = rp[3]
+        img[y, x] = rp[2]   # the same 2 px weight as the rune strokes, no extra lips
     save(img, 'big_magic_node.png')
 
 
@@ -230,8 +226,7 @@ def big_socket():
 # ------------------------------------------------------------------ line: a carved groove, pale so the tints colour it
 def line_strip():
     img = canvas(64, 16)
-    rows = [None, None, DARK, DARK, hx('#6a6a80'), hx('#d8d8e4'), hx('#d8d8e4'), hx('#d8d8e4'),
-            hx('#d8d8e4'), hx('#d8d8e4'), hx('#d8d8e4'), hx('#ffffff'), DARK, DARK, None, None]   # dark walls, a pale floor, one lit lower lip
+    rows = [None] * 4 + [hx('#e0e0ec')] * 8 + [None] * 4   # one flat pale stroke: the tints colour it, no drop shadow
     for y, c in enumerate(rows):
         if c is not None:
             img[y] = c
@@ -302,6 +297,128 @@ def hover(name, col, mark):
     save(img, f'weaving/hover_{name}.png')
 
 
+# ------------------------------------------------------------------ placed materials (art/minds_eye/materials/<id>.png, 40x40)
+def _poly(vs, w=40, h=40):
+    from PIL import ImageDraw
+    im = Image.new('1', (w, h), 0)
+    ImageDraw.Draw(im).polygon(vs, fill=1)
+    return np.array(im)
+
+
+def _disc(cx, cy, r, w=40, h=40):
+    yy, xx = np.mgrid[0:h, 0:w]
+    return (xx - cx) ** 2 + (yy - cy) ** 2 <= r * r + r * 0.8
+
+
+def _grow(m):
+    g = m.copy()
+    g[1:] |= m[:-1]; g[:-1] |= m[1:]; g[:, 1:] |= m[:, :-1]; g[:, :-1] |= m[:, 1:]
+    return g
+
+
+def _ramp(hue, s=0.8, v=0.74):
+    import colorsys
+    def c(sat, val):
+        return np.array([int(x * 255) for x in colorsys.hsv_to_rgb(hue, sat, val)] + [255], np.uint8)
+    return [c(min(1, s + 0.1), 0.24), c(s, v), c(s * 0.6, min(1, v + 0.18)), c(0.15, 1.0)]   # outline, glass, inner facet, glint
+
+
+VALUE = {'yellow_stone': 0.86, 'fire_stone': 0.86, 'red_stone': 0.78}   # warm glass needs more light or it turns brown
+
+
+MATERIALS = {   # id: (hue, body mask, inner facet mask, glint pixels)
+    'fire_stone': (0.05, lambda: _poly([(20, 5), (30, 15), (30, 25), (20, 35), (10, 25), (10, 15)]),
+                   lambda: _poly([(20, 11), (25, 16), (25, 24), (20, 29), (15, 24), (15, 16)]),
+                   [(13, y) for y in range(15, 22)] + [(14, 14)]),
+    'water_stone': (0.58, lambda: _poly([(20, 5), (27, 19), (13, 19)]) | _disc(20, 25, 9),
+                    lambda: _disc(19, 26, 5) | _poly([(19, 13), (22, 20), (16, 20)]),
+                    [(15, y) for y in range(22, 27)] + [(16, 21)]),
+    'red_stone': (0.97, lambda: _disc(20, 21, 12), lambda: _disc(18, 19, 7),
+                  [(13, y) for y in range(16, 21)] + [(14, 15), (15, 14)]),
+    'blue_stone': (0.65, lambda: _poly([(20, 3), (27, 10), (27, 30), (20, 37), (13, 30), (13, 10)]),
+                   lambda: _poly([(20, 8), (23, 11), (23, 29), (20, 32), (17, 29), (17, 11)]),
+                   [(15, y) for y in range(12, 20)]),
+    'yellow_stone': (0.13, lambda: _poly([(15, 6), (25, 6), (33, 14), (33, 26), (25, 34), (15, 34), (7, 26), (7, 14)]),
+                     lambda: _poly([(17, 12), (23, 12), (27, 16), (27, 24), (23, 28), (17, 28), (13, 24), (13, 16)]),
+                     [(10, y) for y in range(15, 22)] + [(11, 14), (12, 13)]),
+}
+
+
+def materials():
+    """A placed material in the mind's eye: its silhouette as flat tinted glass in its own hue (outline, glass,
+    one lighter inner facet, a glint), with three motes lifting off the top edge as if it is being consumed."""
+    os.makedirs(os.path.join(OUT, 'materials'), exist_ok=True)
+    for mid, (hue, body, facet, glint) in MATERIALS.items():
+        rp = _ramp(hue, v=VALUE.get(mid, 0.74))
+        img = canvas(40, 40)
+        b = body()
+        img[_grow(b) & ~b] = rp[0]
+        img[b] = rp[1]
+        img[facet() & b] = rp[2]
+        e = b & ~erode(b)
+        far = e & np.roll(np.roll(~b, -1, 0), -1, 1)   # light passing through: a lit inner edge on the far (lower-right) side
+        img[far] = rp[2]
+        for x, y in glint:
+            img[y, x] = rp[3]
+        ys = np.nonzero(b.any(1))[0]
+        top = ys.min()
+        xs = np.nonzero(b[top + 3])[0]
+        cx = (xs.min() + xs.max()) // 2
+        for dx, dy, sz in ((-5, -3, 2), (4, -5, 1), (-1, -7, 1)):   # motes: square, solid, the glass's light tone
+            y0 = max(0, top + dy)
+            img[y0:y0 + sz, cx + dx:cx + dx + sz] = rp[2]
+        save(img, f'materials/{mid}.png')
+
+
+TRES = '''[gd_resource type="Resource" script_class="BoardSkin" format=3]
+
+[ext_resource type="Script" uid="uid://flm0xtg7q61t" path="res://inscribing/board_skin.gd" id="1_skin"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/cell.png" id="2_cell"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/outline.png" id="3_outline"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/magic_nodes.png" id="4_magic"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/big_magic_node.png" id="5_well"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/enchantment_socket.png" id="6_socket"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/big_enchantment_socket.png" id="7_big"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/line.png" id="8_line"]
+{mat_ext}
+{atlases}
+[resource]
+script = ExtResource("1_skin")
+mat_tint = Color(0.16, 0.14, 0.3, 1)
+cell = ExtResource("2_cell")
+cell_tint = Color(1, 1, 1, 1)
+outline = ExtResource("3_outline")
+outline_tint = Color(1, 1, 1, 1)
+outline_width = 0.2
+magic_nodes = Array[Texture2D]([SubResource("AtlasTexture_water"), SubResource("AtlasTexture_fire"), SubResource("AtlasTexture_wind"), SubResource("AtlasTexture_stone")])
+big_magic_node = ExtResource("5_well")
+magic_taken_tint = Color(1, 0.92, 0.72, 1)
+magic_dead_tint = Color(0.45, 0.45, 0.55, 1)
+enchantment_node = ExtResource("6_socket")
+big_enchantment_node = ExtResource("7_big")
+enchantment_drafted_tint = Color(0.8, 0.78, 0.95, 1)
+placed_materials = Dictionary[StringName, Texture2D]({{{mat_dict}}})
+line = ExtResource("8_line")
+line_fixed_tint = Color(0.62, 0.56, 0.95, 1)
+line_drafted_tint = Color(0.66, 0.92, 1, 1)
+line_taken_tint = Color(1, 0.84, 0.52, 1)
+line_dead_tint = Color(0.4, 0.4, 0.5, 1)
+fixed_line_width = 0.28
+drawn_line_width = 0.24
+'''
+
+
+def write_tres():
+    """board_skin.tres, so a regenerate keeps every texture, tint and width in one place."""
+    ids = list(MATERIALS)
+    mat_ext = '\n'.join(f'[ext_resource type="Texture2D" path="res://art/minds_eye/materials/{m}.png" id="{9 + i}_{m}"]' for i, m in enumerate(ids))
+    atl = ''
+    for i, el in enumerate(('water', 'fire', 'wind', 'stone')):
+        atl += f'\n[sub_resource type="AtlasTexture" id="AtlasTexture_{el}"]\natlas = ExtResource("4_magic")\nregion = Rect2({i * 56}, 0, 56, 64)\n'
+    md = ', '.join(f'&"{m}": ExtResource("{9 + i}_{m}")' for i, m in enumerate(ids))
+    open(os.path.join(OUT, 'board_skin.tres'), 'w').write(TRES.format(mat_ext=mat_ext, atlases=atl, mat_dict=md))
+
+
 if __name__ == '__main__':
     cell(); outline(); magic_nodes(); big_magic_node(); socket(); big_socket(); line_strip()
     for n, nm in ((1, 'coarse'), (2, 'even'), (3, 'fine')):
@@ -309,4 +426,6 @@ if __name__ == '__main__':
     weaving_node()
     hover('allowed', hx('#a8ecff'), '+')
     hover('blocked', hx('#ff8a98'), 'x')
+    materials()
+    write_tres()
     print(sorted(os.listdir(OUT)), sorted(os.listdir(os.path.join(OUT, 'weaving'))))
