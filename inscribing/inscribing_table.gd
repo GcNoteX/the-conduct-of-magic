@@ -953,6 +953,8 @@ func _build_ui() -> void:
 	_weaving = WeavingScreen.new()
 	_weaving.visible = false
 	_weaving.sealed.connect(_on_weave_sealed)
+	if board_skin:
+		_weaving.node_tiles = board_skin.magic_nodes
 	_weaving.message.connect(_set_message)
 	board_stack.add_child(_weaving)
 	_overlay = Control.new()
