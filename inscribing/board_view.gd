@@ -57,8 +57,6 @@ const MAGIC_RADIUS := 0.3
 const ENCHANTMENT_RADIUS := 0.42
 const BIG_NODE_RADIUS := 0.5
 ## Flat line colours, by LineLook
-const BACKDROP_SHADER := preload("res://inscribing/backdrop.gdshader")
-
 const LINE_COLORS: Array[Color] = [COLOR_FIXED_LINE, COLOR_DRAFT_LINE, COLOR_COMMITTED, COLOR_DEAD]
 
 var board: InscriptionBoard:
@@ -68,20 +66,19 @@ var board: InscriptionBoard:
 		_blocked_reason = ""
 		_recentre()
 		queue_redraw()
-		if _backdrop:
-			_backdrop.queue_redraw()
+		_update_backdrop()
 var hex_size: float = 26.0:
 	set(s):
 		hex_size = s
 		queue_redraw()
-		if _backdrop:
-			_backdrop.queue_redraw()
+		_update_backdrop()
 
 ## The art the board is drawn with; null draws flat shapes
 var skin: BoardSkin = null:
 	set(value):
 		skin = value
 		queue_redraw()
+		_update_backdrop()
 var held_enchantment: Enchantment = null:
 	set(e):
 		held_enchantment = e
@@ -104,22 +101,15 @@ var _blocked_reason := ""  ## Why the line being drawn can't go further; "" when
 var _dragging_material: EnchantmentMaterialDefinition = null
 var _dragging_enchantment: Enchantment = null
 ## Draws a woven item's silhouette behind the board, with crisp pixels
-var _backdrop: Node2D = null
-## The silhouette resized to the pixels it covers now, and the map and size it was made for
-var _backdrop_texture: ImageTexture = null
-var _backdrop_for: HexMapDefinition = null
-var _backdrop_size := Vector2i.ZERO
+var _backdrop: SilhouetteBackdrop = null
 
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # Line and outline art repeats along them
-	_backdrop = Node2D.new()
+	_backdrop = SilhouetteBackdrop.new()
 	_backdrop.show_behind_parent = true
-	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_backdrop.material = ShaderMaterial.new()
-	_backdrop.material.shader = BACKDROP_SHADER
-	_backdrop.draw.connect(_draw_backdrop)
 	add_child(_backdrop)
+	_update_backdrop()
 
 
 #
@@ -573,31 +563,20 @@ func _draw() -> void:
 
 
 ## A woven item's silhouette, placed so its cells line up with the board's
-func _draw_backdrop() -> void:
+func _update_backdrop() -> void:
+	if _backdrop == null:
+		return
 	if board == null or board.map.backdrop == null or board.map.backdrop_hex_size <= 0.0:
+		_backdrop.show_silhouette(null, Rect2(), Color.WHITE, Color.WHITE, 1)
 		return
 	var map := board.map
-	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size).round()
-	var size := Vector2i((map.backdrop.get_size() / map.backdrop_hex_size * hex_size).round())
-	if size.x <= 0 or size.y <= 0:
-		return
-	# Resizing once to the exact pixels keeps the edge clean, where stretching the art by an
-	# odd amount would make uneven steps
-	if _backdrop_for != map or _backdrop_size != size:
-		var img := map.backdrop.get_image()
-		if img.is_compressed():
-			img.decompress()
-		img.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
-		_backdrop_texture = ImageTexture.create_from_image(img)
-		_backdrop_for = map
-		_backdrop_size = size
-	var mat := _backdrop.material as ShaderMaterial
-	if skin:
-		mat.set_shader_parameter("fill_color", skin.backdrop_fill)
-		mat.set_shader_parameter("rim_color", skin.backdrop_rim)
-		var rim := skin.backdrop_rim_width * hex_size / BoardSkin.ART_HEX_SIZE
-		mat.set_shader_parameter("rim_px", maxi(1, roundi(rim)))
-	_backdrop.draw_texture_rect(_backdrop_texture, Rect2(top_left, Vector2(size)), false)
+	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size)
+	var size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
+	var look := skin if skin else BoardSkin.new()
+	var rim := roundi(look.backdrop_rim_width * hex_size / BoardSkin.ART_HEX_SIZE)
+	_backdrop.show_silhouette(
+		map.backdrop, Rect2(top_left, size), look.backdrop_fill, look.backdrop_rim, rim
+	)
 
 
 ## Planned cuts drawn over their lines: grey when the step can be done, red when it can't

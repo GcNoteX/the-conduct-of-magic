@@ -4,8 +4,8 @@ shader_type canvas_item;
 // rim of `rim_px` pixels along its edge. The texture is resized to the exact pixels it covers,
 // so every edge pixel lands on a screen pixel.
 
-uniform vec4 fill_color : source_color = vec4(0.09, 0.08, 0.2, 1.0);
-uniform vec4 rim_color : source_color = vec4(0.3, 0.27, 0.62, 1.0);
+uniform vec4 fill_color : source_color = vec4(0.07, 0.06, 0.15, 1.0);
+uniform vec4 rim_color : source_color = vec4(0.18, 0.16, 0.38, 1.0);
 uniform int rim_px = 2;
 
 // TEXTURE can't be passed to a function, so this is a macro
