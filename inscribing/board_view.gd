@@ -860,33 +860,10 @@ func _draw_cell(c: Vector2i) -> void:
 func _draw_outline() -> void:
 	if skin == null or skin.outline == null:
 		return
-	var tex := skin.outline
-	var width := hex_size * skin.outline_width
-	var art_scale := width / tex.get_height()
-	for c in board.get_cells():
-		var centre := Hex.to_pixel(c, 1.0)
-		var corners := Hex.corners(centre, 1.0)
-		for i in corners.size():
-			var a := corners[i]
-			var b := corners[(i + 1) % corners.size()]
-			var out := (a + b) / 2.0 - centre  ## Half way to the neighbour across this edge
-			if board.has_cell(Hex.from_pixel(centre + out * 2.0, 1.0)):
-				continue
-			# Run the strip so its top faces out of the item
-			if (b - a).orthogonal().dot(out) < 0.0:
-				var swap := a
-				a = b
-				b = swap
-			var from := to_screen(a)
-			var length := from.distance_to(to_screen(b))
-			draw_set_transform(from, (to_screen(b) - from).angle(), Vector2(art_scale, art_scale))
-			var rect := Rect2(
-				-width / 2.0, -tex.get_height() / 2.0, length + width, tex.get_height()
-			)
-			rect.position.x /= art_scale
-			rect.size.x /= art_scale
-			draw_texture_rect(tex, rect, true, skin.outline_tint)
-	draw_set_transform(Vector2.ZERO)
+	var loops := OutlineBand.outer_edges(board.get_cells())
+	OutlineBand.draw(
+		self, loops, to_screen, skin.outline, hex_size * skin.outline_width, skin.outline_tint
+	)
 
 
 ## A line between nodes: the skin's line art tinted for how it looks, or a flat line
