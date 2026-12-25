@@ -75,3 +75,17 @@ func test_a_new_customer_asks_only_for_enchantments_that_fit() -> void:
 		wanted.size(),
 		"Suggest leaves room to carve the whole job"
 	)
+
+
+func test_a_whole_job_from_new_customer_to_full_pay() -> void:
+	lab._rng.seed = 11
+	var c := lab.new_customer()
+	var t := lab.table
+	t._weaving.suggest()
+	assert_eq(t._weaving.seal(), "")
+	var carver := AutoCarver.new(t.board, SETUP.shown_materials())
+	var wanted := c.visit.slip.enchantments
+	for e in AutoCarver.best_order(c.item, wanted, SETUP.shown_materials()):
+		assert_not_null(carver.carve(e), "%s carves: %s" % [e.enchantment_name, carver.last_error])
+	assert_eq(lab.deliver(), c.visit.slip.payment, "everything they asked for is there")
+	assert_eq(lab.player.money, c.visit.slip.payment)
