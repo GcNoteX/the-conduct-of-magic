@@ -7,7 +7,7 @@
 [resource]
 script = ExtResource("1_def")
 silhouette = ExtResource("2_sil")
-node_cap = 5
+node_cap = 4
 weave_rune = 1
 id = &"lantern"
 display_name = "Lantern"
