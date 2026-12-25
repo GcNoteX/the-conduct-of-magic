@@ -65,6 +65,13 @@ func test_a_new_customer_asks_only_for_enchantments_that_fit() -> void:
 	assert_false(c.visit.slip.enchantments.is_empty(), "they ask for at least one enchantment")
 	assert_eq(lab.table.open_item(), c.item, "their item opens on the table")
 	assert_true(lab.table.is_weaving())
-	var weaver := Weaver.new(c.item.definition, SETUP.check_resolution)
-	weaver.suggest(c.visit.slip.enchantments)
-	assert_true(SuggestFit.new(weaver, c.visit.slip.enchantments).is_full())
+	var t := lab.table
+	t._weaving.set_resolution(WeavingScreen.RESOLUTIONS.find(SETUP.check_resolution))
+	t._weaving.suggest()
+	assert_eq(t._weaving.seal(), "")
+	var wanted := c.visit.slip.enchantments
+	assert_eq(
+		AutoCarver.best_order(c.item, wanted, SETUP.shown_materials()).size(),
+		wanted.size(),
+		"Suggest leaves room to carve the whole job"
+	)

@@ -20,6 +20,10 @@ const SPREAD_DISTANCE := 4
 ## break ties
 const SPREAD_WEIGHT := 0.01
 ## Suggest scores at most about this many free cells for each node it places
+## How much randomness a retried Suggest adds to each spot's score
+const JITTER := 0.5
+## The most layouts a checked Suggest tries before keeping the one that carved the most
+const CARVE_TRIES := 12
 const SUGGEST_SAMPLE := 120
 
 var definition: EnchantableItemDefinition
@@ -109,8 +113,9 @@ func clear() -> void:
 
 ## Fills the free node slots, one at a time, with the best spot left. With `enchantments`, the
 ## best spot is the one that lets the most of them sit with every node near a magic node (see
-## SuggestFit); without, or on a tie, it's the roomiest spot (see _spread_score).
-func suggest(enchantments: Array[Enchantment] = []) -> void:
+## SuggestFit); without, or on a tie, it's the roomiest spot (see _spread_score). With `jitter`,
+## each score gets a little randomness, so a retry can find another layout.
+func suggest(enchantments: Array[Enchantment] = [], jitter: RandomNumberGenerator = null) -> void:
 	var fit := SuggestFit.new(self, enchantments) if not enchantments.is_empty() else null
 	var order := get_cells()
 	order.sort()
@@ -136,6 +141,8 @@ func suggest(enchantments: Array[Enchantment] = []) -> void:
 			var score := _spread_score(c) * (SPREAD_WEIGHT if fit else 1.0)
 			if fit:
 				score += fit.score_with(c)
+			if jitter:
+				score += jitter.randf() * JITTER
 			if score > best_score:
 				best_score = score
 				best = c
@@ -144,6 +151,46 @@ func suggest(enchantments: Array[Enchantment] = []) -> void:
 		nodes.append(best)
 		if fit:
 			fit.add_node(best)
+
+
+## Suggest, checked by carving: fills the free slots as suggest() does, then carves
+## `enchantments` on a copy of the item, with plenty of each of `materials`, to see whether they
+## all fit with their lines. If some don't, it tries again with a little randomness, up to `tries`
+## layouts, and keeps the one that carved the most. Returns how many of them that layout carved.
+## The carving is greedy (see AutoCarver), so falling short means it found no way, not that none
+## exists.
+func suggest_checked(
+	enchantments: Array[Enchantment],
+	materials: Array[EnchantmentMaterialDefinition],
+	rng: RandomNumberGenerator,
+	tries: int = CARVE_TRIES,
+) -> int:
+	var start := nodes.duplicate()
+	var best_nodes := start
+	var best := -1
+	for t in tries:
+		nodes = start.duplicate()
+		suggest(enchantments, rng if t > 0 else null)
+		var carved := trial_carve(enchantments, materials)
+		if carved > best:
+			best = carved
+			best_nodes = nodes.duplicate()
+		if best == enchantments.size():
+			break
+	nodes = best_nodes
+	return best
+
+
+## How many of `enchantments` carve on a copy of the item woven as it is now, with plenty of
+## each of `materials`, in the best order found
+func trial_carve(
+	enchantments: Array[Enchantment], materials: Array[EnchantmentMaterialDefinition]
+) -> int:
+	var inst := ItemInstance.new()
+	inst.id = &"trial"
+	inst.definition = definition
+	inst.woven_map = to_map()
+	return AutoCarver.best_order(inst, enchantments, materials).size()
 
 
 ## Whether the weave can be sealed now
