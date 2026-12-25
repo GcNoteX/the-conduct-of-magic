@@ -56,3 +56,15 @@ func test_deliver_refuses_items_that_are_not_practice_jobs() -> void:
 	lab.table._on_item_picked(0)
 	assert_null(lab.open_commission())
 	assert_eq(lab.deliver(), -1)
+
+
+func test_a_new_customer_asks_only_for_enchantments_that_fit() -> void:
+	var before := lab.player.commissions.size()
+	var c := lab.new_customer()
+	assert_eq(lab.player.commissions.size(), before + 1)
+	assert_false(c.visit.slip.enchantments.is_empty(), "they ask for at least one enchantment")
+	assert_eq(lab.table.open_item(), c.item, "their item opens on the table")
+	assert_true(lab.table.is_weaving())
+	var weaver := Weaver.new(c.item.definition, SETUP.check_resolution)
+	weaver.suggest(c.visit.slip.enchantments)
+	assert_true(SuggestFit.new(weaver, c.visit.slip.enchantments).is_full())
