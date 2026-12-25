@@ -3,7 +3,8 @@ extends Control
 ## The Lab: the inscribing table on a fixed, limited stock of materials, with every woven item and
 ## a few practice commissions, to try weaving and inscribing without playing a day. Restock fills
 ## the materials back up, Deliver hands the open practice item to its customer and shows what
-## they'd pay, and Reset starts the Lab over. Nothing here is saved.
+## they'd pay, New customer makes up another job that fits, and Reset starts the Lab over. Nothing
+## here is saved.
 
 const MAIN_MENU_SCENE := SaveManager.MAIN_MENU_SCENE
 const BAR_HEIGHT := 48.0
@@ -11,6 +12,8 @@ const BAR_HEIGHT := 48.0
 @export var setup: LabSetup = preload("res://lab/lab_setup.tres")
 
 var player: Player
+
+var _rng := RandomNumberGenerator.new()
 
 var _money: Label
 var _result: Label
@@ -35,6 +38,23 @@ func reset() -> void:
 	PlayerManager.set_player(player)
 	table.open(player, setup.shown_materials())
 	_result.text = "Lab: try weaving and inscribing. Nothing here is saved."
+
+
+## A made-up customer brings an item and asks for enchantments that fit on it
+func new_customer() -> Commission:
+	var c := setup.add_random_job(player, _rng)
+	table.resume()
+	table.open_item_at(player.items.find(c.item))
+	_result.text = (
+		"%s brings a %s and asks for %s, for %dg."
+		% [
+			c.visit.slip.customer_name,
+			c.visit.slip.item.display_name.to_lower(),
+			c.visit.slip.enchantment_names(),
+			c.visit.slip.payment
+		]
+	)
+	return c
 
 
 func restock() -> void:
@@ -101,6 +121,7 @@ func _build_bar() -> void:
 	_money.theme_type_variation = UiStyles.MONEY_LABEL
 	row.add_child(_money)
 	_deliver_button = _button(row, "Deliver to the customer", func() -> void: deliver())
+	_button(row, "New customer", func() -> void: new_customer())
 	_button(row, "Restock materials", restock)
 	_button(row, "Reset the Lab", reset)
 	_result = Label.new()
