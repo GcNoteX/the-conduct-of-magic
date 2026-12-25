@@ -233,9 +233,14 @@ func _start_weaving(inst: ItemInstance, previous: HexMapDefinition = null) -> vo
 	_weaving_item = inst
 	_weaving.visible = true
 	_overlay.visible = false  # The palette has nothing to place while weaving
+	_legend.visible = false  # It explains the board; the weaving panel has its own help
 	var commission := _commission_for(inst)
 	var wanted := commission.visit.slip.enchantments if commission else player.known_enchantments
-	_weaving.open(inst.definition as EnchantableItemDefinition, wanted, previous)
+	# Suggest checks its layout by carving the customer's job with the materials the player knows
+	var materials: Array[EnchantmentMaterialDefinition] = []
+	if commission:
+		materials = player.materials_in_order(material_order)
+	_weaving.open(inst.definition as EnchantableItemDefinition, wanted, previous, materials)
 	_refresh_all()
 	_set_message("Weave the %s before inscribing it." % _item_name(inst).to_lower())
 
@@ -244,6 +249,7 @@ func _close_weaving() -> void:
 	_weaving_item = null
 	_weaving.visible = false
 	_overlay.visible = true
+	_legend.visible = true
 
 
 ## Opens the player's item at `index`, as picking it in the item list does
@@ -947,6 +953,8 @@ func _build_ui() -> void:
 	_weaving = WeavingScreen.new()
 	_weaving.visible = false
 	_weaving.sealed.connect(_on_weave_sealed)
+	if board_skin:
+		_weaving.node_tiles = board_skin.magic_nodes
 	_weaving.message.connect(_set_message)
 	board_stack.add_child(_weaving)
 	_overlay = Control.new()

@@ -11,7 +11,7 @@
 | `enchanting-loop-lab` | Everything below | Yes |
 | `weaving-and-lab` | The code: weaving, the board changes, the Lab | Only if testing it alone (it already includes both art branches, because the code points at their files) |
 | `minds-eye-board-art` | The mind's-eye board skin, weaving sprites and placed-material art | No, art only |
-| `item-silhouettes` | The 36 item silhouettes and icons | No, art only |
+| `item-silhouettes` | The 56 item silhouettes and icons | No, art only |
 
 ## What to test
 
@@ -42,12 +42,14 @@ How to test:
 4. Press **Re-weave** in the right panel: you're back on the weaving screen with the same resolution and nodes.
 5. Commit an enchantment on a woven item: **Re-weave** disappears.
 6. Try the Lute and the Chalice at Coarse: thin parts stay connected to the body.
+7. Open "Sword" from a New customer who wants Keen or Kindle (or press New customer until one brings a sword), then press **Suggest nodes** at Even. Suggest tries layouts until the job fits with its lines, and if it can't, the message says how many of the enchantments it found room for and to try a finer resolution.
 
 Acceptance criteria:
 - [ ] Every catalogue item can be woven at all three resolutions, with no loose clumps of cells.
 - [ ] Nodes can't touch and can't go past the cap; the message says why.
 - [ ] Sealing opens inscribing on the woven map, and the silhouette lines up with the cells.
 - [ ] Re-weave works until the first commit, and gives back any planned materials.
+- [ ] For a customer's item, Suggest's layout leaves room to carve the whole job, or says it couldn't.
 
 ### The mind's-eye board
 **Scene to run:** the Lab, or the test bench `res://test_bench/test_bench.tscn`
@@ -58,7 +60,7 @@ How to test:
 3. On the test bench, the hand-painted weapons and the carved sword still work with the new skin (carve, commit, disenchant).
 
 Acceptance criteria:
-- [ ] Board art is crisp, not smeared.
+- [ ] Board art is crisp, not smeared. On woven items the silhouette has a clean 2 px rim and its cells are drawn inside it, like a grid ruled into an outline, so the item's shape reads at a glance; on the old weapons the outline band around the cells joins cleanly at every corner.
 - [ ] The old weapons still carve and disenchant as before.
 
 ### Practice commissions and delivering
@@ -76,5 +78,6 @@ Acceptance criteria:
 
 ## Known gaps
 - The Day's customers still bring the hand-painted weapons, so the Day only shows weaving once customers bring catalogue items. The counter belongs to the "Customer service mechanic" work.
-- Suggest can take about a second on the biggest items at Fine.
+- Suggest can take about a second on the biggest items at Fine, and up to about two seconds on a thin item when the job won't fit.
+- At Coarse and Even, thin weapons (sword, wand, spear, mace, warhammer) often can't hold Ward or Bastion; Fine usually can. Which items should take which enchantments is a design question.
 - `InscribingTable` is over the 1000-line lint limit (disabled with a note); splitting it is a follow-up.

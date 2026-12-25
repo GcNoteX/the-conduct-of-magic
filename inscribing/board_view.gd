@@ -48,6 +48,8 @@ const RUNE_COLORS: Array[Color] = [
 const COLOR_PLANNED_CUT := Color(0.45, 0.45, 0.52, 0.9)
 const COLOR_PULLED_OUT := Color(0.09, 0.09, 0.11, 0.75)
 ## How close (in hexes) the mouse has to be to a line to pick it in Disenchant mode
+## Woven cells are drawn this see-through over the silhouette, so its shape still shows
+const WOVEN_CELL_TINT := Color(1, 1, 1, 0.8)
 const LINE_PICK_DISTANCE := 0.5
 ## Flat line widths in hexes: an enchantment's own lines, and lines the player draws
 const FIXED_LINE_WIDTH := 0.4
@@ -66,20 +68,19 @@ var board: InscriptionBoard:
 		_blocked_reason = ""
 		_recentre()
 		queue_redraw()
-		if _backdrop:
-			_backdrop.queue_redraw()
+		_update_backdrop()
 var hex_size: float = 26.0:
 	set(s):
 		hex_size = s
 		queue_redraw()
-		if _backdrop:
-			_backdrop.queue_redraw()
+		_update_backdrop()
 
 ## The art the board is drawn with; null draws flat shapes
 var skin: BoardSkin = null:
 	set(value):
 		skin = value
 		queue_redraw()
+		_update_backdrop()
 var held_enchantment: Enchantment = null:
 	set(e):
 		held_enchantment = e
@@ -102,16 +103,27 @@ var _blocked_reason := ""  ## Why the line being drawn can't go further; "" when
 var _dragging_material: EnchantmentMaterialDefinition = null
 var _dragging_enchantment: Enchantment = null
 ## Draws a woven item's silhouette behind the board, with crisp pixels
-var _backdrop: Node2D = null
+var _backdrop: SilhouetteBackdrop = null
+## A woven item's cells, drawn inside its silhouette like a grid ruled into an outline
+var _cells_layer: Node2D = null
+## The silhouette's rim again, over the cells
+var _backdrop_rim: SilhouetteBackdrop = null
 
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # Line and outline art repeats along them
-	_backdrop = Node2D.new()
+	_backdrop = SilhouetteBackdrop.new()
 	_backdrop.show_behind_parent = true
-	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_backdrop.draw.connect(_draw_backdrop)
+	_backdrop.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	add_child(_backdrop)
+	_cells_layer = Node2D.new()
+	_cells_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cells_layer.draw.connect(_draw_woven_cells)
+	_backdrop.add_child(_cells_layer)
+	_backdrop_rim = SilhouetteBackdrop.new()
+	_backdrop_rim.show_behind_parent = true
+	add_child(_backdrop_rim)
+	_update_backdrop()
 
 
 #
@@ -519,9 +531,11 @@ func end_drop_preview() -> void:
 func _draw() -> void:
 	if board == null:
 		return
-	for c in board.get_cells():
-		_draw_cell(c)
-	_draw_outline()
+	# A woven item's cells are drawn inside its silhouette, behind everything here
+	if not _is_woven():
+		for c in board.get_cells():
+			_draw_cell(c)
+		_draw_outline()
 
 	if disenchant and disenchant.has_edge(_hover_key):
 		_draw_path(disenchant.edge_cells(_hover_key), Color(1, 1, 1, 0.5), 0.62)
@@ -565,14 +579,45 @@ func _draw() -> void:
 
 
 ## A woven item's silhouette, placed so its cells line up with the board's
-func _draw_backdrop() -> void:
-	if board == null or board.map.backdrop == null or board.map.backdrop_hex_size <= 0.0:
+func _is_woven() -> bool:
+	return board != null and board.map.backdrop != null and board.map.backdrop_hex_size > 0.0
+
+
+func _update_backdrop() -> void:
+	if _backdrop == null:
+		return
+	_cells_layer.queue_redraw()
+	if not _is_woven():
+		_backdrop.show_silhouette(null, Rect2(), Color.WHITE, Color.WHITE, 1)
+		_backdrop_rim.show_silhouette(null, Rect2(), Color.WHITE, Color.WHITE, 1)
 		return
 	var map := board.map
 	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size)
-	var art_size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
-	var tint := skin.backdrop_tint if skin else Color.WHITE
-	_backdrop.draw_texture_rect(map.backdrop, Rect2(top_left, art_size), false, tint)
+	var size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
+	var look := skin if skin else BoardSkin.new()
+	var rim := roundi(look.backdrop_rim_width * hex_size / BoardSkin.ART_HEX_SIZE)
+	var rect := Rect2(top_left, size)
+	_backdrop.show_silhouette(map.backdrop, rect, look.backdrop_fill, look.backdrop_rim, rim)
+	_backdrop_rim.show_silhouette(map.backdrop, rect, Color.TRANSPARENT, look.backdrop_rim, rim)
+
+
+## A woven item's cells, on the layer the silhouette clips
+func _draw_woven_cells() -> void:
+	if not _is_woven():
+		return
+	var art_scale := BoardSkin.art_scale(hex_size)
+	for c in board.get_cells():
+		var centre := cell_screen(c)
+		if skin and skin.cell:
+			_cells_layer.draw_set_transform(centre, 0.0, Vector2(art_scale, art_scale))
+			_cells_layer.draw_texture(
+				skin.cell, -skin.cell.get_size() / 2.0, skin.cell_tint * WOVEN_CELL_TINT
+			)
+		else:
+			var pts := Hex.corners(centre, hex_size)
+			pts.append(pts[0])
+			_cells_layer.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
+	_cells_layer.draw_set_transform(Vector2.ZERO)
 
 
 ## Planned cuts drawn over their lines: grey when the step can be done, red when it can't
@@ -835,33 +880,12 @@ func _draw_cell(c: Vector2i) -> void:
 func _draw_outline() -> void:
 	if skin == null or skin.outline == null:
 		return
-	var tex := skin.outline
 	var width := hex_size * skin.outline_width
-	var art_scale := width / tex.get_height()
-	for c in board.get_cells():
-		var centre := Hex.to_pixel(c, 1.0)
-		var corners := Hex.corners(centre, 1.0)
-		for i in corners.size():
-			var a := corners[i]
-			var b := corners[(i + 1) % corners.size()]
-			var out := (a + b) / 2.0 - centre  ## Half way to the neighbour across this edge
-			if board.has_cell(Hex.from_pixel(centre + out * 2.0, 1.0)):
-				continue
-			# Run the strip so its top faces out of the item
-			if (b - a).orthogonal().dot(out) < 0.0:
-				var swap := a
-				a = b
-				b = swap
-			var from := to_screen(a)
-			var length := from.distance_to(to_screen(b))
-			draw_set_transform(from, (to_screen(b) - from).angle(), Vector2(art_scale, art_scale))
-			var rect := Rect2(
-				-width / 2.0, -tex.get_height() / 2.0, length + width, tex.get_height()
-			)
-			rect.position.x /= art_scale
-			rect.size.x /= art_scale
-			draw_texture_rect(tex, rect, true, skin.outline_tint)
-	draw_set_transform(Vector2.ZERO)
+	for loop in OutlineBand.loops(board.get_cells()):
+		var points := PackedVector2Array()
+		for p in loop:
+			points.append(to_screen(p))
+		StripArt.draw_path(self, points, skin.outline, width, skin.outline_tint, true)
 
 
 ## A line between nodes: the skin's line art tinted for how it looks, or a flat line
@@ -873,23 +897,10 @@ func _draw_line(cells: Array[Vector2i], look: LineLook, fixed: bool) -> void:
 		skin.line_fixed_tint, skin.line_drafted_tint, skin.line_taken_tint, skin.line_dead_tint
 	]
 	var width := skin.fixed_line_width if fixed else skin.drawn_line_width
-	# A plain line underneath fills the joints between the straight pieces of art
-	_draw_path(cells, LINE_COLORS[look].darkened(0.3), width * 0.8)
-	var tex := skin.line
-	var w := hex_size * width
-	var art_scale := w / tex.get_height()
-	# Each piece runs half a line width past a bend, so the pieces overlap there without gaps
-	var overlap := w / 2.0 / art_scale
-	for i in range(1, cells.size()):
-		var from := cell_screen(cells[i - 1])
-		var to := cell_screen(cells[i])
-		draw_set_transform(from, (to - from).angle(), Vector2(art_scale, art_scale))
-		var length := from.distance_to(to) / art_scale
-		var start := -overlap if i > 1 else 0.0
-		var end := length + (overlap if i < cells.size() - 1 else 0.0)
-		var rect := Rect2(start, -tex.get_height() / 2.0, end - start, tex.get_height())
-		draw_texture_rect(tex, rect, true, tints[look])
-	draw_set_transform(Vector2.ZERO)
+	var points := PackedVector2Array()
+	for c in cells:
+		points.append(cell_screen(c))
+	StripArt.draw_path(self, points, skin.line, hex_size * width, tints[look])
 
 
 ## `tex` at the art's own size for this board's hexes, centred on `centre` and turned by `angle`

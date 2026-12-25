@@ -23,7 +23,7 @@
   {
    "id": "cloak",
    "display_name": "Cloak",
-   "node_cap": 5,
+   "node_cap": 6,
    "rune": "wind"
   },
   {
@@ -35,7 +35,7 @@
   {
    "id": "tome",
    "display_name": "Tome",
-   "node_cap": 5,
+   "node_cap": 6,
    "rune": "fire"
   },
   {
@@ -113,7 +113,7 @@
   {
    "id": "lantern",
    "display_name": "Lantern",
-   "node_cap": 5,
+   "node_cap": 3,
    "rune": "fire"
   },
   {
@@ -149,7 +149,7 @@
   {
    "id": "war_horn",
    "display_name": "War Horn",
-   "node_cap": 3,
+   "node_cap": 4,
    "rune": "wind"
   },
   {
@@ -167,7 +167,7 @@
   {
    "id": "ring_item",
    "display_name": "Ring",
-   "node_cap": 6,
+   "node_cap": 5,
    "rune": "fire"
   },
   {
@@ -191,7 +191,7 @@
   {
    "id": "amulet",
    "display_name": "Amulet",
-   "node_cap": 4,
+   "node_cap": 6,
    "rune": "water"
   },
   {
@@ -217,6 +217,126 @@
    "display_name": "Boot",
    "node_cap": 4,
    "rune": "wind"
+  },
+  {
+   "id": "pickaxe",
+   "display_name": "Pickaxe",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "shovel",
+   "display_name": "Shovel",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "trident",
+   "display_name": "Trident",
+   "node_cap": 3,
+   "rune": "water"
+  },
+  {
+   "id": "gauntlet",
+   "display_name": "Gauntlet",
+   "node_cap": 4,
+   "rune": "fire"
+  },
+  {
+   "id": "drum",
+   "display_name": "Drum",
+   "node_cap": 6,
+   "rune": "wind"
+  },
+  {
+   "id": "barrel",
+   "display_name": "Barrel",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "teapot",
+   "display_name": "Teapot",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "coin_purse",
+   "display_name": "Coin Purse",
+   "node_cap": 6,
+   "rune": "stone"
+  },
+  {
+   "id": "chestplate",
+   "display_name": "Chestplate",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "hand_fan",
+   "display_name": "Hand Fan",
+   "node_cap": 4,
+   "rune": "wind"
+  },
+  {
+   "id": "banner",
+   "display_name": "Banner",
+   "node_cap": 5,
+   "rune": "wind"
+  },
+  {
+   "id": "bellows",
+   "display_name": "Bellows",
+   "node_cap": 4,
+   "rune": "fire"
+  },
+  {
+   "id": "crystal_ball",
+   "display_name": "Crystal Ball",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "mortar",
+   "display_name": "Mortar and Pestle",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "satchel",
+   "display_name": "Satchel",
+   "node_cap": 6,
+   "rune": "wind"
+  },
+  {
+   "id": "throne",
+   "display_name": "Throne",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "oil_lamp",
+   "display_name": "Oil Lamp",
+   "node_cap": 3,
+   "rune": "fire"
+  },
+  {
+   "id": "canteen",
+   "display_name": "Canteen",
+   "node_cap": 5,
+   "rune": "water"
+  },
+  {
+   "id": "cleaver",
+   "display_name": "Cleaver",
+   "node_cap": 3,
+   "rune": "fire"
+  },
+  {
+   "id": "perfume_bottle",
+   "display_name": "Perfume Bottle",
+   "node_cap": 5,
+   "rune": "water"
   }
  ]
 }

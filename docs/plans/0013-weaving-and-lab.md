@@ -13,7 +13,7 @@ Play the whole enchanting loop in the game with the new art: take an item, weave
 - **Weaving step.** Opening an item that has no map yet shows the weaving screen: the item's silhouette, 3 resolutions, and cells you click to place magic nodes up to the item's cap. Suggest fills the free slots. Seal makes the map and opens inscribing. Re-weave is allowed until the first commit.
 - **Maps from silhouettes.** The game builds the hex cells from the item's silhouette picture at the chosen resolution. Cells cut off from the main body are dropped, so there are no orphan clumps.
 - **Mind's-eye board.** A new board skin (dark board, runic magic nodes) with the item's silhouette drawn under the cells. It is the table's default; the old skin stays in `art/placeholder/`. With art, the board snaps to 64, 32 or 16 px hexes so the pixel art stays crisp.
-- **New items.** 36 items with silhouettes, colour icons, node caps and rune kinds, in `items/catalogue/`.
+- **New items.** 56 items with silhouettes, colour icons, node caps and rune kinds, in `items/catalogue/`.
 - **Lab.** A Lab button on the main menu: every catalogue item, every known enchantment, 4 of each of the 5 materials, Restock, Reset, and 4 practice commissions with Deliver. Nothing in the Lab is saved.
 
 **Out:**
@@ -45,10 +45,11 @@ A `Weaver` turns an item's silhouette into a `HexMapDefinition` at a chosen reso
 | Resource | `EnchantableItemDefinition` | Changed | Adds `silhouette`, `node_cap`, `weave_rune` |
 | Resource | `ItemInstance` | Changed | Adds `woven_map`, `get_map()`, `needs_weaving()`, `can_reweave()` |
 | Resource | `HexMapDefinition` | Changed | Adds `resolution_name`, `backdrop`, `backdrop_origin`, `backdrop_hex_size` |
-| Resource | `BoardSkin` | Changed | Adds `mat_tint`, `backdrop_tint`, `placed_materials` |
+| Resource | `BoardSkin` | Changed | Adds `mat_tint`, `backdrop_fill`, `backdrop_rim`, `backdrop_rim_width`, `placed_materials` |
 | Class | `InscriptionBoard`, `SolvabilityCheck`, `ItemThumbnail` | Changed | Read the item's map through `get_map()` |
 | Class | `InscribingTable` | Changed | Weaving screen for unwoven items, Re-weave, mind's-eye skin by default, crisp hex sizes, board fitted beside the sidebar, `open_item()` |
-| Class | `BoardView` | Changed | Draws the silhouette under the cells |
+| Class | `BoardView` | Changed | Draws a woven item's cells inside its silhouette (`SilhouetteBackdrop`, clipped) |
+| Class | `OutlineBand`, `StripArt` (`inscribing/`) | New | Loops of outer edges; strips of art (outline, lines) drawn with mitred joins |
 | Class | `PaletteLayout`, `CollapsibleSidebar` | Changed | `reserved_left()` so the board sits beside the sidebar |
 | Art | `art/minds_eye/`, `art/items/` | New | Board skin and weaving sprites (weaving-screen thread); silhouettes and icons (silhouettes thread) |
 | Scene + class | `Lab` (`lab/`), `LabSetup` | New | The Lab |
@@ -66,7 +67,7 @@ An item's woven map is saved with the item, inside the save. Older saves still l
 ## Risks
 - Thin parts can vanish at Coarse; the silhouettes were drawn to survive it.
 - `InscribingTable` is now over gdlint's 1000-line limit (disabled at the top of the file); splitting it is a follow-up.
-- Suggest scores spots against the enchantments (`SuggestFit`, after the prototype thread's finding that even spreading does badly). It can take about a second on the biggest maps.
+- Suggest scores spots against the enchantments (`SuggestFit`, after the prototype thread's finding that even spreading does badly). It can take about a second on the biggest maps. For a customer's item, Suggest also carves the job on a copy of the item (`AutoCarver`) and retries with a little randomness, up to 12 layouts, keeping the one that carves the most.
 
 ## How to see it working
 See the test report `docs/test-reports/2026-12-25-weaving-and-lab.md`.

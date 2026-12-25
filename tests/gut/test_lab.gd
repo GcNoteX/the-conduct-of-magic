@@ -65,6 +65,27 @@ func test_a_new_customer_asks_only_for_enchantments_that_fit() -> void:
 	assert_false(c.visit.slip.enchantments.is_empty(), "they ask for at least one enchantment")
 	assert_eq(lab.table.open_item(), c.item, "their item opens on the table")
 	assert_true(lab.table.is_weaving())
-	var weaver := Weaver.new(c.item.definition, SETUP.check_resolution)
-	weaver.suggest(c.visit.slip.enchantments)
-	assert_true(SuggestFit.new(weaver, c.visit.slip.enchantments).is_full())
+	var t := lab.table
+	t._weaving.set_resolution(WeavingScreen.RESOLUTIONS.find(SETUP.check_resolution))
+	t._weaving.suggest()
+	assert_eq(t._weaving.seal(), "")
+	var wanted := c.visit.slip.enchantments
+	assert_eq(
+		AutoCarver.best_order(c.item, wanted, SETUP.shown_materials()).size(),
+		wanted.size(),
+		"Suggest leaves room to carve the whole job"
+	)
+
+
+func test_a_whole_job_from_new_customer_to_full_pay() -> void:
+	lab._rng.seed = 11
+	var c := lab.new_customer()
+	var t := lab.table
+	t._weaving.suggest()
+	assert_eq(t._weaving.seal(), "")
+	var carver := AutoCarver.new(t.board, SETUP.shown_materials())
+	var wanted := c.visit.slip.enchantments
+	for e in AutoCarver.best_order(c.item, wanted, SETUP.shown_materials()):
+		assert_not_null(carver.carve(e), "%s carves: %s" % [e.enchantment_name, carver.last_error])
+	assert_eq(lab.deliver(), c.visit.slip.payment, "everything they asked for is there")
+	assert_eq(lab.player.money, c.visit.slip.payment)

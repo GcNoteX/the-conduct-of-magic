@@ -12,8 +12,11 @@ const ART_HEX_SIZE := 32.0
 @export_group("Table")
 ## Tints the leather mat the board lies on (white leaves it as it is)
 @export var mat_tint := Color.WHITE
-## Tints a woven item's silhouette, drawn under its cells
-@export var backdrop_tint := Color.WHITE
+## A woven item's silhouette, filled flat with a rim along its edge; its cells are drawn inside it
+@export var backdrop_fill := Color("1c1840")
+@export var backdrop_rim := Color("6b5fd0")
+## How wide the silhouette's rim is, in pixels of art drawn for ART_HEX_SIZE
+@export_range(0, 6) var backdrop_rim_width: int = 2
 
 @export_group("Cells")
 ## One item cell
@@ -37,7 +40,7 @@ const ART_HEX_SIZE := 32.0
 @export var magic_node_radius := 0.5
 ## Free: no committed line at it. Taken: a committed line uses it. Dead: its drafted chain
 ## reaches no enchantment.
-@export var magic_free_tint := Color.WHITE
+@export var magic_free_tint := Color(0.62, 0.7, 0.68, 0.8)
 @export var magic_taken_tint := Color(1.0, 0.88, 0.6)
 @export var magic_dead_tint := Color(0.5, 0.5, 0.55)
 

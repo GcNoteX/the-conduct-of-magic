@@ -20,7 +20,12 @@ const PANEL_WIDTH := 300.0
 ## Space left around the silhouette, as a share of the drawing area
 const FIT_MARGIN := 0.08
 const COLOR_BACKGROUND := Color("0b0a14")
-const COLOR_CELL_EDGE := Color(0.55, 0.5, 0.95, 0.32)
+const COLOR_SILHOUETTE_FILL := Color("201b48")
+const COLOR_SILHOUETTE_RIM := Color("6b5fd0")
+const SILHOUETTE_RIM_PX := 2
+const COLOR_CELL_EDGE := Color("352f7a")
+## The border round the chosen resolution
+const COLOR_CHOSEN := Color("e8c070")
 const COLOR_HOVER_OK := Color(0.55, 0.95, 0.8, 0.5)
 const COLOR_HOVER_BLOCKED := Color(0.95, 0.4, 0.45, 0.45)
 const COLOR_NODE_PLATE := Color("15122b")
@@ -46,10 +51,21 @@ const HELP := (
 ]
 
 var weaver: Weaver
+## The board's magic node tiles, one per rune kind in RuneSet.Rune order. When set, a placed node
+## is drawn as the tile it becomes on the board, for the item's rune; else as `node_art`.
+var node_tiles: Array[Texture2D] = []
 ## The enchantments Suggest makes room for: the customer's, or else every one the player knows
 var enchantments: Array[Enchantment] = []
+## Materials Suggest checks its layout with by carving the customer's enchantments on a copy of the
+## item; empty for an item no customer is waiting on, which Suggest doesn't check
+var check_materials: Array[EnchantmentMaterialDefinition] = []
+
+var _rng := RandomNumberGenerator.new()
 
 var _canvas: Control
+var _silhouette: SilhouetteBackdrop
+var _grid: Node2D  ## The cells' lines, clipped to the silhouette
+var _rim: SilhouetteBackdrop  ## The silhouette's rim again, over the grid
 var _title: Label
 var _count: Label
 var _hint: Label
@@ -71,9 +87,11 @@ func _ready() -> void:
 func open(
 	def: EnchantableItemDefinition,
 	wanted: Array[Enchantment] = [],
-	previous: HexMapDefinition = null
+	previous: HexMapDefinition = null,
+	materials: Array[EnchantmentMaterialDefinition] = [],
 ) -> void:
 	enchantments = wanted
+	check_materials = materials
 	var start := RESOLUTIONS[START_RESOLUTION]
 	if previous:
 		for r in RESOLUTIONS:
@@ -98,7 +116,21 @@ func set_resolution(index: int) -> void:
 
 
 func suggest() -> void:
-	weaver.suggest(enchantments)
+	if check_materials.is_empty() or enchantments.is_empty():
+		weaver.suggest(enchantments)
+		_refresh()
+		return
+	var carved := weaver.suggest_checked(enchantments, check_materials, _rng)
+	if carved < enchantments.size():
+		message.emit(
+			(
+				(
+					"Suggest found room for %d of the %d enchantments asked for. A finer resolution"
+					+ " gives more room."
+				)
+				% [carved, enchantments.size()]
+			)
+		)
 	_refresh()
 
 
@@ -134,7 +166,7 @@ func _refresh() -> void:
 	_count.add_theme_color_override("font_color", COLOR_FULL if full else COLOR_TEXT)
 	_seal_button.disabled = weaver.check_seal() != ""
 	_hint.text = "%d cells at %s." % [weaver.get_cells().size(), weaver.resolution.display_name]
-	_canvas.queue_redraw()
+	_update_silhouette()
 
 
 func _on_canvas_input(event: InputEvent) -> void:
@@ -167,8 +199,8 @@ func _fit() -> void:
 	var img_size := weaver.definition.silhouette.get_size()
 	var area := _canvas.size * (1.0 - FIT_MARGIN * 2.0)
 	var k := minf(area.x / img_size.x, area.y / img_size.y)
-	# Whole steps keep the pixel art crisp once it's at least its own size
-	_scale = floorf(k) if k >= 1.0 else k
+	# Any scale stays crisp: the silhouette is resized to its exact pixels
+	_scale = k
 	_offset = ((_canvas.size - img_size * _scale) / 2.0).floor()
 
 
@@ -177,17 +209,10 @@ func _cell_centre(c: Vector2i) -> Vector2:
 
 
 func _draw_canvas() -> void:
-	_canvas.draw_rect(Rect2(Vector2.ZERO, _canvas.size), COLOR_BACKGROUND)
 	if weaver == null:
 		return
 	_fit()
-	var tex := weaver.definition.silhouette
-	_canvas.draw_texture_rect(tex, Rect2(_offset, tex.get_size() * _scale), false)
 	var hs := weaver.hex_size() * _scale
-	for c in weaver.get_cells():
-		var pts := Hex.corners(_cell_centre(c), hs * 0.97)
-		pts.append(pts[0])
-		_canvas.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
 	if _hovering and weaver.has_cell(_hover) and _hover not in weaver.nodes:
 		var ok := weaver.check_node(_hover) == ""
 		var art := hover_allowed_art if ok else hover_blocked_art
@@ -202,8 +227,23 @@ func _draw_canvas() -> void:
 		_draw_node(_cell_centre(n), hs)
 
 
+## The cells' lines, drawn inside the silhouette like a grid ruled into an outline
+func _draw_grid() -> void:
+	if weaver == null:
+		return
+	var hs := weaver.hex_size() * _scale
+	for c in weaver.get_cells():
+		var pts := Hex.corners(_cell_centre(c), hs)
+		pts.append(pts[0])
+		_grid.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
+
+
 ## A placed magic node: the node art, or a carved plate with the item's rune on it
 func _draw_node(centre: Vector2, hs: float) -> void:
+	var rune := weaver.definition.weave_rune
+	if rune < node_tiles.size() and node_tiles[rune]:
+		_draw_art(node_tiles[rune], centre, hs)
+		return
 	if node_art:
 		_draw_art(node_art, centre, hs)
 		return
@@ -233,12 +273,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = PANEL_WIDTH
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("100e1e")
-	style.border_color = Color("4a4290")
-	style.set_border_width_all(2)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	# The theme's panel, as the table's sidebar has, so weaving and inscribing look like one place
 	row.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
@@ -264,6 +299,18 @@ func _build_ui() -> void:
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(set_resolution.bind(i))
 		res_row.add_child(b)
+		# The chosen one gets a gold border, keeping the usual padding so its icon doesn't move
+		var normal := b.get_theme_stylebox("normal")
+		var chosen := StyleBoxFlat.new()
+		chosen.bg_color = Color("2a2550")
+		chosen.border_color = COLOR_CHOSEN
+		chosen.set_border_width_all(2)
+		chosen.set_corner_radius_all(4)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			chosen.set_content_margin(side, normal.get_content_margin(side))
+		b.add_theme_stylebox_override("pressed", chosen)
+		b.add_theme_stylebox_override("hover_pressed", chosen)
+		b.add_theme_color_override("font_pressed_color", COLOR_CHOSEN)
 		_resolution_buttons.append(b)
 	_count = _label(v, "", 18)
 	_button(v, "Suggest nodes", suggest)
@@ -282,8 +329,39 @@ func _build_ui() -> void:
 	_canvas.draw.connect(_draw_canvas)
 	_canvas.gui_input.connect(_on_canvas_input)
 	_canvas.mouse_exited.connect(_on_canvas_mouse_exited)
-	_canvas.resized.connect(_canvas.queue_redraw)
+	_canvas.resized.connect(_update_silhouette)
 	row.add_child(_canvas)
+	# Drawn behind the cells, in this order: the background, then the item's silhouette
+	var background := ColorRect.new()
+	background.color = COLOR_BACKGROUND
+	background.set_anchors_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background.show_behind_parent = true
+	_canvas.add_child(background)
+	_silhouette = SilhouetteBackdrop.new()
+	_silhouette.show_behind_parent = true
+	_silhouette.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_canvas.add_child(_silhouette)
+	_grid = Node2D.new()
+	_grid.draw.connect(_draw_grid)
+	_silhouette.add_child(_grid)
+	_rim = SilhouetteBackdrop.new()
+	_rim.show_behind_parent = true
+	_canvas.add_child(_rim)
+
+
+func _update_silhouette() -> void:
+	_canvas.queue_redraw()
+	if weaver == null:
+		return
+	_fit()
+	var tex := weaver.definition.silhouette
+	var rect := Rect2(_offset, tex.get_size() * _scale)
+	_silhouette.show_silhouette(
+		tex, rect, COLOR_SILHOUETTE_FILL, COLOR_SILHOUETTE_RIM, SILHOUETTE_RIM_PX
+	)
+	_rim.show_silhouette(tex, rect, Color.TRANSPARENT, COLOR_SILHOUETTE_RIM, SILHOUETTE_RIM_PX)
+	_grid.queue_redraw()
 
 
 func _label(parent: Control, text: String, font_size: int) -> Label:
