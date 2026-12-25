@@ -7,12 +7,14 @@ shader_type canvas_item;
 uniform vec4 fill_color : source_color = vec4(0.07, 0.06, 0.15, 1.0);
 uniform vec4 rim_color : source_color = vec4(0.18, 0.16, 0.38, 1.0);
 uniform int rim_px = 2;
-// The art paints openings (a lantern's windows, a key's hole) darker than its body, and ridges
-// and seams lighter. Openings are filled with recess_color and ridges drawn in rim_color.
+// The art paints openings (a lantern's windows, a key's hole) darkest, seams between parts a
+// little darker than its body (about 0.057 against 0.096), and ridges lighter. Openings are
+// filled with recess_color, seams drawn faintly in seam_color and ridges in rim_color.
 uniform vec4 recess_color : source_color = vec4(0.03, 0.03, 0.07, 1.0);
-// Halfway between the art's seams (about 0.057) and its body (about 0.096), so a thin seam
-// keeps an even width once resized
-uniform float recess_below = 0.077;
+uniform vec4 seam_color : source_color = vec4(0.1, 0.09, 0.22, 1.0);
+uniform float recess_below = 0.05;
+// Halfway between a seam and the body, so a thin seam keeps an even width once resized
+uniform float seam_below = 0.077;
 uniform float ridge_above = 0.3;
 
 // Whether a texture pixel is inside: the alpha around it, averaged over 3x3 pixels, is at least
@@ -39,6 +41,8 @@ void fragment() {
 		COLOR = rim_color;
 	} else if (lum < recess_below) {
 		COLOR = recess_color;
+	} else if (lum < seam_below) {
+		COLOR = seam_color;
 	} else {
 		COLOR = fill_color;
 	}
