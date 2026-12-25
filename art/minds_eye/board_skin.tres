@@ -8,6 +8,11 @@
 [ext_resource type="Texture2D" path="res://art/minds_eye/enchantment_socket.png" id="6_socket"]
 [ext_resource type="Texture2D" path="res://art/minds_eye/big_enchantment_socket.png" id="7_big"]
 [ext_resource type="Texture2D" path="res://art/minds_eye/line.png" id="8_line"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/materials/fire_stone.png" id="9_fire_stone"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/materials/water_stone.png" id="10_water_stone"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/materials/red_stone.png" id="11_red_stone"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/materials/blue_stone.png" id="12_blue_stone"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/materials/yellow_stone.png" id="13_yellow_stone"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_water"]
 atlas = ExtResource("4_magic")
@@ -27,6 +32,7 @@ region = Rect2(168, 0, 56, 64)
 
 [resource]
 script = ExtResource("1_skin")
+mat_tint = Color(0.16, 0.14, 0.3, 1)
 cell = ExtResource("2_cell")
 cell_tint = Color(1, 1, 1, 1)
 outline = ExtResource("3_outline")
@@ -39,6 +45,7 @@ magic_dead_tint = Color(0.45, 0.45, 0.55, 1)
 enchantment_node = ExtResource("6_socket")
 big_enchantment_node = ExtResource("7_big")
 enchantment_drafted_tint = Color(0.8, 0.78, 0.95, 1)
+placed_materials = Dictionary[StringName, Texture2D]({&"fire_stone": ExtResource("9_fire_stone"), &"water_stone": ExtResource("10_water_stone"), &"red_stone": ExtResource("11_red_stone"), &"blue_stone": ExtResource("12_blue_stone"), &"yellow_stone": ExtResource("13_yellow_stone")})
 line = ExtResource("8_line")
 line_fixed_tint = Color(0.62, 0.56, 0.95, 1)
 line_drafted_tint = Color(0.66, 0.92, 1, 1)
