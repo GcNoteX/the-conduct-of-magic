@@ -49,7 +49,7 @@ const COLOR_PLANNED_CUT := Color(0.45, 0.45, 0.52, 0.9)
 const COLOR_PULLED_OUT := Color(0.09, 0.09, 0.11, 0.75)
 ## How close (in hexes) the mouse has to be to a line to pick it in Disenchant mode
 ## Woven cells are drawn this see-through over the silhouette, so its shape still shows
-const WOVEN_CELL_TINT := Color(1, 1, 1, 0.55)
+const WOVEN_CELL_TINT := Color(1, 1, 1, 0.8)
 const LINE_PICK_DISTANCE := 0.5
 ## Flat line widths in hexes: an enchantment's own lines, and lines the player draws
 const FIXED_LINE_WIDTH := 0.4

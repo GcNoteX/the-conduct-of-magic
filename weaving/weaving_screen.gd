@@ -23,7 +23,7 @@ const COLOR_BACKGROUND := Color("0b0a14")
 const COLOR_SILHOUETTE_FILL := Color("201b48")
 const COLOR_SILHOUETTE_RIM := Color("6b5fd0")
 const SILHOUETTE_RIM_PX := 2
-const COLOR_CELL_EDGE := Color("463d96")
+const COLOR_CELL_EDGE := Color("352f7a")
 ## The border round the chosen resolution
 const COLOR_CHOSEN := Color("e8c070")
 const COLOR_HOVER_OK := Color(0.55, 0.95, 0.8, 0.5)
@@ -273,12 +273,7 @@ func _build_ui() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = PANEL_WIDTH
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("100e1e")
-	style.border_color = Color("4a4290")
-	style.set_border_width_all(2)
-	style.set_content_margin_all(16)
-	panel.add_theme_stylebox_override("panel", style)
+	# The theme's panel, as the table's sidebar has, so weaving and inscribing look like one place
 	row.add_child(panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 10)
