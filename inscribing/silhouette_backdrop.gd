@@ -48,7 +48,9 @@ func _draw() -> void:
 		var img := _source.get_image()
 		if img.is_compressed():
 			img.decompress()
-		img.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		# Clear pixels are black; resizing would blend that into a dark fringe inside the edge
+		img.fix_alpha_edges()
+		img.resize(size.x, size.y, Image.INTERPOLATE_BILINEAR)
 		_resized = ImageTexture.create_from_image(img)
 		_resized_from = _source
 		_resized_size = size

@@ -10,7 +10,9 @@ uniform int rim_px = 2;
 // The art paints openings (a lantern's windows, a key's hole) darker than its body, and ridges
 // and seams lighter. Openings are filled with recess_color and ridges drawn in rim_color.
 uniform vec4 recess_color : source_color = vec4(0.03, 0.03, 0.07, 1.0);
-uniform float recess_below = 0.07;
+// Halfway between the art's seams (about 0.057) and its body (about 0.096), so a thin seam
+// keeps an even width once resized
+uniform float recess_below = 0.077;
 uniform float ridge_above = 0.3;
 
 // Whether a texture pixel is inside: the alpha around it, averaged over 3x3 pixels, is at least
