@@ -23,11 +23,13 @@ How to test:
 1. Press **Lab**. The table opens on the Chest's weaving screen, with "Lab" and your money in the bar at the top.
 2. Open the Materials tab: 4 of each of the 5 materials.
 3. Place a few materials on any planned enchantment, then press **Restock materials**: counts go back up to 4.
-4. Press **Reset the Lab**: everything starts over.
+4. Press **New customer**: a made-up customer brings a random item and asks for one or two enchantments, and their item opens on the weaving screen. The bar says who, what and the pay.
+5. Press **Reset the Lab**: everything starts over.
 
 Acceptance criteria:
 - [ ] The Lab opens from the main menu, and **Main menu** goes back.
 - [ ] The stock is limited (4 of each) and Restock fills it back up.
+- [ ] Every New customer job can be done: Suggest at Even leaves room for all their enchantments.
 - [ ] Nothing in the Lab touches your saved run.
 
 ### Weaving
