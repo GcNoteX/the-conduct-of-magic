@@ -45,7 +45,7 @@ A `Weaver` turns an item's silhouette into a `HexMapDefinition` at a chosen reso
 | Resource | `EnchantableItemDefinition` | Changed | Adds `silhouette`, `node_cap`, `weave_rune` |
 | Resource | `ItemInstance` | Changed | Adds `woven_map`, `get_map()`, `needs_weaving()`, `can_reweave()` |
 | Resource | `HexMapDefinition` | Changed | Adds `resolution_name`, `backdrop`, `backdrop_origin`, `backdrop_hex_size` |
-| Resource | `BoardSkin` | Changed | Adds `mat_tint`, `backdrop_fill`, `backdrop_rim`, `backdrop_rim_width`, `placed_materials` |
+| Resource | `BoardSkin` | Changed | Adds `mat_tint`, `backdrop_fill`, `backdrop_rim`, `backdrop_rim_width`, `placed_materials`, `line_outline_tint`, `line_outline_width` |
 | Class | `InscriptionBoard`, `SolvabilityCheck`, `ItemThumbnail` | Changed | Read the item's map through `get_map()` |
 | Class | `InscribingTable` | Changed | Weaving screen for unwoven items, Re-weave, mind's-eye skin by default, crisp hex sizes, board fitted beside the sidebar, `open_item()` |
 | Class | `BoardView` | Changed | Draws a woven item's cells inside its silhouette (`SilhouetteBackdrop`, clipped) |
