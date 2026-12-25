@@ -46,6 +46,8 @@ const MAT_INSET := 18
 ## Hex sizes the board snaps to when drawn with art, largest first: whole multiples of the art's
 ## own size keep its pixels crisp. A map too big for the smallest is drawn at the size that fits.
 const ART_HEX_SIZES: Array[float] = [64.0, 32.0, 16.0]
+## Space kept between the item and the edge of the board area, in pixels
+const BOARD_MARGIN := 40.0
 ## How big item icons are drawn in the item picker
 const ITEM_ICON_SIZE := 28
 const LAYOUT_NAMES: Array[String] = ["Sidebar", "Quick palette (hold Space)"]
@@ -826,14 +828,22 @@ func _fit_board() -> void:
 	var left := _layout.reserved_left() if _layout else 0.0
 	var area := _board_area.size - Vector2(left, 0.0)
 	var unit := _view.unit_size()
+	var drawn := _view.drawn_unit_size()
 	if unit.x <= 0 or unit.y <= 0 or area.x <= 0 or area.y <= 0:
 		return
 	var fit := minf(area.x / unit.x, area.y / unit.y)
 	_view.hex_size = clampf(fit, 8.0, 48.0)
 	if use_art and board_skin:
+		# Fit the silhouette too, with a margin, unless that would shrink the cells below the
+		# art's own size; then only the cells have to fit
+		var room := area - Vector2(BOARD_MARGIN, BOARD_MARGIN) * 2.0
+		var fit_drawn := minf(room.x / drawn.x, room.y / drawn.y)
+		var target := (
+			fit_drawn if fit_drawn >= BoardSkin.ART_HEX_SIZE else minf(fit, BoardSkin.ART_HEX_SIZE)
+		)
 		_view.hex_size = fit
 		for s in ART_HEX_SIZES:
-			if s <= fit:
+			if s <= target:
 				_view.hex_size = s
 				break
 	_view.position = Vector2(left, 0.0) + area / 2.0
