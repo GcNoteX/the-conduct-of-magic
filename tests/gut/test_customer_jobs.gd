@@ -1,8 +1,8 @@
 extends GutTest
 
 ## Every demo customer's job can be done: all the enchantments on their slip carve together on
-## the item they bring, with stones the supplier sells, and each enchantment on the finished item
-## can be taken off again with the starter inventory.
+## the item they bring (woven first, if it needs weaving), with stones the supplier sells, and
+## each enchantment on the finished item can be taken off again with the starter inventory.
 ## Jobs in KNOWN_UNFIT are known not to fit yet. They show as pending, not failed, so the
 ## rest of the suite stays useful; when one starts to fit, its test fails until it's taken off.
 
@@ -26,6 +26,7 @@ func _visits() -> Array[CustomerVisit]:
 func _carve_job(v: CustomerVisit) -> ItemInstance:
 	var inst := ItemInstance.new()
 	inst.definition = v.slip.item
+	ShopActions.weave_for(inst, v.slip.enchantments)
 	var preferred := ShopActions.by_price(CATALOGUE)
 	var order := AutoCarver.best_order(inst, v.slip.enchantments, preferred)
 	if order.size() < v.slip.enchantments.size():

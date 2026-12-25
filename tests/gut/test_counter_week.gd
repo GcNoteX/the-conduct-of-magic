@@ -198,3 +198,11 @@ func test_the_tally_counts_the_calls_the_rulebook_agrees_with() -> void:
 	while not day.is_day_over():
 		day.end_side()
 	assert_string_contains(day._day_over_text.text, "1 of 2 calls agreed with the rulebook.")
+
+
+func test_some_later_customers_bring_items_to_weave() -> void:
+	var weave := 0
+	for v in _demo_visits():
+		if v.day >= 4 and v.slip.item.needs_weaving():
+			weave += 1
+	assert_gte(weave, 3, "the week shows the weaving step at the table")

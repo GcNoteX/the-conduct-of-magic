@@ -356,6 +356,8 @@ func _carve_job(c: Commission, e: Enchantment) -> void:
 	var table := day.table
 	var index := day.player.items.find(c.item)
 	var label := "%s on %s" % [e.enchantment_name, c.item.definition.display_name]
+	# The bot doesn't drive the weaving screen: it weaves where the weaver suggests
+	ShopActions.weave_for(c.item, c.visit.slip.enchantments)
 	_open(index)
 	if table.board == null or table.board.item != c.item:
 		_issue("stuck", "Picking an item at the table didn't open it", label)

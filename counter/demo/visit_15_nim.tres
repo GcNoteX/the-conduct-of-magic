@@ -5,7 +5,7 @@
 [ext_resource type="Script" path="res://counter/papers/adventurer_id.gd" id="3_id"]
 [ext_resource type="Script" path="res://counter/papers/permit.gd" id="4_permit"]
 [ext_resource type="Script" path="res://enchantments/enchantment.gd" id="5_ench"]
-[ext_resource type="Resource" path="res://inscribing/demo/long_sword.tres" id="6_item"]
+[ext_resource type="Resource" path="res://items/catalogue/round_shield.tres" id="6_item"]
 [ext_resource type="Resource" path="res://enchantments/patterns/bastion.tres" id="e_bastion"]
 
 [sub_resource type="Resource" id="Resource_slip"]
