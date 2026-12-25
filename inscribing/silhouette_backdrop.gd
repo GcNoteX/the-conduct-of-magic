@@ -3,12 +3,14 @@ extends Node2D
 ## Draws an item's silhouette crisp at any size: the art is resized once to the exact pixels it
 ## covers, then backdrop.gdshader cuts its alpha at half and fills it flat with a rim, so every
 ## edge pixel lands on a screen pixel. Openings the art paints dark are drawn darker than the
-## fill, and ridges it paints light are drawn in the rim colour. The board and the weaving
-## screen draw silhouettes with it.
+## fill, seams between parts as faint lighter lines, and ridges in the rim colour. The board and
+## the weaving screen draw silhouettes with it.
 
 const SHADER := preload("res://inscribing/backdrop.gdshader")
 ## How much darker than the fill an opening in the item is drawn
 const RECESS_DARKEN := 0.65
+## How far from the fill towards the rim colour a seam between parts is drawn
+const SEAM_MIX := 0.25
 
 var _source: Texture2D = null
 var _rect := Rect2()
@@ -35,6 +37,9 @@ func show_silhouette(tex: Texture2D, rect: Rect2, fill: Color, rim: Color, rim_p
 	var recess := fill.darkened(RECESS_DARKEN)
 	recess.a = fill.a
 	mat.set_shader_parameter("recess_color", recess)
+	var seam := fill.lerp(rim, SEAM_MIX)
+	seam.a = fill.a
+	mat.set_shader_parameter("seam_color", seam)
 	mat.set_shader_parameter("rim_px", maxi(1, rim_px))
 	queue_redraw()
 
