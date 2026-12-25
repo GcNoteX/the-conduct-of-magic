@@ -246,6 +246,12 @@ func _close_weaving() -> void:
 	_overlay.visible = true
 
 
+## Opens the player's item at `index`, as picking it in the item list does
+func open_item_at(index: int) -> void:
+	_item_picker.select(index)
+	_on_item_picked(index)
+
+
 ## The item open on the table, being woven or inscribed; null when none is
 func open_item() -> ItemInstance:
 	return board.item if board else _weaving_item
