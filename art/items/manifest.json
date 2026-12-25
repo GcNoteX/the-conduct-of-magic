@@ -65,7 +65,7 @@
   {
    "id": "bracer",
    "display_name": "Bracer",
-   "node_cap": 4,
+   "node_cap": 5,
    "rune": "fire"
   },
   {
@@ -113,7 +113,7 @@
   {
    "id": "lantern",
    "display_name": "Lantern",
-   "node_cap": 4,
+   "node_cap": 3,
    "rune": "fire"
   },
   {
