@@ -49,7 +49,7 @@ A `Weaver` turns an item's silhouette into a `HexMapDefinition` at a chosen reso
 | Class | `InscriptionBoard`, `SolvabilityCheck`, `ItemThumbnail` | Changed | Read the item's map through `get_map()` |
 | Class | `InscribingTable` | Changed | Weaving screen for unwoven items, Re-weave, mind's-eye skin by default, crisp hex sizes, board fitted beside the sidebar, `open_item()` |
 | Class | `BoardView` | Changed | Draws the silhouette under the cells |
-| Class | `OutlineBand` (`inscribing/outline_band.gd`) | New | Draws the outline band round the cells, mitred at corners |
+| Class | `OutlineBand`, `StripArt` (`inscribing/`) | New | Loops of outer edges; strips of art (outline, lines) drawn with mitred joins |
 | Class | `PaletteLayout`, `CollapsibleSidebar` | Changed | `reserved_left()` so the board sits beside the sidebar |
 | Art | `art/minds_eye/`, `art/items/` | New | Board skin and weaving sprites (weaving-screen thread); silhouettes and icons (silhouettes thread) |
 | Scene + class | `Lab` (`lab/`), `LabSetup` | New | The Lab |
