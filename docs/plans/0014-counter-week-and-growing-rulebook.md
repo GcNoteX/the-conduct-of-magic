@@ -1,4 +1,4 @@
-# 0013: Counter refinements: a week of customers and a growing rulebook
+# 0014: Counter refinements: a week of customers and a growing rulebook
 
 **Status:** Draft. Built on the recommended answers while Gavin was away (he said to keep developing when he isn't chatting); the PR stays a draft until he approves this sheet. [Claude Doc](https://claude.ai/artifact/R3nkTipDHCEbtwc2qN4GYW)
 **Design doc:** §5 Commissions, §6 Rules you inspect against ("Rules can change over time, the way they do in Papers, Please")

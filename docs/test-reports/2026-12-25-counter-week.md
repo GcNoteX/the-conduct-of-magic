@@ -1,7 +1,7 @@
 # Test report: Counter refinements, a week of customers and a growing rulebook
 
 **Date:** 2026-12-25
-**Planning sheet:** [0013](../plans/0013-counter-week-and-growing-rulebook.md) (draft, awaiting approval)
+**Planning sheet:** [0014](../plans/0014-counter-week-and-growing-rulebook.md) (draft, awaiting approval)
 **PR:** see the PR this report is in
 
 ## Branches
