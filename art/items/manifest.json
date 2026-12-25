@@ -121,6 +121,54 @@
    "display_name": "Scroll",
    "node_cap": 6,
    "rune": "water"
+  },
+  {
+   "id": "hourglass",
+   "display_name": "Hourglass",
+   "node_cap": 6,
+   "rune": "wind"
+  },
+  {
+   "id": "bell",
+   "display_name": "Bell",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "cauldron",
+   "display_name": "Cauldron",
+   "node_cap": 5,
+   "rune": "water"
+  },
+  {
+   "id": "anvil",
+   "display_name": "Anvil",
+   "node_cap": 4,
+   "rune": "stone"
+  },
+  {
+   "id": "war_horn",
+   "display_name": "War Horn",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "tankard",
+   "display_name": "Tankard",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "gemstone",
+   "display_name": "Gemstone",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "ring_item",
+   "display_name": "Ring",
+   "node_cap": 6,
+   "rune": "fire"
   }
  ]
 }
