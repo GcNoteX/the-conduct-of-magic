@@ -11,6 +11,8 @@ extends Resource
 @export var payment: int = 0
 ## What the customer says as they hand the slip over, or "" for nothing
 @export_multiline var remark: String = ""
+## What the customer says if the player refuses them, or "" for nothing
+@export_multiline var refused_remark: String = ""
 
 
 ## The enchantments' names, like "Glow and Ward"

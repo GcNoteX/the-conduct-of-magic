@@ -24,6 +24,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_keen")])
 item = ExtResource("6_item")
 payment = 70
 remark = "First contract. Wish me luck."
+refused_remark = "Oh. I'll find another way, I suppose."
 
 [resource]
 script = ExtResource("1_visit")

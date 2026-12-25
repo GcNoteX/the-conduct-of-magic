@@ -25,6 +25,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_glow"), ExtResource(
 item = ExtResource("6_item")
 payment = 150
 remark = "The card's fine. It's just a bit worn."
+refused_remark = "Worn, I said. Not out of date. ...All right, all right."
 
 [resource]
 script = ExtResource("1_visit")

@@ -128,6 +128,7 @@ func test_each_later_customer_has_the_intended_right_call() -> void:
 		var problems := DEMO_RULEBOOK.problems(v, v.day)
 		assert_eq(problems.is_empty(), RIGHT_CALLS[who], "%s: %s" % [who, problems])
 		assert_ne(v.slip.remark, "", "%s says something at the counter" % who)
+		assert_ne(v.slip.refused_remark, "", "%s says something if refused" % who)
 	assert_eq(seen, RIGHT_CALLS.size(), "every later customer is in the demo")
 
 
@@ -175,3 +176,25 @@ func test_an_empty_counter_shows_no_papers_and_says_when_the_demo_ends() -> void
 		else:
 			day.counter.refuse()
 	assert_eq(day.counter._tag_label.text, "No more customers come in this demo after day 7.")
+
+
+func test_a_refused_customer_says_their_line() -> void:
+	var day := _make_day()
+	while day.day_number < 4:
+		while not day.is_day_over():
+			day.end_side()
+		day.start_next_day()
+	day.counter.accept()
+	day.counter.accept()
+	day.counter.refuse()
+	assert_string_contains(day.counter._status_label.text, "Refused Dace Morrow.")
+	assert_string_contains(day.counter._status_label.text, "There are other shops.")
+
+
+func test_the_tally_counts_the_calls_the_rulebook_agrees_with() -> void:
+	var day := _make_day()
+	day.counter.accept()
+	day.counter.accept()
+	while not day.is_day_over():
+		day.end_side()
+	assert_string_contains(day._day_over_text.text, "1 of 2 calls agreed with the rulebook.")

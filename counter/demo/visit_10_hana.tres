@@ -16,6 +16,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_glow")])
 item = ExtResource("6_item")
 payment = 45
 remark = "Just a little light for the cellar stairs, please."
+refused_remark = "Oh. I'll just carry a candle, then."
 
 [resource]
 script = ExtResource("1_visit")

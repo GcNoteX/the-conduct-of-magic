@@ -43,6 +43,8 @@ Acceptance criteria:
 - [ ] Each customer from day 4 on has a quoted line under their name.
 - [ ] While more customers are queued, the tag line reads "A new commission · N more waiting", and the count drops by one each time you serve someone.
 - [ ] Following the right calls above gives all ✓ in each day's tally.
+- [ ] Refusing a customer from day 4 on adds their quoted reply to the status line (for example Dace: "...Fine. There are other shops.").
+- [ ] The day-end tally's counter line reads "At the counter: N of M calls agreed with the rulebook."
 - [ ] Accepted jobs from days 4 to 7 reach the inscribing table and can be carved.
 
 ## Known gaps

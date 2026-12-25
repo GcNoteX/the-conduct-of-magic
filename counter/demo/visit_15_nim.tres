@@ -16,6 +16,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_bastion")])
 item = ExtResource("6_item")
 payment = 130
 remark = "It was my father's. I'd like it to hold up."
+refused_remark = "I see. I'll keep it as it is, then."
 
 [resource]
 script = ExtResource("1_visit")

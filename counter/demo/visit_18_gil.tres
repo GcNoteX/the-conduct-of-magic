@@ -33,6 +33,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_keen"), ExtResource(
 item = ExtResource("6_item")
 payment = 200
 remark = "Both, if you can. I pay well."
+refused_remark = "Velmor's permit should be good anywhere. Bah."
 
 [resource]
 script = ExtResource("1_visit")

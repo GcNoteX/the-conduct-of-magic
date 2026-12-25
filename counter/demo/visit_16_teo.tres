@@ -32,6 +32,7 @@ enchantments = Array[ExtResource("5_ench")]([ExtResource("e_kindle")])
 item = ExtResource("6_item")
 payment = 160
 remark = "Papers are all in order, you'll see."
+refused_remark = "Banned? Since when? This is absurd."
 
 [resource]
 script = ExtResource("1_visit")

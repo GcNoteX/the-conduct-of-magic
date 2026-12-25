@@ -181,6 +181,8 @@ func _decide(accepted: bool) -> void:
 		_status_label.text = (
 			"Refused %s. %s" % [who, "You hand the %s back." % item.display_name if item else ""]
 		)
+		if visit.slip.refused_remark != "":
+			_status_label.text += " \u201c%s\u201d" % visit.slip.refused_remark
 	_sounds.play(SFX_STAMP if accepted else SFX_PAPER)
 	visit_decided.emit(visit, accepted)
 	_next_customer()
