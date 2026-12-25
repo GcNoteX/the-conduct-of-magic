@@ -15,6 +15,7 @@ The counter has something new to check every day for a full week. Before this, t
 - **Customers on days 4 to 7.** Three a day, mixing honest jobs with each kind of rule break, including the two new ones.
 - **A line from each new customer.** The slip gains an optional remark, shown under their name: a hint about who they are, never the answer.
 - **Queue count.** The customer's tag line says how many more are waiting.
+- **Added after a playtest:** a refused customer answers back with a fixed line (`refused_remark` on the slip); the day-end tally counts how many calls agreed with the rulebook; an empty counter shows no blank papers and says when the demo's customers end.
 
 **Out:**
 - How you flag a problem (link fields, stamp only, checklist). Still open; this keeps Accept and Refuse.
@@ -41,7 +42,7 @@ The counter has something new to check every day for a full week. Before this, t
 | Resource | `KnownBranchRule` | New | IDs must come from a listed guild branch |
 | Resource | `KingdomBanRule` | New | A kingdom bans enchantments for its residents |
 | Resource | `AdventurerId` | Changed | `branch` |
-| Resource | `CommissionSlip` | Changed | `remark` |
+| Resource | `CommissionSlip` | Changed | `remark`, `refused_remark` |
 | Scene | `Counter` | Changed | Rules in force, "New today", remark, queue count |
 | Resource | `visit_10` to `visit_21` | New | Customers on days 4 to 7 |
 
