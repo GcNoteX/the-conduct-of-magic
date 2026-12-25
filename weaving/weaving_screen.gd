@@ -16,7 +16,8 @@ const RESOLUTIONS: Array[WeaveResolution] = [
 ]
 ## The resolution a fresh weave starts at
 const START_RESOLUTION := 1
-const PANEL_WIDTH := 300.0
+## As wide as the table's sidebar, so the item sits in the same place while weaving and carving
+const PANEL_WIDTH := CollapsibleSidebar.WIDTH + CollapsibleSidebar.HANDLE_WIDTH
 ## Space left around the silhouette, as a share of the drawing area
 const FIT_MARGIN := 0.08
 const COLOR_BACKGROUND := Color("0b0a14")

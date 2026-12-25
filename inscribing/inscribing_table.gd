@@ -972,7 +972,7 @@ func _build_ui() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_stack.add_child(_overlay)
 
-	var right := _panel(root, 320)
+	var right := _panel(root, 400)
 	_item_picker = _picker(right, "Item")
 	_item_picker.item_selected.connect(_on_item_picked)
 	_item_picker.add_theme_constant_override("icon_max_width", ITEM_ICON_SIZE)
@@ -1081,6 +1081,9 @@ func _picker(parent: Control, title: String) -> OptionButton:
 	var picker := OptionButton.new()
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picker.focus_mode = Control.FOCUS_NONE
+	# Sized by the panel, not by its longest entry, so a long item name doesn't widen the panel
+	picker.fit_to_longest_item = false
+	picker.clip_text = true
 	row.add_child(picker)
 	return picker
 
