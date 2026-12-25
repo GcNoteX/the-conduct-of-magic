@@ -233,7 +233,9 @@ func _start_weaving(inst: ItemInstance, previous: HexMapDefinition = null) -> vo
 	_weaving_item = inst
 	_weaving.visible = true
 	_overlay.visible = false  # The palette has nothing to place while weaving
-	_weaving.open(inst.definition as EnchantableItemDefinition, previous)
+	var commission := _commission_for(inst)
+	var wanted := commission.visit.slip.enchantments if commission else player.known_enchantments
+	_weaving.open(inst.definition as EnchantableItemDefinition, wanted, previous)
 	_refresh_all()
 	_set_message("Weave the %s before inscribing it." % _item_name(inst).to_lower())
 

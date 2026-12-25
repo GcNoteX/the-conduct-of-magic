@@ -711,6 +711,10 @@ func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 ## A material sitting in a node of `radius`: its own art when the skin allows it and it has some,
 ## otherwise a disc of its colour
 func _draw_material(mat: EnchantmentMaterialDefinition, pos: Vector2, radius: float) -> void:
+	var placed: Texture2D = skin.placed_materials.get(mat.id)
+	if placed:
+		_draw_art(placed, pos, 0.0, Color.WHITE)
+		return
 	var art := mat.inventory_sprite_normal if skin.material_art else null
 	if art == null:
 		draw_circle(pos, radius * skin.material_fill, mat.color, true, -1.0, true)
@@ -874,12 +878,16 @@ func _draw_line(cells: Array[Vector2i], look: LineLook, fixed: bool) -> void:
 	var tex := skin.line
 	var w := hex_size * width
 	var art_scale := w / tex.get_height()
+	# Each piece runs half a line width past a bend, so the pieces overlap there without gaps
+	var overlap := w / 2.0 / art_scale
 	for i in range(1, cells.size()):
 		var from := cell_screen(cells[i - 1])
 		var to := cell_screen(cells[i])
 		draw_set_transform(from, (to - from).angle(), Vector2(art_scale, art_scale))
 		var length := from.distance_to(to) / art_scale
-		var rect := Rect2(0.0, -tex.get_height() / 2.0, length, tex.get_height())
+		var start := -overlap if i > 1 else 0.0
+		var end := length + (overlap if i < cells.size() - 1 else 0.0)
+		var rect := Rect2(start, -tex.get_height() / 2.0, end - start, tex.get_height())
 		draw_texture_rect(tex, rect, true, tints[look])
 	draw_set_transform(Vector2.ZERO)
 

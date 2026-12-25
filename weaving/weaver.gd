@@ -16,6 +16,11 @@ const SAMPLE_REACH := 0.55
 const MIN_NODE_DISTANCE := 2
 ## Suggest stops rewarding distance between nodes past this many steps
 const SPREAD_DISTANCE := 4
+## How much the roomy-spot score counts when Suggest also scores enchantments: just enough to
+## break ties
+const SPREAD_WEIGHT := 0.01
+## Suggest scores at most about this many free cells for each node it places
+const SUGGEST_SAMPLE := 120
 
 var definition: EnchantableItemDefinition
 var resolution: WeaveResolution
@@ -102,23 +107,43 @@ func clear() -> void:
 	nodes.clear()
 
 
-## Fills the free node slots, one at a time, with the best spot left (see _spread_score)
-func suggest() -> void:
+## Fills the free node slots, one at a time, with the best spot left. With `enchantments`, the
+## best spot is the one that lets the most of them sit with every node near a magic node (see
+## SuggestFit); without, or on a tie, it's the roomiest spot (see _spread_score).
+func suggest(enchantments: Array[Enchantment] = []) -> void:
+	var fit := SuggestFit.new(self, enchantments) if not enchantments.is_empty() else null
 	var order := get_cells()
 	order.sort()
+	var kept: Dictionary[Vector2i, bool] = {}
 	while nodes.size() < node_cap():
+		if fit and fit.is_full():
+			# Every enchantment has room: spread the rest, keeping off that room
+			kept = fit.kept_cells()
+			fit = null
+		var free: Array[Vector2i] = []
+		for c in order:
+			if check_node(c) == "" and not kept.has(c):
+				free.append(c)
+		if free.is_empty() and not kept.is_empty():
+			kept.clear()
+			continue
+		# Scoring every cell is slow on big maps, so score an even sample of them
+		var step := maxi(1, free.size() / SUGGEST_SAMPLE) if fit else 1
 		var best := Vector2i.ZERO
 		var best_score := -INF
-		for c in order:
-			if check_node(c) != "":
-				continue
-			var score := _spread_score(c)
+		for i in range(0, free.size(), step):
+			var c := free[i]
+			var score := _spread_score(c) * (SPREAD_WEIGHT if fit else 1.0)
+			if fit:
+				score += fit.score_with(c)
 			if score > best_score:
 				best_score = score
 				best = c
 		if best_score == -INF:
 			return
 		nodes.append(best)
+		if fit:
+			fit.add_node(best)
 
 
 ## Whether the weave can be sealed now

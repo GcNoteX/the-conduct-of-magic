@@ -46,6 +46,8 @@ const HELP := (
 ]
 
 var weaver: Weaver
+## The enchantments Suggest makes room for: the customer's, or else every one the player knows
+var enchantments: Array[Enchantment] = []
 
 var _canvas: Control
 var _title: Label
@@ -64,9 +66,14 @@ func _ready() -> void:
 	_build_ui()
 
 
-## Starts weaving `def`. Re-weaving passes the old map, so the weave starts from its resolution
-## and nodes.
-func open(def: EnchantableItemDefinition, previous: HexMapDefinition = null) -> void:
+## Starts weaving `def`, with Suggest making room for `wanted`. Re-weaving passes the old map, so
+## the weave starts from its resolution and nodes.
+func open(
+	def: EnchantableItemDefinition,
+	wanted: Array[Enchantment] = [],
+	previous: HexMapDefinition = null
+) -> void:
+	enchantments = wanted
 	var start := RESOLUTIONS[START_RESOLUTION]
 	if previous:
 		for r in RESOLUTIONS:
@@ -91,7 +98,7 @@ func set_resolution(index: int) -> void:
 
 
 func suggest() -> void:
-	weaver.suggest()
+	weaver.suggest(enchantments)
 	_refresh()
 
 

@@ -56,6 +56,9 @@ const ART_HEX_SIZE := 32.0
 ## How big a material's art is drawn, in node radii from its centre. The art leaves a margin
 ## around the stone, so this is bigger than material_fill.
 @export var material_art_size := 1.15
+## Board art for a placed material, by material id, drawn at its own size for a hex of
+## ART_HEX_SIZE pixels. A material without one falls back to material_art.
+@export var placed_materials: Dictionary[StringName, Texture2D] = {}
 @export var enchantment_drafted_tint := Color(0.78, 0.76, 0.92)
 @export var enchantment_taken_tint := Color.WHITE
 
