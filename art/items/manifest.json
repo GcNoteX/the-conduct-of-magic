@@ -275,7 +275,7 @@
   {
    "id": "hand_fan",
    "display_name": "Hand Fan",
-   "node_cap": 5,
+   "node_cap": 4,
    "rune": "wind"
   },
   {
