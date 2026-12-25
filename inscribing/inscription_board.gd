@@ -213,8 +213,19 @@ func pattern_line_paths(e: Enchantment, origin: Vector2i, rotation_steps: int) -
 ## Every cell an enchantment placed this way covers: its nodes (with their extra cells)
 ## and the cells of its fixed lines
 func footprint(e: Enchantment, origin: Vector2i, rotation_steps: int) -> Array[Vector2i]:
-	var out := placement_cells(e, origin, rotation_steps)
-	out.append_array(node_extra_cells(e, origin, rotation_steps))
+	return shape_footprint(e, origin, rotation_steps)
+
+
+## footprint() without a board, for tools that try shapes on a map (weaving's Suggest)
+static func shape_footprint(
+	e: Enchantment, origin: Vector2i, rotation_steps: int
+) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for n in e.nodes:
+		out.append(origin + Hex.rotate(n.offset, rotation_steps))
+	for n in e.nodes:
+		for c in n.extra_cells:
+			out.append(origin + Hex.rotate(n.offset + c, rotation_steps))
 	for l in e.lines:
 		for c in l.cells:
 			out.append(origin + Hex.rotate(c, rotation_steps))

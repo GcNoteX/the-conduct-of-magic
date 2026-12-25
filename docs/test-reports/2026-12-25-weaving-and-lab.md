@@ -10,8 +10,8 @@
 |---|---|---|
 | `enchanting-loop-lab` | Everything below | Yes |
 | `weaving-and-lab` | The code: weaving, the board changes, the Lab | Only if testing it alone (it already includes both art branches, because the code points at their files) |
-| `minds-eye-board-art` | The mind's-eye board skin and weaving sprites | No, art only |
-| `item-silhouettes` | The 12 item silhouettes and icons | No, art only |
+| `minds-eye-board-art` | The mind's-eye board skin, weaving sprites and placed-material art | No, art only |
+| `item-silhouettes` | The 36 item silhouettes and icons | No, art only |
 
 ## What to test
 
@@ -36,7 +36,7 @@ Acceptance criteria:
 How to test:
 1. On the Chest's weaving screen, switch between **Coarse**, **Even** and **Fine**. The cells change size over the silhouette, and the node cap changes (6, 8, 10 for the Chest).
 2. Click cells to place magic nodes. A cell next to a node shows the blocked marker and says why. Click a node again to remove it.
-3. Press **Suggest nodes**, then **Seal the weave**. The mind's-eye board opens with the chest's silhouette under the cells.
+3. Press **Suggest nodes**: it places nodes so the customer's enchantments (or, for a plain item, every enchantment you know) have room. Then press **Seal the weave**. The mind's-eye board opens with the chest's silhouette under the cells.
 4. Press **Re-weave** in the right panel: you're back on the weaving screen with the same resolution and nodes.
 5. Commit an enchantment on a woven item: **Re-weave** disappears.
 6. Try the Lute and the Chalice at Coarse: thin parts stay connected to the body.
@@ -74,6 +74,5 @@ Acceptance criteria:
 
 ## Known gaps
 - The Day's customers still bring the hand-painted weapons, so the Day only shows weaving once customers bring catalogue items. The counter belongs to the "Customer service mechanic" work.
-- Suggest is a simple spacing rule, not yet scored against the enchantments.
-- Lines on the board can show small gaps at bends; materials are still drawn in their old shaded style.
+- Suggest can take about a second on the biggest items at Fine.
 - `InscribingTable` is over the 1000-line lint limit (disabled with a note); splitting it is a follow-up.

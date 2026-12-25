@@ -97,3 +97,19 @@ func test_changing_resolution_keeps_nodes_that_still_fit() -> void:
 	assert_lte(w.nodes.size(), w.node_cap())
 	for n in w.nodes:
 		assert_true(w.has_cell(n))
+
+
+func test_suggest_with_enchantments_leaves_room_for_them() -> void:
+	var known: Array[Enchantment] = []
+	for f in ["kindle", "glow", "keen", "ward", "bastion"]:
+		known.append(load("res://enchantments/patterns/%s.tres" % f))
+	for id in ["lute", "chest", "chalice"]:
+		var def: EnchantableItemDefinition = load(CATALOGUE_DIR + id + ".tres")
+		var plain := Weaver.new(def, EVEN)
+		plain.suggest()
+		var fitted := Weaver.new(def, EVEN)
+		fitted.suggest(known)
+		assert_eq(fitted.nodes.size(), fitted.node_cap())
+		var plain_score := SuggestFit.new(plain, known).score_with(Vector2i(9999, 9999))
+		var fitted_score := SuggestFit.new(fitted, known).score_with(Vector2i(9999, 9999))
+		assert_gte(fitted_score, plain_score, "%s: scored Suggest fits at least as well" % id)
