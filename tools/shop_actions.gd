@@ -67,8 +67,8 @@ static func top_up(
 
 
 ## Weaves the item if it needs it, buys the stones for, then carves, the enchantments on the
-## commission's slip, in the order that fits the most of them on the item. Returns how many it carved; it stops at the first it
-## can't afford or fit.
+## commission's slip, in the order that fits the most of them on the item. Returns how many it
+## carved; it stops at the first it can't afford or fit.
 static func carve_commission(counter: Counter, c: Commission) -> int:
 	weave_for(c.item, c.visit.slip.enchantments)
 	var preferred := by_price(counter.catalogue)
