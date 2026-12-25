@@ -7,6 +7,11 @@ shader_type canvas_item;
 uniform vec4 fill_color : source_color = vec4(0.07, 0.06, 0.15, 1.0);
 uniform vec4 rim_color : source_color = vec4(0.18, 0.16, 0.38, 1.0);
 uniform int rim_px = 2;
+// The art paints openings (a lantern's windows, a key's hole) darker than its body, and ridges
+// and seams lighter. Openings are filled with recess_color and ridges drawn in rim_color.
+uniform vec4 recess_color : source_color = vec4(0.03, 0.03, 0.07, 1.0);
+uniform float recess_below = 0.07;
+uniform float ridge_above = 0.3;
 
 // Whether a texture pixel is inside: the alpha around it, averaged over 3x3 pixels, is at least
 // half. Averaging smooths away single-pixel bumps and notches along the edge. TEXTURE can't be
@@ -27,5 +32,12 @@ void fragment() {
 		edge = edge || !INSIDE(UV + vec2(0.0, px.y * d));
 		edge = edge || !INSIDE(UV - vec2(0.0, px.y * d));
 	}
-	COLOR = edge ? rim_color : fill_color;
+	float lum = dot(texture(TEXTURE, UV).rgb, vec3(0.3, 0.59, 0.11));
+	if (edge || lum > ridge_above) {
+		COLOR = rim_color;
+	} else if (lum < recess_below) {
+		COLOR = recess_color;
+	} else {
+		COLOR = fill_color;
+	}
 }
