@@ -9,7 +9,7 @@ exactly. Rune strokes are vertical, 1:1 or 2:1.
 
 | File | Size | What |
 | --- | --- | --- |
-| cell.png | 56x64 | one item cell: quiet, dark body with a 1 px ring |
+| cell.png | 56x64 | one item cell: quiet, dark body with a 2 px ring (a whole game pixel when drawn 1:1 under a 2x UI) |
 | outline.png | 64x12 | the item's rim, top edge facing out, repeats |
 | magic_nodes.png | 224x64 | four carved rune plates (element-tinted floor, 2 px frame), in RuneSet order: water, fire, wind, stone |
 | big_magic_node.png | 112x64 | two-cell node: a fire rune in each cell joined by one groove |
