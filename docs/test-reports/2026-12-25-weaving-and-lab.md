@@ -60,7 +60,7 @@ How to test:
 3. On the test bench, the hand-painted weapons and the carved sword still work with the new skin (carve, commit, disenchant).
 
 Acceptance criteria:
-- [ ] Board art is crisp, not smeared. The item's silhouette has a clean 2 px rim, and the outline band around the cells joins cleanly at every corner.
+- [ ] Board art is crisp, not smeared. On woven items the silhouette has a clean 2 px rim and its cells are drawn inside it, like a grid ruled into an outline, so the item's shape reads at a glance; on the old weapons the outline band around the cells joins cleanly at every corner.
 - [ ] The old weapons still carve and disenchant as before.
 
 ### Practice commissions and delivering

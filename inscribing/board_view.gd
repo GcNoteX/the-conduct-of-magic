@@ -102,13 +102,25 @@ var _dragging_material: EnchantmentMaterialDefinition = null
 var _dragging_enchantment: Enchantment = null
 ## Draws a woven item's silhouette behind the board, with crisp pixels
 var _backdrop: SilhouetteBackdrop = null
+## A woven item's cells, drawn inside its silhouette like a grid ruled into an outline
+var _cells_layer: Node2D = null
+## The silhouette's rim again, over the cells
+var _backdrop_rim: SilhouetteBackdrop = null
 
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # Line and outline art repeats along them
 	_backdrop = SilhouetteBackdrop.new()
 	_backdrop.show_behind_parent = true
+	_backdrop.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	add_child(_backdrop)
+	_cells_layer = Node2D.new()
+	_cells_layer.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_cells_layer.draw.connect(_draw_woven_cells)
+	_backdrop.add_child(_cells_layer)
+	_backdrop_rim = SilhouetteBackdrop.new()
+	_backdrop_rim.show_behind_parent = true
+	add_child(_backdrop_rim)
 	_update_backdrop()
 
 
@@ -517,9 +529,11 @@ func end_drop_preview() -> void:
 func _draw() -> void:
 	if board == null:
 		return
-	for c in board.get_cells():
-		_draw_cell(c)
-	_draw_outline()
+	# A woven item's cells are drawn inside its silhouette, behind everything here
+	if not _is_woven():
+		for c in board.get_cells():
+			_draw_cell(c)
+		_draw_outline()
 
 	if disenchant and disenchant.has_edge(_hover_key):
 		_draw_path(disenchant.edge_cells(_hover_key), Color(1, 1, 1, 0.5), 0.62)
@@ -563,20 +577,43 @@ func _draw() -> void:
 
 
 ## A woven item's silhouette, placed so its cells line up with the board's
+func _is_woven() -> bool:
+	return board != null and board.map.backdrop != null and board.map.backdrop_hex_size > 0.0
+
+
 func _update_backdrop() -> void:
 	if _backdrop == null:
 		return
-	if board == null or board.map.backdrop == null or board.map.backdrop_hex_size <= 0.0:
+	_cells_layer.queue_redraw()
+	if not _is_woven():
 		_backdrop.show_silhouette(null, Rect2(), Color.WHITE, Color.WHITE, 1)
+		_backdrop_rim.show_silhouette(null, Rect2(), Color.WHITE, Color.WHITE, 1)
 		return
 	var map := board.map
 	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size)
 	var size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
 	var look := skin if skin else BoardSkin.new()
 	var rim := roundi(look.backdrop_rim_width * hex_size / BoardSkin.ART_HEX_SIZE)
-	_backdrop.show_silhouette(
-		map.backdrop, Rect2(top_left, size), look.backdrop_fill, look.backdrop_rim, rim
-	)
+	var rect := Rect2(top_left, size)
+	_backdrop.show_silhouette(map.backdrop, rect, look.backdrop_fill, look.backdrop_rim, rim)
+	_backdrop_rim.show_silhouette(map.backdrop, rect, Color.TRANSPARENT, look.backdrop_rim, rim)
+
+
+## A woven item's cells, on the layer the silhouette clips
+func _draw_woven_cells() -> void:
+	if not _is_woven():
+		return
+	var art_scale := BoardSkin.art_scale(hex_size)
+	for c in board.get_cells():
+		var centre := cell_screen(c)
+		if skin and skin.cell:
+			_cells_layer.draw_set_transform(centre, 0.0, Vector2(art_scale, art_scale))
+			_cells_layer.draw_texture(skin.cell, -skin.cell.get_size() / 2.0, skin.cell_tint)
+		else:
+			var pts := Hex.corners(centre, hex_size)
+			pts.append(pts[0])
+			_cells_layer.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
+	_cells_layer.draw_set_transform(Vector2.ZERO)
 
 
 ## Planned cuts drawn over their lines: grey when the step can be done, red when it can't

@@ -48,7 +48,7 @@ A `Weaver` turns an item's silhouette into a `HexMapDefinition` at a chosen reso
 | Resource | `BoardSkin` | Changed | Adds `mat_tint`, `backdrop_fill`, `backdrop_rim`, `backdrop_rim_width`, `placed_materials` |
 | Class | `InscriptionBoard`, `SolvabilityCheck`, `ItemThumbnail` | Changed | Read the item's map through `get_map()` |
 | Class | `InscribingTable` | Changed | Weaving screen for unwoven items, Re-weave, mind's-eye skin by default, crisp hex sizes, board fitted beside the sidebar, `open_item()` |
-| Class | `BoardView` | Changed | Draws the silhouette under the cells |
+| Class | `BoardView` | Changed | Draws a woven item's cells inside its silhouette (`SilhouetteBackdrop`, clipped) |
 | Class | `OutlineBand`, `StripArt` (`inscribing/`) | New | Loops of outer edges; strips of art (outline, lines) drawn with mitred joins |
 | Class | `PaletteLayout`, `CollapsibleSidebar` | Changed | `reserved_left()` so the board sits beside the sidebar |
 | Art | `art/minds_eye/`, `art/items/` | New | Board skin and weaving sprites (weaving-screen thread); silhouettes and icons (silhouettes thread) |
