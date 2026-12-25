@@ -17,6 +17,30 @@
 [ext_resource type="Resource" path="res://items/catalogue/helmet.tres" id="i_helmet"]
 [ext_resource type="Resource" path="res://items/catalogue/bracer.tres" id="i_bracer"]
 [ext_resource type="Resource" path="res://items/catalogue/compass.tres" id="i_compass"]
+[ext_resource type="Resource" path="res://items/catalogue/sword.tres" id="i_sword"]
+[ext_resource type="Resource" path="res://items/catalogue/dagger.tres" id="i_dagger"]
+[ext_resource type="Resource" path="res://items/catalogue/staff.tres" id="i_staff"]
+[ext_resource type="Resource" path="res://items/catalogue/wand.tres" id="i_wand"]
+[ext_resource type="Resource" path="res://items/catalogue/bow.tres" id="i_bow"]
+[ext_resource type="Resource" path="res://items/catalogue/crown.tres" id="i_crown"]
+[ext_resource type="Resource" path="res://items/catalogue/lantern.tres" id="i_lantern"]
+[ext_resource type="Resource" path="res://items/catalogue/scroll.tres" id="i_scroll"]
+[ext_resource type="Resource" path="res://items/catalogue/hourglass.tres" id="i_hourglass"]
+[ext_resource type="Resource" path="res://items/catalogue/bell.tres" id="i_bell"]
+[ext_resource type="Resource" path="res://items/catalogue/cauldron.tres" id="i_cauldron"]
+[ext_resource type="Resource" path="res://items/catalogue/anvil.tres" id="i_anvil"]
+[ext_resource type="Resource" path="res://items/catalogue/war_horn.tres" id="i_war_horn"]
+[ext_resource type="Resource" path="res://items/catalogue/tankard.tres" id="i_tankard"]
+[ext_resource type="Resource" path="res://items/catalogue/gemstone.tres" id="i_gemstone"]
+[ext_resource type="Resource" path="res://items/catalogue/ring_item.tres" id="i_ring_item"]
+[ext_resource type="Resource" path="res://items/catalogue/key.tres" id="i_key"]
+[ext_resource type="Resource" path="res://items/catalogue/wizard_hat.tres" id="i_wizard_hat"]
+[ext_resource type="Resource" path="res://items/catalogue/mace.tres" id="i_mace"]
+[ext_resource type="Resource" path="res://items/catalogue/amulet.tres" id="i_amulet"]
+[ext_resource type="Resource" path="res://items/catalogue/spear.tres" id="i_spear"]
+[ext_resource type="Resource" path="res://items/catalogue/warhammer.tres" id="i_warhammer"]
+[ext_resource type="Resource" path="res://items/catalogue/mirror.tres" id="i_mirror"]
+[ext_resource type="Resource" path="res://items/catalogue/boot.tres" id="i_boot"]
 [ext_resource type="Resource" path="res://items/enchantment_materials/fire_stone/fire_stone.tres" id="m_fire_stone"]
 [ext_resource type="Resource" path="res://items/enchantment_materials/water_stone/water_stone.tres" id="m_water_stone"]
 [ext_resource type="Resource" path="res://items/enchantment_materials/red_stone/red_stone.tres" id="m_red_stone"]
@@ -66,6 +90,6 @@ ExtResource("m_red_stone"): 4,
 ExtResource("m_blue_stone"): 4,
 ExtResource("m_yellow_stone"): 4
 })
-items = Array[ExtResource("2_def")]([ExtResource("i_chest"), ExtResource("i_kite_shield"), ExtResource("i_chalice"), ExtResource("i_cloak"), ExtResource("i_lute"), ExtResource("i_tome"), ExtResource("i_round_shield"), ExtResource("i_potion"), ExtResource("i_axe"), ExtResource("i_helmet"), ExtResource("i_bracer"), ExtResource("i_compass")])
+items = Array[ExtResource("2_def")]([ExtResource("i_chest"), ExtResource("i_kite_shield"), ExtResource("i_chalice"), ExtResource("i_cloak"), ExtResource("i_lute"), ExtResource("i_tome"), ExtResource("i_round_shield"), ExtResource("i_potion"), ExtResource("i_axe"), ExtResource("i_helmet"), ExtResource("i_bracer"), ExtResource("i_compass"), ExtResource("i_sword"), ExtResource("i_dagger"), ExtResource("i_staff"), ExtResource("i_wand"), ExtResource("i_bow"), ExtResource("i_crown"), ExtResource("i_lantern"), ExtResource("i_scroll"), ExtResource("i_hourglass"), ExtResource("i_bell"), ExtResource("i_cauldron"), ExtResource("i_anvil"), ExtResource("i_war_horn"), ExtResource("i_tankard"), ExtResource("i_gemstone"), ExtResource("i_ring_item"), ExtResource("i_key"), ExtResource("i_wizard_hat"), ExtResource("i_mace"), ExtResource("i_amulet"), ExtResource("i_spear"), ExtResource("i_warhammer"), ExtResource("i_mirror"), ExtResource("i_boot")])
 enchantments = Array[ExtResource("4_ench")]([ExtResource("e_kindle"), ExtResource("e_glow"), ExtResource("e_keen"), ExtResource("e_ward"), ExtResource("e_bastion")])
 practice = Array[ExtResource("5_slip")]([SubResource("Slip_0"), SubResource("Slip_1"), SubResource("Slip_2"), SubResource("Slip_3")])
