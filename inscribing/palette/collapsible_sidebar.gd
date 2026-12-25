@@ -4,7 +4,7 @@ extends PaletteLayout
 ## A panel on the left that slides over the board's edge. The handle or Tab opens and closes it,
 ## and the pin keeps it open while dragging (otherwise it slides away when a drag starts).
 
-const WIDTH := 318.0
+const WIDTH := 330.0
 const HANDLE_WIDTH := 26.0
 const SLIDE_SECONDS := 0.18
 
