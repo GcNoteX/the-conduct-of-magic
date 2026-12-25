@@ -209,7 +209,7 @@
   {
    "id": "mirror",
    "display_name": "Mirror",
-   "node_cap": 3,
+   "node_cap": 4,
    "rune": "water"
   },
   {
