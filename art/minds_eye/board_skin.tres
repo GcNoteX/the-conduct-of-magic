@@ -27,6 +27,7 @@ region = Rect2(168, 0, 56, 64)
 
 [resource]
 script = ExtResource("1_skin")
+mat_tint = Color(0.16, 0.14, 0.3, 1)
 cell = ExtResource("2_cell")
 cell_tint = Color(1, 1, 1, 1)
 outline = ExtResource("3_outline")

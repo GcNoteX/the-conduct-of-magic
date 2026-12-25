@@ -78,6 +78,10 @@ func set_cards(enchantments: Array[PaletteCard], materials: Array[PaletteCard]) 
 		_material_box.add_child(c)
 
 
+func reserved_left() -> float:
+	return WIDTH + HANDLE_WIDTH
+
+
 func on_drag_started() -> void:
 	if not _pin.button_pressed:
 		set_open(false)

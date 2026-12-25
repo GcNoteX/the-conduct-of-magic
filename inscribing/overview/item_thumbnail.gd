@@ -62,8 +62,7 @@ func _draw() -> void:
 func _map() -> HexMapDefinition:
 	if item == null:
 		return null
-	var def := item.definition as EnchantableItemDefinition
-	return def.map_template if def else null
+	return item.get_map()
 
 
 ## Fits unit hex space to this control: centred, as large as fits, turned a quarter when that's

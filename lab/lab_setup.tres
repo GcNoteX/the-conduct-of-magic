@@ -1,0 +1,71 @@
+[gd_resource type="Resource" script_class="LabSetup" format=3]
+
+[ext_resource type="Script" path="res://lab/lab_setup.gd" id="1_lab"]
+[ext_resource type="Script" path="res://items/definitions/enchantable_item_definition.gd" id="2_def"]
+[ext_resource type="Script" path="res://items/definitions/enchantment_material_definition.gd" id="3_mat"]
+[ext_resource type="Script" path="res://enchantments/enchantment.gd" id="4_ench"]
+[ext_resource type="Script" path="res://counter/papers/commission_slip.gd" id="5_slip"]
+[ext_resource type="Resource" path="res://items/catalogue/chest.tres" id="i_chest"]
+[ext_resource type="Resource" path="res://items/catalogue/kite_shield.tres" id="i_kite_shield"]
+[ext_resource type="Resource" path="res://items/catalogue/chalice.tres" id="i_chalice"]
+[ext_resource type="Resource" path="res://items/catalogue/cloak.tres" id="i_cloak"]
+[ext_resource type="Resource" path="res://items/catalogue/lute.tres" id="i_lute"]
+[ext_resource type="Resource" path="res://items/catalogue/tome.tres" id="i_tome"]
+[ext_resource type="Resource" path="res://items/catalogue/round_shield.tres" id="i_round_shield"]
+[ext_resource type="Resource" path="res://items/catalogue/potion.tres" id="i_potion"]
+[ext_resource type="Resource" path="res://items/catalogue/axe.tres" id="i_axe"]
+[ext_resource type="Resource" path="res://items/catalogue/helmet.tres" id="i_helmet"]
+[ext_resource type="Resource" path="res://items/catalogue/bracer.tres" id="i_bracer"]
+[ext_resource type="Resource" path="res://items/catalogue/compass.tres" id="i_compass"]
+[ext_resource type="Resource" path="res://items/enchantment_materials/fire_stone/fire_stone.tres" id="m_fire_stone"]
+[ext_resource type="Resource" path="res://items/enchantment_materials/water_stone/water_stone.tres" id="m_water_stone"]
+[ext_resource type="Resource" path="res://items/enchantment_materials/red_stone/red_stone.tres" id="m_red_stone"]
+[ext_resource type="Resource" path="res://items/enchantment_materials/blue_stone/blue_stone.tres" id="m_blue_stone"]
+[ext_resource type="Resource" path="res://items/enchantment_materials/yellow_stone/yellow_stone.tres" id="m_yellow_stone"]
+[ext_resource type="Resource" path="res://enchantments/patterns/kindle.tres" id="e_kindle"]
+[ext_resource type="Resource" path="res://enchantments/patterns/glow.tres" id="e_glow"]
+[ext_resource type="Resource" path="res://enchantments/patterns/keen.tres" id="e_keen"]
+[ext_resource type="Resource" path="res://enchantments/patterns/ward.tres" id="e_ward"]
+[ext_resource type="Resource" path="res://enchantments/patterns/bastion.tres" id="e_bastion"]
+
+[sub_resource type="Resource" id="Slip_0"]
+script = ExtResource("5_slip")
+customer_name = "Elsa Marrow"
+enchantments = Array[ExtResource("4_ench")]([ExtResource("e_ward"), ExtResource("e_glow")])
+item = ExtResource("i_kite_shield")
+payment = 90
+
+[sub_resource type="Resource" id="Slip_1"]
+script = ExtResource("5_slip")
+customer_name = "Bram Holt"
+enchantments = Array[ExtResource("4_ench")]([ExtResource("e_kindle")])
+item = ExtResource("i_chalice")
+payment = 40
+
+[sub_resource type="Resource" id="Slip_2"]
+script = ExtResource("5_slip")
+customer_name = "Ines Vale"
+enchantments = Array[ExtResource("4_ench")]([ExtResource("e_glow"), ExtResource("e_keen")])
+item = ExtResource("i_lute")
+payment = 80
+
+[sub_resource type="Resource" id="Slip_3"]
+script = ExtResource("5_slip")
+customer_name = "Oskar Finn"
+enchantments = Array[ExtResource("4_ench")]([ExtResource("e_bastion"), ExtResource("e_ward")])
+item = ExtResource("i_chest")
+payment = 110
+
+[resource]
+script = ExtResource("1_lab")
+money = 0
+materials = Dictionary[ExtResource("3_mat"), int]({
+ExtResource("m_fire_stone"): 4,
+ExtResource("m_water_stone"): 4,
+ExtResource("m_red_stone"): 4,
+ExtResource("m_blue_stone"): 4,
+ExtResource("m_yellow_stone"): 4
+})
+items = Array[ExtResource("2_def")]([ExtResource("i_chest"), ExtResource("i_kite_shield"), ExtResource("i_chalice"), ExtResource("i_cloak"), ExtResource("i_lute"), ExtResource("i_tome"), ExtResource("i_round_shield"), ExtResource("i_potion"), ExtResource("i_axe"), ExtResource("i_helmet"), ExtResource("i_bracer"), ExtResource("i_compass")])
+enchantments = Array[ExtResource("4_ench")]([ExtResource("e_kindle"), ExtResource("e_glow"), ExtResource("e_keen"), ExtResource("e_ward"), ExtResource("e_bastion")])
+practice = Array[ExtResource("5_slip")]([SubResource("Slip_0"), SubResource("Slip_1"), SubResource("Slip_2"), SubResource("Slip_3")])

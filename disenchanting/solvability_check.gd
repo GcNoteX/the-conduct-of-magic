@@ -24,7 +24,7 @@ func check_items(items: Array[ItemInstance], player: Player) -> void:
 ## materials (and any the item's disenchant plan already holds, since undoing the plan gives them
 ## back). Returns the report, or "" when nothing was checked.
 func check_item(inst: ItemInstance, player: Player) -> String:
-	if not enabled:
+	if not enabled or inst.get_map() == null:
 		return ""
 	var board := DisenchantBoard.new(InscriptionBoard.new(inst, player))
 	if board.carvings().is_empty():

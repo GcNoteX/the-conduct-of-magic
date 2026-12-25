@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="EnchantableItemDefinition" format=3]
+
+[ext_resource type="Script" path="res://items/definitions/enchantable_item_definition.gd" id="1_def"]
+[ext_resource type="Texture2D" path="res://art/items/potion/silhouette.png" id="2_sil"]
+[ext_resource type="Texture2D" path="res://art/items/potion/icon.png" id="3_icon"]
+
+[resource]
+script = ExtResource("1_def")
+silhouette = ExtResource("2_sil")
+node_cap = 6
+weave_rune = 0
+id = &"potion"
+display_name = "Potion"
+inventory_sprite_normal = ExtResource("3_icon")

@@ -66,10 +66,14 @@ var board: InscriptionBoard:
 		_blocked_reason = ""
 		_recentre()
 		queue_redraw()
+		if _backdrop:
+			_backdrop.queue_redraw()
 var hex_size: float = 26.0:
 	set(s):
 		hex_size = s
 		queue_redraw()
+		if _backdrop:
+			_backdrop.queue_redraw()
 
 ## The art the board is drawn with; null draws flat shapes
 var skin: BoardSkin = null:
@@ -97,10 +101,17 @@ var _blocked_cell := Vector2i.ZERO
 var _blocked_reason := ""  ## Why the line being drawn can't go further; "" when it isn't blocked
 var _dragging_material: EnchantmentMaterialDefinition = null
 var _dragging_enchantment: Enchantment = null
+## Draws a woven item's silhouette behind the board, with crisp pixels
+var _backdrop: Node2D = null
 
 
 func _ready() -> void:
 	texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED  # Line and outline art repeats along them
+	_backdrop = Node2D.new()
+	_backdrop.show_behind_parent = true
+	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.draw.connect(_draw_backdrop)
+	add_child(_backdrop)
 
 
 #
@@ -551,6 +562,17 @@ func _draw() -> void:
 		_draw_ghost(_dragging_enchantment)
 	elif held_enchantment:
 		_draw_ghost(held_enchantment)
+
+
+## A woven item's silhouette, placed so its cells line up with the board's
+func _draw_backdrop() -> void:
+	if board == null or board.map.backdrop == null or board.map.backdrop_hex_size <= 0.0:
+		return
+	var map := board.map
+	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size)
+	var art_size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
+	var tint := skin.backdrop_tint if skin else Color.WHITE
+	_backdrop.draw_texture_rect(map.backdrop, Rect2(top_left, art_size), false, tint)
 
 
 ## Planned cuts drawn over their lines: grey when the step can be done, red when it can't

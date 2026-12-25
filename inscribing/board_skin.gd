@@ -9,6 +9,12 @@ extends Resource
 ## editors
 const ART_HEX_SIZE := 32.0
 
+@export_group("Table")
+## Tints the leather mat the board lies on (white leaves it as it is)
+@export var mat_tint := Color.WHITE
+## Tints a woven item's silhouette, drawn under its cells
+@export var backdrop_tint := Color.WHITE
+
 @export_group("Cells")
 ## One item cell
 @export var cell: Texture2D
