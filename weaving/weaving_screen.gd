@@ -20,11 +20,10 @@ const PANEL_WIDTH := 300.0
 ## Space left around the silhouette, as a share of the drawing area
 const FIT_MARGIN := 0.08
 const COLOR_BACKGROUND := Color("0b0a14")
-const COLOR_SILHOUETTE_FILL := Color(0.07, 0.06, 0.15)
-const COLOR_SILHOUETTE_RIM := Color(0.18, 0.16, 0.38)
+const COLOR_SILHOUETTE_FILL := Color("201b48")
+const COLOR_SILHOUETTE_RIM := Color("6b5fd0")
 const SILHOUETTE_RIM_PX := 2
-const COLOR_CELL_EDGE := Color("5a4fb0")
-const COLOR_CELL_FILL := Color("1a1838")
+const COLOR_CELL_EDGE := Color("463d96")
 ## The border round the chosen resolution
 const COLOR_CHOSEN := Color("e8c070")
 const COLOR_HOVER_OK := Color(0.55, 0.95, 0.8, 0.5)
@@ -65,6 +64,8 @@ var _rng := RandomNumberGenerator.new()
 
 var _canvas: Control
 var _silhouette: SilhouetteBackdrop
+var _grid: Node2D  ## The cells' lines, clipped to the silhouette
+var _rim: SilhouetteBackdrop  ## The silhouette's rim again, over the grid
 var _title: Label
 var _count: Label
 var _hint: Label
@@ -212,11 +213,6 @@ func _draw_canvas() -> void:
 		return
 	_fit()
 	var hs := weaver.hex_size() * _scale
-	for c in weaver.get_cells():
-		var pts := Hex.corners(_cell_centre(c), hs * 0.97)
-		_canvas.draw_colored_polygon(pts, COLOR_CELL_FILL)
-		pts.append(pts[0])
-		_canvas.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
 	if _hovering and weaver.has_cell(_hover) and _hover not in weaver.nodes:
 		var ok := weaver.check_node(_hover) == ""
 		var art := hover_allowed_art if ok else hover_blocked_art
@@ -229,6 +225,17 @@ func _draw_canvas() -> void:
 			)
 	for n in weaver.nodes:
 		_draw_node(_cell_centre(n), hs)
+
+
+## The cells' lines, drawn inside the silhouette like a grid ruled into an outline
+func _draw_grid() -> void:
+	if weaver == null:
+		return
+	var hs := weaver.hex_size() * _scale
+	for c in weaver.get_cells():
+		var pts := Hex.corners(_cell_centre(c), hs)
+		pts.append(pts[0])
+		_grid.draw_polyline(pts, COLOR_CELL_EDGE, 1.0)
 
 
 ## A placed magic node: the node art, or a carved plate with the item's rune on it
@@ -338,7 +345,14 @@ func _build_ui() -> void:
 	_canvas.add_child(background)
 	_silhouette = SilhouetteBackdrop.new()
 	_silhouette.show_behind_parent = true
+	_silhouette.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 	_canvas.add_child(_silhouette)
+	_grid = Node2D.new()
+	_grid.draw.connect(_draw_grid)
+	_silhouette.add_child(_grid)
+	_rim = SilhouetteBackdrop.new()
+	_rim.show_behind_parent = true
+	_canvas.add_child(_rim)
 
 
 func _update_silhouette() -> void:
@@ -347,13 +361,12 @@ func _update_silhouette() -> void:
 		return
 	_fit()
 	var tex := weaver.definition.silhouette
+	var rect := Rect2(_offset, tex.get_size() * _scale)
 	_silhouette.show_silhouette(
-		tex,
-		Rect2(_offset, tex.get_size() * _scale),
-		COLOR_SILHOUETTE_FILL,
-		COLOR_SILHOUETTE_RIM,
-		SILHOUETTE_RIM_PX
+		tex, rect, COLOR_SILHOUETTE_FILL, COLOR_SILHOUETTE_RIM, SILHOUETTE_RIM_PX
 	)
+	_rim.show_silhouette(tex, rect, Color.TRANSPARENT, COLOR_SILHOUETTE_RIM, SILHOUETTE_RIM_PX)
+	_grid.queue_redraw()
 
 
 func _label(parent: Control, text: String, font_size: int) -> Label:
