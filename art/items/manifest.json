@@ -191,7 +191,7 @@
   {
    "id": "amulet",
    "display_name": "Amulet",
-   "node_cap": 4,
+   "node_cap": 5,
    "rune": "water"
   },
   {
@@ -209,7 +209,7 @@
   {
    "id": "mirror",
    "display_name": "Mirror",
-   "node_cap": 4,
+   "node_cap": 3,
    "rune": "water"
   },
   {
