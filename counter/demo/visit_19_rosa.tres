@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CustomerVisit" format=3]
+
+[ext_resource type="Script" path="res://counter/papers/customer_visit.gd" id="1_visit"]
+[ext_resource type="Script" path="res://counter/papers/commission_slip.gd" id="2_slip"]
+[ext_resource type="Script" path="res://counter/papers/adventurer_id.gd" id="3_id"]
+[ext_resource type="Script" path="res://counter/papers/permit.gd" id="4_permit"]
+[ext_resource type="Script" path="res://enchantments/enchantment.gd" id="5_ench"]
+[ext_resource type="Resource" path="res://inscribing/demo/short_sword.tres" id="6_item"]
+[ext_resource type="Resource" path="res://enchantments/patterns/glow.tres" id="e_glow"]
+[ext_resource type="Resource" path="res://enchantments/patterns/kindle.tres" id="e_kindle"]
+
+[sub_resource type="Resource" id="Resource_slip"]
+script = ExtResource("2_slip")
+customer_name = "Rosa Penn"
+kingdom = "Velmor"
+enchantments = Array[ExtResource("5_ench")]([ExtResource("e_glow"), ExtResource("e_kindle")])
+item = ExtResource("6_item")
+payment = 150
+remark = "It's for warming the hearth. Surely that's harmless?"
+
+[resource]
+script = ExtResource("1_visit")
+day = 7
+slip = SubResource("Resource_slip")

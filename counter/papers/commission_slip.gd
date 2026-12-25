@@ -9,6 +9,8 @@ extends Resource
 @export var enchantments: Array[Enchantment] = []
 @export var item: EnchantableItemDefinition
 @export var payment: int = 0
+## What the customer says as they hand the slip over, or "" for nothing
+@export_multiline var remark: String = ""
 
 
 ## The enchantments' names, like "Glow and Ward"

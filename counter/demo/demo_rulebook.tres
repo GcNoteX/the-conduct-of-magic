@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://counter/rules/permit_rule.gd" id="7_lfxas"]
 [ext_resource type="Script" path="res://counter/rules/papers_valid_rule.gd" id="8_dhiqa"]
 [ext_resource type="Script" path="res://counter/rules/rulebook.gd" id="9_tqytn"]
+[ext_resource type="Script" path="res://counter/rules/known_branch_rule.gd" id="10_branch"]
+[ext_resource type="Script" path="res://counter/rules/kingdom_ban_rule.gd" id="11_ban"]
 
 [sub_resource type="Resource" id="Resource_farpu"]
 script = ExtResource("5_n5mlf")
@@ -32,6 +34,19 @@ description = "Kindle is controlled. The customer must show a permit that covers
 script = ExtResource("8_dhiqa")
 description = "Any ID or permit must be in date and in the customer's own name."
 
+[sub_resource type="Resource" id="Resource_branch"]
+script = ExtResource("10_branch")
+branches = Array[String](["Astren Hall", "Velmor Hall", "Greywater Lodge"])
+description = "Guild notice: forged adventurer IDs are going round. A real ID is issued by Astren Hall, Velmor Hall or Greywater Lodge. Refuse any other."
+from_day = 4
+
+[sub_resource type="Resource" id="Resource_ban"]
+script = ExtResource("11_ban")
+kingdom = "Velmor"
+banned = Array[ExtResource("2_05nj6")]([ExtResource("4_xtluq")])
+description = "News from Velmor: Kindle is banned for anyone living in Velmor. No permit lifts the ban."
+from_day = 6
+
 [resource]
 script = ExtResource("9_tqytn")
-rules = Array[ExtResource("1_xvvjl")]([SubResource("Resource_farpu"), SubResource("Resource_xpjhr"), SubResource("Resource_qte15"), SubResource("Resource_07ais")])
+rules = Array[ExtResource("1_xvvjl")]([SubResource("Resource_farpu"), SubResource("Resource_xpjhr"), SubResource("Resource_qte15"), SubResource("Resource_07ais"), SubResource("Resource_branch"), SubResource("Resource_ban")])
