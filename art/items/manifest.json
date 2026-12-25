@@ -323,7 +323,7 @@
   {
    "id": "canteen",
    "display_name": "Canteen",
-   "node_cap": 6,
+   "node_cap": 5,
    "rune": "water"
   },
   {
