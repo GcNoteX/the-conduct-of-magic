@@ -113,7 +113,7 @@
   {
    "id": "lantern",
    "display_name": "Lantern",
-   "node_cap": 5,
+   "node_cap": 4,
    "rune": "fire"
   },
   {
@@ -329,7 +329,7 @@
   {
    "id": "cleaver",
    "display_name": "Cleaver",
-   "node_cap": 3,
+   "node_cap": 4,
    "rune": "fire"
   },
   {
