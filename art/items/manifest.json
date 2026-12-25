@@ -169,6 +169,54 @@
    "display_name": "Ring",
    "node_cap": 6,
    "rune": "fire"
+  },
+  {
+   "id": "key",
+   "display_name": "Key",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "wizard_hat",
+   "display_name": "Wizard Hat",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "mace",
+   "display_name": "Mace",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "amulet",
+   "display_name": "Amulet",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "spear",
+   "display_name": "Spear",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "warhammer",
+   "display_name": "Warhammer",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "mirror",
+   "display_name": "Mirror",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "boot",
+   "display_name": "Boot",
+   "node_cap": 4,
+   "rune": "wind"
   }
  ]
 }
