@@ -11,6 +11,12 @@ func set_cards(_enchantments: Array[PaletteCard], _materials: Array[PaletteCard]
 	pass
 
 
+## How much of the board's left edge the layout can cover, in pixels, so the table can fit the
+## board beside it rather than under it
+func reserved_left() -> float:
+	return 0.0
+
+
 ## Called when any card starts a drag, so a layout can get out of the way
 func on_drag_started() -> void:
 	pass

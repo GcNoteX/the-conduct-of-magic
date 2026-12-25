@@ -1,7 +1,7 @@
 class_name MainMenu
 extends Control
 
-## The title screen: continue the saved run, start a new one, open settings or quit.
+## The title screen: continue the saved run, start a new one, open the Lab or settings, or quit.
 
 ## Borrowed until the project-wide theme replaces it; once that file is gone the menus fall
 ## back to the project theme, which defines the same type variations
@@ -11,6 +11,8 @@ const LOGO_ART := preload("res://art/title/title_logo.png")
 ## The pixel art is drawn small and shown this many times larger, as crisp squares
 const LOGO_SCALE := 5
 const BUTTON_SIZE := Vector2(480, 72)
+## Weaving and inscribing on a limited stock, without playing a day (plan 0013)
+const LAB_SCENE := "res://lab/lab.tscn"
 
 var _continue_button: Button
 var _save_label: Label
@@ -79,6 +81,7 @@ func _build_ui() -> void:
 	_save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_save_label)
 	_button(box, "New game", _on_new_game)
+	_button(box, "Lab", func() -> void: get_tree().change_scene_to_file(LAB_SCENE))
 	_settings_button = _button(box, "Settings", func() -> void: SettingsOverlay.open(self))
 	_button(box, "Quit", get_tree().quit)
 	_status_label = Label.new()

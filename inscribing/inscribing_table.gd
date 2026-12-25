@@ -1,3 +1,5 @@
+# gdlint: disable=max-file-lines
+# The table wires every side panel to the board; splitting it into parts is a follow-up (0013).
 class_name InscribingTable
 extends Control
 
@@ -41,6 +43,11 @@ const DISENCHANT_LEGEND := (
 )
 ## How much of the workbench shows around the leather mat, in pixels
 const MAT_INSET := 18
+## Hex sizes the board snaps to when drawn with art, largest first: whole multiples of the art's
+## own size keep its pixels crisp. A map too big for the smallest is drawn at the size that fits.
+const ART_HEX_SIZES: Array[float] = [64.0, 32.0, 16.0]
+## Space kept between the item and the edge of the board area, in pixels
+const BOARD_MARGIN := 40.0
 ## How big item icons are drawn in the item picker
 const ITEM_ICON_SIZE := 28
 const LAYOUT_NAMES: Array[String] = ["Sidebar", "Quick palette (hold Space)"]
@@ -49,7 +56,7 @@ const COUNTER_THEME := preload("res://ui/main_theme.tres")
 ## Dev tool: prints whether carved items can be disenchanted. Tick Enabled on it to use it.
 @export var solvability_check: SolvabilityCheck
 ## The art the board is drawn with (sheet 0006)
-@export var board_skin: BoardSkin = preload("res://art/placeholder/board_skin.tres")
+@export var board_skin: BoardSkin = preload("res://art/minds_eye/board_skin.tres")
 ## Draw the board with board_skin's art; untick to compare with the flat drawing
 ## The stones you can rush-order at the table; none hides the Supplier button
 @export var supplier_catalogue: SupplierCatalogue
@@ -60,6 +67,7 @@ const COUNTER_THEME := preload("res://ui/main_theme.tres")
 		use_art = value
 		if _view:
 			_view.skin = board_skin if use_art else null
+			_apply_mat_tint()
 
 var player: Player
 var board: InscriptionBoard
@@ -97,6 +105,12 @@ var _supplier_button: Button
 ## A dimmer over the table holding the supplier while it is open
 var _supplier_popup: PanelContainer
 var _supplier: SupplierPanel
+## The weaving step, over the board while the open item has no map yet (plan 0013)
+var _weaving: WeavingScreen
+## The item being woven, while the weaving screen is up
+var _weaving_item: ItemInstance = null
+var _reweave_button: Button
+var _mat: NinePatchRect
 
 
 func _ready() -> void:
@@ -123,7 +137,7 @@ func open(p: Player, shown_materials: Array[EnchantmentMaterialDefinition]) -> v
 	# every item now hands any extra planned materials back to the player, and the item overview
 	# then shows each item as it will open.
 	for inst in player.items:
-		if inst.enchantment_graph_state:
+		if inst.enchantment_graph_state and inst.get_map():
 			InscriptionBoard.new(inst, player)
 	if not player.items.is_empty():
 		_item_picker.select(0)
@@ -143,8 +157,10 @@ func resume() -> void:
 		_view.board = null
 		disenchant = null
 		_view.disenchant = null
+	if is_weaving() and _weaving_item not in player.items:
+		_close_weaving()
 	_refresh_items()
-	if board == null and not player.items.is_empty():
+	if board == null and not is_weaving() and not player.items.is_empty():
 		_item_picker.select(0)
 		_open_item(0)
 	else:
@@ -193,7 +209,12 @@ func _on_supplier_purchased(_m: EnchantmentMaterialDefinition, _price: int) -> v
 # ── Actions ──────────────────────────────────────
 #
 func _open_item(index: int) -> void:
-	board = InscriptionBoard.new(player.items[index], player)
+	var inst := player.items[index]
+	if inst.needs_weaving():
+		_start_weaving(inst)
+		return
+	_close_weaving()
+	board = InscriptionBoard.new(inst, player)
 	_view.board = board
 	disenchant = DisenchantBoard.new(board) if is_disenchanting() else null
 	_view.disenchant = disenchant
@@ -202,6 +223,73 @@ func _open_item(index: int) -> void:
 	_refresh_all()
 	if board.get_cells().is_empty():
 		_set_message("This item's map has no cells. Paint its map scene and press Bake.")
+
+
+## Shows the weaving screen for `inst`, starting from `previous` when it's being re-woven
+func _start_weaving(inst: ItemInstance, previous: HexMapDefinition = null) -> void:
+	_view.cancel()
+	board = null
+	_view.board = null
+	disenchant = null
+	_view.disenchant = null
+	_weaving_item = inst
+	_weaving.visible = true
+	_overlay.visible = false  # The palette has nothing to place while weaving
+	_legend.visible = false  # It explains the board; the weaving panel has its own help
+	var commission := _commission_for(inst)
+	var wanted := commission.visit.slip.enchantments if commission else player.known_enchantments
+	# Suggest checks its layout by carving the customer's job with the materials the player knows
+	var materials: Array[EnchantmentMaterialDefinition] = []
+	if commission:
+		materials = player.materials_in_order(material_order)
+	_weaving.open(inst.definition as EnchantableItemDefinition, wanted, previous, materials)
+	_refresh_all()
+	_set_message("Weave the %s before inscribing it." % _item_name(inst).to_lower())
+
+
+func _close_weaving() -> void:
+	_weaving_item = null
+	_weaving.visible = false
+	_overlay.visible = true
+	_legend.visible = true
+
+
+## Opens the player's item at `index`, as picking it in the item list does
+func open_item_at(index: int) -> void:
+	_item_picker.select(index)
+	_on_item_picked(index)
+
+
+## The item open on the table, being woven or inscribed; null when none is
+func open_item() -> ItemInstance:
+	return board.item if board else _weaving_item
+
+
+func is_weaving() -> bool:
+	return _weaving_item != null
+
+
+func _on_weave_sealed(map: HexMapDefinition) -> void:
+	var inst := _weaving_item
+	inst.woven_map = map
+	_open_item(player.items.find(inst))
+	_set_message("Woven at %s. Now inscribe it." % map.resolution_name)
+
+
+## Takes the open item's weave apart so it can be woven again. Only allowed before anything is
+## committed on it; planned enchantments and their materials go back to the player.
+func reweave() -> void:
+	if board == null or not board.item.can_reweave():
+		return
+	var inst := board.item
+	if inst.enchantment_graph_state:
+		var held := inst.enchantment_graph_state.drop_plans()
+		for m in held:
+			player.add_material(m, held[m])
+		inst.enchantment_graph_state = null
+	var previous := inst.woven_map
+	inst.woven_map = null
+	_start_weaving(inst, previous)
 
 
 func _on_item_picked(index: int) -> void:
@@ -220,7 +308,9 @@ func _set_disenchanting(on: bool) -> void:
 	_view.held_enchantment = null
 	disenchant = DisenchantBoard.new(board) if on and board else null
 	_view.disenchant = disenchant
-	if on and disenchant.carvings().is_empty():
+	if on and disenchant == null:
+		_set_message("Weave and carve this item before disenchanting it.")
+	elif on and disenchant.carvings().is_empty():
 		_set_message(
 			"Nothing is carved on this item yet. Commit a carving first, or pick the carved sword."
 		)
@@ -333,12 +423,15 @@ func _set_layout(which: Layout) -> void:
 	_overlay.add_child(_layout)
 	_layout_picker.select(which)
 	_refresh_cards()
+	_fit_board()
 
 
 ## Plans dissolving `m` (a double-click on its card)
 func _on_material_activated(m: EnchantmentMaterialDefinition) -> void:
 	if not is_disenchanting():
 		_set_message("Drag materials onto enchantment nodes. Dissolving is for Disenchant mode.")
+		return
+	if disenchant == null:
 		return
 	var err := disenchant.plan_dissolve(m)
 	if err != "":
@@ -354,6 +447,8 @@ func _on_material_activated(m: EnchantmentMaterialDefinition) -> void:
 
 
 func _on_undo_pressed() -> void:
+	if disenchant == null:
+		return
 	var undone := disenchant.undo_last()
 	if undone:
 		_set_message("Undid: %s" % disenchant.describe_step(undone))
@@ -435,7 +530,8 @@ func _refresh_items() -> void:
 			_item_picker.add_icon_item(icon, label)
 		else:
 			_item_picker.add_item(label)
-	var open_index := player.items.find(board.item) if board else -1
+	var open_item := board.item if board else _weaving_item
+	var open_index := player.items.find(open_item) if open_item else -1
 	if open_index >= 0:
 		_item_picker.select(open_index)
 
@@ -482,8 +578,19 @@ func _on_card_double_clicked(payload: Resource) -> void:
 
 
 func _refresh_item_panel() -> void:
-	_commission_card.show_commission(_commission_for(board.item) if board else null)
+	var open_item := board.item if board else _weaving_item
+	_commission_card.show_commission(_commission_for(open_item) if open_item else null)
 	_commit_button.visible = board != null
+	_reweave_button.visible = board != null and board.item.can_reweave()
+	if is_weaving():
+		_item_label.text = (
+			(
+				"[b]%s[/b]\nNot woven yet. Choose a resolution, place its magic nodes and seal "
+				+ "the weave to start inscribing."
+			)
+			% _item_name(_weaving_item)
+		)
+		return
 	if board == null:
 		_item_label.text = (
 			"[i]No items yet. A customer's item comes here when you accept it at the counter.[/i]"
@@ -718,12 +825,28 @@ func _material_tooltip(m: EnchantmentMaterialDefinition) -> String:
 func _fit_board() -> void:
 	if board == null or _board_area == null:
 		return
-	var area := _board_area.size
+	var left := _layout.reserved_left() if _layout else 0.0
+	var area := _board_area.size - Vector2(left, 0.0)
 	var unit := _view.unit_size()
+	var drawn := _view.drawn_unit_size()
 	if unit.x <= 0 or unit.y <= 0 or area.x <= 0 or area.y <= 0:
 		return
-	_view.hex_size = clampf(minf(area.x / unit.x, area.y / unit.y), 8.0, 48.0)
-	_view.position = area / 2.0
+	var fit := minf(area.x / unit.x, area.y / unit.y)
+	_view.hex_size = clampf(fit, 8.0, 48.0)
+	if use_art and board_skin:
+		# Fit the silhouette too, with a margin, unless that would shrink the cells below the
+		# art's own size; then only the cells have to fit
+		var room := area - Vector2(BOARD_MARGIN, BOARD_MARGIN) * 2.0
+		var fit_drawn := minf(room.x / drawn.x, room.y / drawn.y)
+		var target := (
+			fit_drawn if fit_drawn >= BoardSkin.ART_HEX_SIZE else minf(fit, BoardSkin.ART_HEX_SIZE)
+		)
+		_view.hex_size = fit
+		for s in ART_HEX_SIZES:
+			if s <= target:
+				_view.hex_size = s
+				break
+	_view.position = Vector2(left, 0.0) + area / 2.0
 
 
 #
@@ -814,6 +937,7 @@ func _build_ui() -> void:
 	board_stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_column.add_child(board_stack)
 	var mat := NinePatchRect.new()  # The leather mat the item lies on
+	_mat = mat
 	mat.texture = WorkshopPalette.LEATHER_MAT
 	for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
 		mat.set_patch_margin(side, WorkshopPalette.LEATHER_MAT_MARGIN)
@@ -830,17 +954,25 @@ func _build_ui() -> void:
 	board_stack.add_child(_board_area)
 	_view = BoardView.new()
 	_view.skin = board_skin if use_art else null
+	_view.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST  # The board art is pixel art
 	_board_area.view = _view
 	_view.message.connect(_set_message)
 	_view.changed.connect(_on_board_changed)
 	_view.hovered.connect(_on_hovered)
 	_board_area.add_child(_view)
+	_weaving = WeavingScreen.new()
+	_weaving.visible = false
+	_weaving.sealed.connect(_on_weave_sealed)
+	if board_skin:
+		_weaving.node_tiles = board_skin.magic_nodes
+	_weaving.message.connect(_set_message)
+	board_stack.add_child(_weaving)
 	_overlay = Control.new()
 	_overlay.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	board_stack.add_child(_overlay)
 
-	var right := _panel(root, 320)
+	var right := _panel(root, 400)
 	_item_picker = _picker(right, "Item")
 	_item_picker.item_selected.connect(_on_item_picked)
 	_item_picker.add_theme_constant_override("icon_max_width", ITEM_ICON_SIZE)
@@ -855,6 +987,11 @@ func _build_ui() -> void:
 	_commit_button.focus_mode = Control.FOCUS_NONE
 	_commit_button.pressed.connect(_on_commit_pressed)
 	right.add_child(_commit_button)
+	_reweave_button = Button.new()
+	_reweave_button.text = "Re-weave (until the first commit)"
+	_reweave_button.focus_mode = Control.FOCUS_NONE
+	_reweave_button.pressed.connect(reweave)
+	right.add_child(_reweave_button)
 	_supplier_button = Button.new()
 	_supplier_button.text = "Supplier (rush order)"
 	_supplier_button.focus_mode = Control.FOCUS_NONE
@@ -877,6 +1014,7 @@ func _build_ui() -> void:
 	_layout_picker.item_selected.connect(func(i: int): _set_layout(i as Layout))
 
 	_build_supplier_popup()
+	_apply_mat_tint()
 
 	_tooltip = PanelContainer.new()
 	_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -919,6 +1057,11 @@ func _build_supplier_popup() -> void:
 	box.add_child(close)
 
 
+func _apply_mat_tint() -> void:
+	if _mat:
+		_mat.self_modulate = board_skin.mat_tint if use_art and board_skin else Color.WHITE
+
+
 func _panel(parent: Control, width: float) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.x = width
@@ -938,6 +1081,9 @@ func _picker(parent: Control, title: String) -> OptionButton:
 	var picker := OptionButton.new()
 	picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	picker.focus_mode = Control.FOCUS_NONE
+	# Sized by the panel, not by its longest entry, so a long item name doesn't widen the panel
+	picker.fit_to_longest_item = false
+	picker.clip_text = true
 	row.add_child(picker)
 	return picker
 

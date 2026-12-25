@@ -19,6 +19,15 @@ runes come from the magic node tiles painted on its Magic nodes layer.
 ## Cells covered by a bigger magic node besides its own cell: covered cell -> the magic node's own
 ## cell (axial). Lines can't run through them; lines attach at the magic node's own cell.
 @export var magic_node_extra_cells: Dictionary[Vector2i, Vector2i] = {}
+@export_category("Woven maps")
+## The resolution a woven map was made at; empty for hand-painted maps
+@export var resolution_name: String = ""
+## The item's silhouette, drawn under the cells; empty for hand-painted maps
+@export var backdrop: Texture2D
+## Where the centre of axial cell (0, 0) sits on the backdrop, in its pixels
+@export var backdrop_origin: Vector2 = Vector2.ZERO
+## The hex size (centre to corner) in backdrop pixels
+@export var backdrop_hex_size: float = 0.0
 @export_category("Disenchanting")
 ## The runes each magic node puts on every line at it, by magic node number
 @export var magic_edge_runes: Array[RuneSet] = []

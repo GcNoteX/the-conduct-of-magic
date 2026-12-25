@@ -9,6 +9,15 @@ extends Resource
 ## editors
 const ART_HEX_SIZE := 32.0
 
+@export_group("Table")
+## Tints the leather mat the board lies on (white leaves it as it is)
+@export var mat_tint := Color.WHITE
+## A woven item's silhouette, filled flat with a rim along its edge; its cells are drawn inside it
+@export var backdrop_fill := Color("1c1840")
+@export var backdrop_rim := Color("6b5fd0")
+## How wide the silhouette's rim is, in pixels of art drawn for ART_HEX_SIZE
+@export_range(0, 6) var backdrop_rim_width: int = 2
+
 @export_group("Cells")
 ## One item cell
 @export var cell: Texture2D
@@ -31,7 +40,7 @@ const ART_HEX_SIZE := 32.0
 @export var magic_node_radius := 0.5
 ## Free: no committed line at it. Taken: a committed line uses it. Dead: its drafted chain
 ## reaches no enchantment.
-@export var magic_free_tint := Color.WHITE
+@export var magic_free_tint := Color(0.5, 0.56, 0.55)
 @export var magic_taken_tint := Color(1.0, 0.88, 0.6)
 @export var magic_dead_tint := Color(0.5, 0.5, 0.55)
 
@@ -50,6 +59,9 @@ const ART_HEX_SIZE := 32.0
 ## How big a material's art is drawn, in node radii from its centre. The art leaves a margin
 ## around the stone, so this is bigger than material_fill.
 @export var material_art_size := 1.15
+## Board art for a placed material, by material id, drawn at its own size for a hex of
+## ART_HEX_SIZE pixels. A material without one falls back to material_art.
+@export var placed_materials: Dictionary[StringName, Texture2D] = {}
 @export var enchantment_drafted_tint := Color(0.78, 0.76, 0.92)
 @export var enchantment_taken_tint := Color.WHITE
 
@@ -63,6 +75,10 @@ const ART_HEX_SIZE := 32.0
 @export var line_drafted_tint := Color(0.92, 0.9, 0.86)
 @export var line_taken_tint := Color(1.25, 1.05, 0.5)
 @export var line_dead_tint := Color(0.5, 0.5, 0.55)
+## A dark edge drawn under every line, so lines stand apart from gems, sockets and the rim:
+## its tint, and how much wider than the line's strip of art it is, in hexes
+@export var line_outline_tint := Color("120e26")
+@export var line_outline_width := 0.25
 
 
 ## The tile for a magic node with these edge runes: the rune it puts most of, water when none

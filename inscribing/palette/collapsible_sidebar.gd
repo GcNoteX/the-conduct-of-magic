@@ -4,7 +4,7 @@ extends PaletteLayout
 ## A panel on the left that slides over the board's edge. The handle or Tab opens and closes it,
 ## and the pin keeps it open while dragging (otherwise it slides away when a drag starts).
 
-const WIDTH := 290.0
+const WIDTH := 330.0
 const HANDLE_WIDTH := 26.0
 const SLIDE_SECONDS := 0.18
 
@@ -76,6 +76,10 @@ func set_cards(enchantments: Array[PaletteCard], materials: Array[PaletteCard]) 
 		_enchantment_box.add_child(c)
 	for c in materials:
 		_material_box.add_child(c)
+
+
+func reserved_left() -> float:
+	return WIDTH + HANDLE_WIDTH
 
 
 func on_drag_started() -> void:

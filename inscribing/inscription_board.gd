@@ -5,7 +5,7 @@ extends RefCounted
 
 """
 The rules of carving on one item's hex map. Pure logic, no drawing, so it can be tested headless.
-- Wraps an ItemInstance: its map comes from the definition,
+- Wraps an ItemInstance: its map is its woven map, or else its definition's fixed map,
   its plan and carvings from its GraphState
 - Nodes are addressed by key: "m:q,r" for magic nodes,
   "e:<placement id>:<node index>" for enchantment nodes
@@ -38,12 +38,8 @@ var _magic_extra_cells: Dictionary[Vector2i, Vector2i] = {}  ## covered cell -> 
 func _init(item_instance: ItemInstance, player_inventory: Player) -> void:
 	item = item_instance
 	inventory = player_inventory
-	var def := item.definition as EnchantableItemDefinition
-	assert(
-		def and def.map_template,
-		"InscriptionBoard needs an EnchantableItemDefinition with a map_template"
-	)
-	map = def.map_template
+	map = item.get_map()
+	assert(map != null, "InscriptionBoard needs an item with a woven or fixed map")
 	if item.enchantment_graph_state == null:
 		item.enchantment_graph_state = GraphState.new()
 	state = item.enchantment_graph_state
@@ -217,8 +213,19 @@ func pattern_line_paths(e: Enchantment, origin: Vector2i, rotation_steps: int) -
 ## Every cell an enchantment placed this way covers: its nodes (with their extra cells)
 ## and the cells of its fixed lines
 func footprint(e: Enchantment, origin: Vector2i, rotation_steps: int) -> Array[Vector2i]:
-	var out := placement_cells(e, origin, rotation_steps)
-	out.append_array(node_extra_cells(e, origin, rotation_steps))
+	return shape_footprint(e, origin, rotation_steps)
+
+
+## footprint() without a board, for tools that try shapes on a map (weaving's Suggest)
+static func shape_footprint(
+	e: Enchantment, origin: Vector2i, rotation_steps: int
+) -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for n in e.nodes:
+		out.append(origin + Hex.rotate(n.offset, rotation_steps))
+	for n in e.nodes:
+		for c in n.extra_cells:
+			out.append(origin + Hex.rotate(n.offset + c, rotation_steps))
 	for l in e.lines:
 		for c in l.cells:
 			out.append(origin + Hex.rotate(c, rotation_steps))
