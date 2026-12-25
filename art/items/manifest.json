@@ -23,7 +23,7 @@
   {
    "id": "cloak",
    "display_name": "Cloak",
-   "node_cap": 5,
+   "node_cap": 6,
    "rune": "wind"
   },
   {
