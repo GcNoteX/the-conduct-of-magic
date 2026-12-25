@@ -149,7 +149,7 @@
   {
    "id": "war_horn",
    "display_name": "War Horn",
-   "node_cap": 3,
+   "node_cap": 4,
    "rune": "wind"
   },
   {
