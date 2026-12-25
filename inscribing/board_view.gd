@@ -810,7 +810,7 @@ func _draw_enchantment_node(k: String) -> void:
 			draw_texture_rect(art, Rect2(pos - corner, corner * 2.0), false, tint)
 		if mat:
 			_draw_material(mat, pos, radius)
-	var ring := COLOR_COMMITTED if p.committed else COLOR_FIXED_LINE
+	var ring := COLOR_ACTIVE if p.committed else COLOR_FIXED_LINE
 	if mat and not p.committed:
 		ring = COLOR_ACTIVE if board.is_node_active(k) else COLOR_UNMET
 	draw_arc(pos, radius, 0, TAU, 32, ring, 3.0 if mat else 2.0, true)
