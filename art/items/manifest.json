@@ -217,6 +217,66 @@
    "display_name": "Boot",
    "node_cap": 4,
    "rune": "wind"
+  },
+  {
+   "id": "pickaxe",
+   "display_name": "Pickaxe",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "shovel",
+   "display_name": "Shovel",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "trident",
+   "display_name": "Trident",
+   "node_cap": 3,
+   "rune": "water"
+  },
+  {
+   "id": "gauntlet",
+   "display_name": "Gauntlet",
+   "node_cap": 4,
+   "rune": "fire"
+  },
+  {
+   "id": "drum",
+   "display_name": "Drum",
+   "node_cap": 6,
+   "rune": "wind"
+  },
+  {
+   "id": "barrel",
+   "display_name": "Barrel",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "teapot",
+   "display_name": "Teapot",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "coin_purse",
+   "display_name": "Coin Purse",
+   "node_cap": 6,
+   "rune": "stone"
+  },
+  {
+   "id": "chestplate",
+   "display_name": "Chestplate",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "hand_fan",
+   "display_name": "Hand Fan",
+   "node_cap": 5,
+   "rune": "wind"
   }
  ]
 }
