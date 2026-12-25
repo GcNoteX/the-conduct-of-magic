@@ -110,6 +110,8 @@ func _build_bar() -> void:
 	bar.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
 	bar.custom_minimum_size.y = BAR_HEIGHT
 	add_child(bar)
+	# The bar grows to fit its buttons; the table starts below it so nothing hides under it
+	bar.resized.connect(func() -> void: ($Table as Control).offset_top = bar.size.y)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	bar.add_child(row)

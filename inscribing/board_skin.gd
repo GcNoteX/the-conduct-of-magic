@@ -13,8 +13,8 @@ const ART_HEX_SIZE := 32.0
 ## Tints the leather mat the board lies on (white leaves it as it is)
 @export var mat_tint := Color.WHITE
 ## A woven item's silhouette is drawn under its cells, filled flat with a rim along its edge
-@export var backdrop_fill := Color(0.09, 0.08, 0.2)
-@export var backdrop_rim := Color(0.3, 0.27, 0.62)
+@export var backdrop_fill := Color(0.07, 0.06, 0.15)
+@export var backdrop_rim := Color(0.18, 0.16, 0.38)
 ## How wide the silhouette's rim is, in pixels of art drawn for ART_HEX_SIZE
 @export_range(0, 6) var backdrop_rim_width: int = 2
 
