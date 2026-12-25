@@ -57,6 +57,8 @@ const MAGIC_RADIUS := 0.3
 const ENCHANTMENT_RADIUS := 0.42
 const BIG_NODE_RADIUS := 0.5
 ## Flat line colours, by LineLook
+const BACKDROP_SHADER := preload("res://inscribing/backdrop.gdshader")
+
 const LINE_COLORS: Array[Color] = [COLOR_FIXED_LINE, COLOR_DRAFT_LINE, COLOR_COMMITTED, COLOR_DEAD]
 
 var board: InscriptionBoard:
@@ -103,6 +105,10 @@ var _dragging_material: EnchantmentMaterialDefinition = null
 var _dragging_enchantment: Enchantment = null
 ## Draws a woven item's silhouette behind the board, with crisp pixels
 var _backdrop: Node2D = null
+## The silhouette resized to the pixels it covers now, and the map and size it was made for
+var _backdrop_texture: ImageTexture = null
+var _backdrop_for: HexMapDefinition = null
+var _backdrop_size := Vector2i.ZERO
 
 
 func _ready() -> void:
@@ -110,6 +116,8 @@ func _ready() -> void:
 	_backdrop = Node2D.new()
 	_backdrop.show_behind_parent = true
 	_backdrop.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_backdrop.material = ShaderMaterial.new()
+	_backdrop.material.shader = BACKDROP_SHADER
 	_backdrop.draw.connect(_draw_backdrop)
 	add_child(_backdrop)
 
@@ -569,10 +577,27 @@ func _draw_backdrop() -> void:
 	if board == null or board.map.backdrop == null or board.map.backdrop_hex_size <= 0.0:
 		return
 	var map := board.map
-	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size)
-	var art_size := map.backdrop.get_size() / map.backdrop_hex_size * hex_size
-	var tint := skin.backdrop_tint if skin else Color.WHITE
-	_backdrop.draw_texture_rect(map.backdrop, Rect2(top_left, art_size), false, tint)
+	var top_left := to_screen(-map.backdrop_origin / map.backdrop_hex_size).round()
+	var size := Vector2i((map.backdrop.get_size() / map.backdrop_hex_size * hex_size).round())
+	if size.x <= 0 or size.y <= 0:
+		return
+	# Resizing once to the exact pixels keeps the edge clean, where stretching the art by an
+	# odd amount would make uneven steps
+	if _backdrop_for != map or _backdrop_size != size:
+		var img := map.backdrop.get_image()
+		if img.is_compressed():
+			img.decompress()
+		img.resize(size.x, size.y, Image.INTERPOLATE_LANCZOS)
+		_backdrop_texture = ImageTexture.create_from_image(img)
+		_backdrop_for = map
+		_backdrop_size = size
+	var mat := _backdrop.material as ShaderMaterial
+	if skin:
+		mat.set_shader_parameter("fill_color", skin.backdrop_fill)
+		mat.set_shader_parameter("rim_color", skin.backdrop_rim)
+		var rim := skin.backdrop_rim_width * hex_size / BoardSkin.ART_HEX_SIZE
+		mat.set_shader_parameter("rim_px", maxi(1, roundi(rim)))
+	_backdrop.draw_texture_rect(_backdrop_texture, Rect2(top_left, Vector2(size)), false)
 
 
 ## Planned cuts drawn over their lines: grey when the step can be done, red when it can't
