@@ -45,7 +45,10 @@ func _demo_names(day_number: int, day: Day) -> Array[String]:
 
 func test_each_day_brings_its_own_customers_in_order() -> void:
 	var day := _make_day()
-	for d in [1, 2, 3]:
+	var last_day := 1
+	for v in day.counter.visits:
+		last_day = maxi(last_day, v.day)
+	for d in range(1, last_day + 1):
 		assert_eq(day.day_number, d)
 		var want := _demo_names(d, day)
 		assert_gt(want.size(), 0, "the demo has customers on day %d" % d)

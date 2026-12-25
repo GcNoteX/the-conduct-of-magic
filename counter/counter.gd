@@ -26,6 +26,7 @@ const ID_TINT := Color("dce8f4")
 const PERMIT_TINT := Color("e2f0d6")
 const DONE_COLOR := "#2f7a3a"
 const MISSING_COLOR := "#a03028"
+const NEW_RULE_COLOR := "#b5651d"
 
 @export var visits: Array[CustomerVisit] = []
 @export var rulebook: Rulebook
@@ -45,7 +46,10 @@ var _current_return: Commission = null
 var _portrait: TextureRect
 var _customer_label: Label
 var _tag_label: Label
+var _remark_label: Label
+var _slip_panel: PanelContainer
 var _slip_text: RichTextLabel
+var _item_panel: PanelContainer
 var _id_panel: PanelContainer
 var _id_text: RichTextLabel
 var _permit_panel: PanelContainer
@@ -98,7 +102,7 @@ func resume_day(
 	for v in visits:
 		if v.day == day_number and v not in seen:
 			_queue.append(v)
-	_status_label.text = ""
+	_status_label.text = _new_rules_notice()
 	_refresh_rules()
 	_supplier.refresh()
 	_next_customer()
@@ -177,6 +181,8 @@ func _decide(accepted: bool) -> void:
 		_status_label.text = (
 			"Refused %s. %s" % [who, "You hand the %s back." % item.display_name if item else ""]
 		)
+		if visit.slip.refused_remark != "":
+			_status_label.text += " \u201c%s\u201d" % visit.slip.refused_remark
 	_sounds.play(SFX_STAMP if accepted else SFX_PAPER)
 	visit_decided.emit(visit, accepted)
 	_next_customer()
@@ -200,16 +206,19 @@ func _show_current() -> void:
 	_hand_back_button.visible = collecting
 	_accept_button.disabled = _current == null
 	_refuse_button.disabled = _current == null
-	_id_panel.visible = not collecting
-	_permit_panel.visible = not collecting
+	_id_panel.visible = v != null and not collecting
+	_permit_panel.visible = v != null and not collecting
+	_slip_panel.visible = v != null
+	_item_panel.visible = v != null
 	_portrait.visible = v != null
 	if v == null:
 		_customer_label.text = "No one is waiting."
-		_tag_label.text = ""
-		_slip_text.text = "[i]The counter is empty.[/i]"
-		_id_text.text = ""
-		_permit_text.text = ""
-		_item_text.text = ""
+		_tag_label.text = (
+			"No more customers come in this demo after day %d." % last_visit_day()
+			if _day_number >= last_visit_day()
+			else ""
+		)
+		_remark_label.text = ""
 		return
 	var slip := v.slip
 	_portrait.self_modulate = _customer_tint(slip.customer_name)
@@ -218,6 +227,12 @@ func _show_current() -> void:
 		"Back to collect from day %d" % _current_return.accepted_day
 		if collecting
 		else "A new commission"
+	)
+	var waiting := waiting_count()
+	if waiting > 0:
+		_tag_label.text += "   ·   %d more waiting" % waiting
+	_remark_label.text = (
+		"\u201c%s\u201d" % slip.remark if slip.remark != "" and not collecting else ""
 	)
 	_slip_text.text = (
 		"[b]Commission slip[/b]\nName: %s\nKingdom: %s\nEnchantments: %s\nItem: %s\nOffers: %dg"
@@ -235,8 +250,14 @@ func _show_current() -> void:
 	var id := v.adventurer_id
 	_id_text.text = (
 		(
-			"[b]Adventurer ID[/b]\nName: %s\nTier: %d\nKingdom: %s\nValid until: day %d"
-			% [id.holder_name, id.tier, id.kingdom, id.expires_day]
+			"[b]Adventurer ID[/b]\nName: %s\nTier: %d\nKingdom: %s\nBranch: %s\nValid until: day %d"
+			% [
+				id.holder_name,
+				id.tier,
+				id.kingdom,
+				id.branch if id.branch != "" else "none",
+				id.expires_day,
+			]
 		)
 		if id
 		else "[i]No adventurer ID shown[/i]"
@@ -291,10 +312,43 @@ func _return_text(c: Commission) -> String:
 	return text
 
 
+## The last day any demo customer comes
+func last_visit_day() -> int:
+	var last := 1
+	for v in visits:
+		last = maxi(last, v.day)
+	return last
+
+
+## How many customers are still to come after the one at the counter
+func waiting_count() -> int:
+	return _queue.size() + _returns.size()
+
+
+## "New in the rulebook today: rule 5." when rules start today, otherwise ""
+func _new_rules_notice() -> String:
+	var fresh := rulebook.new_rules_on(_day_number)
+	if fresh.is_empty():
+		return ""
+	var numbers: Array[String] = []
+	var in_force := rulebook.rules_on(_day_number)
+	for rule in fresh:
+		numbers.append(str(in_force.find(rule) + 1))
+	return "New in the rulebook today: rule %s." % ", ".join(numbers)
+
+
 func _refresh_rules() -> void:
 	var text := "[b]Rulebook[/b]   Today is day %d.\n\n" % _day_number
-	for i in rulebook.rules.size():
-		text += "%d. %s\n" % [i + 1, rulebook.rules[i].description]
+	var in_force := rulebook.rules_on(_day_number)
+	for i in in_force.size():
+		var rule := in_force[i]
+		if rule.from_day == _day_number and _day_number > 1:
+			text += (
+				"[color=%s][b]%d. New today:[/b] %s[/color]\n"
+				% [NEW_RULE_COLOR, i + 1, rule.description]
+			)
+		else:
+			text += "%d. %s\n" % [i + 1, rule.description]
 	_rules_text.text = text
 
 
@@ -355,16 +409,22 @@ func _build_customer(parent: VBoxContainer) -> void:
 	_tag_label = Label.new()
 	_tag_label.theme_type_variation = &"TagLabel"
 	names.add_child(_tag_label)
+	_remark_label = Label.new()
+	_remark_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_remark_label.custom_minimum_size.x = 420
+	names.add_child(_remark_label)
 
 	var papers := HBoxContainer.new()
 	papers.add_theme_constant_override("separation", 18)
 	parent.add_child(papers)
-	_slip_text = _paper(papers, Color.WHITE).get_child(0)
+	_slip_panel = _paper(papers, Color.WHITE)
+	_slip_text = _slip_panel.get_child(0)
 	_id_panel = _paper(papers, ID_TINT)
 	_id_text = _id_panel.get_child(0)
 	_permit_panel = _paper(papers, PERMIT_TINT)
 	_permit_text = _permit_panel.get_child(0)
-	_item_text = _paper(parent, Color.WHITE).get_child(0)
+	_item_panel = _paper(parent, Color.WHITE)
+	_item_text = _item_panel.get_child(0)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 18)

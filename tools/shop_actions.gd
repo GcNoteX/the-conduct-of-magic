@@ -3,7 +3,20 @@ extends RefCounted
 
 ## Test and bot helper: the shop-loop moves a player makes between the counter and the table,
 ## done through the game's own Counter, Player and InscriptionBoard. It buys stones from the
-## supplier, cheapest first, and carves with AutoCarver.
+## supplier, cheapest first, weaves items that need it, and carves with AutoCarver.
+
+## The resolution items are woven at
+const WEAVE_RESOLUTION := preload("res://weaving/resolutions/even.tres")
+
+
+## Weaves an item that still needs it at Even resolution, with its magic nodes placed where the
+## weaver suggests for `enchantments`. Does nothing to an item with a map already.
+static func weave_for(inst: ItemInstance, enchantments: Array[Enchantment]) -> void:
+	if not inst.needs_weaving():
+		return
+	var weaver := Weaver.new(inst.definition, WEAVE_RESOLUTION)
+	weaver.suggest(enchantments)
+	inst.woven_map = weaver.to_map()
 
 
 ## The supplier's materials, cheapest first
@@ -53,10 +66,11 @@ static func top_up(
 	return true
 
 
-## Buys the stones for, then carves, the enchantments on the commission's slip, in the order
-## that fits the most of them on the item. Returns how many it carved; it stops at the first it
-## can't afford or fit.
+## Weaves the item if it needs it, buys the stones for, then carves, the enchantments on the
+## commission's slip, in the order that fits the most of them on the item. Returns how many it
+## carved; it stops at the first it can't afford or fit.
 static func carve_commission(counter: Counter, c: Commission) -> int:
+	weave_for(c.item, c.visit.slip.enchantments)
 	var preferred := by_price(counter.catalogue)
 	var board := InscriptionBoard.new(c.item, counter.player)
 	var carver := AutoCarver.new(board, preferred)

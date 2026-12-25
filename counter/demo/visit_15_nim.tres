@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="CustomerVisit" format=3]
+
+[ext_resource type="Script" path="res://counter/papers/customer_visit.gd" id="1_visit"]
+[ext_resource type="Script" path="res://counter/papers/commission_slip.gd" id="2_slip"]
+[ext_resource type="Script" path="res://counter/papers/adventurer_id.gd" id="3_id"]
+[ext_resource type="Script" path="res://counter/papers/permit.gd" id="4_permit"]
+[ext_resource type="Script" path="res://enchantments/enchantment.gd" id="5_ench"]
+[ext_resource type="Resource" path="res://items/catalogue/round_shield.tres" id="6_item"]
+[ext_resource type="Resource" path="res://enchantments/patterns/bastion.tres" id="e_bastion"]
+
+[sub_resource type="Resource" id="Resource_slip"]
+script = ExtResource("2_slip")
+customer_name = "Nim Sorrel"
+kingdom = "Velmor"
+enchantments = Array[ExtResource("5_ench")]([ExtResource("e_bastion")])
+item = ExtResource("6_item")
+payment = 130
+remark = "It was my father's. I'd like it to hold up."
+refused_remark = "I see. I'll keep it as it is, then."
+
+[resource]
+script = ExtResource("1_visit")
+day = 5
+slip = SubResource("Resource_slip")
