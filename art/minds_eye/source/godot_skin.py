@@ -143,8 +143,9 @@ def carve_glyph(img, cx, cy, strokes, rp, k=2):
 def plate(img, m, rp):
     """A recessed plate: dark floor, one solid band of the element's deep colour inside the wall, a lit lip
     up-left and a dark lip down-right."""
-    img[m] = PLATE
-    img[edge(m)] = rp[2]                  # one frame ring, even on all six edges, around a black floor
+    img[m] = rp[0]                        # a floor tinted by the element, so the plate reads as set in, not punched out
+    img[edge(m)] = rp[2]                  # frame ring, even on all six edges
+    img[edge(erode(m))] = rp[1]           # a second, deeper ring: the frame is a whole 2 px game pixel wide
 
 
 def magic_nodes():
