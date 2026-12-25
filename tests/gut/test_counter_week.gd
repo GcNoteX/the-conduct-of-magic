@@ -156,3 +156,22 @@ func test_the_counter_says_when_a_rule_is_new_and_who_is_waiting() -> void:
 	assert_string_contains(day.counter._remark_label.text, "cellar stairs")
 	day.counter.refuse()
 	assert_string_contains(day.counter._id_text.text, "Branch: Velmor Hall")
+
+
+func test_an_empty_counter_shows_no_papers_and_says_when_the_demo_ends() -> void:
+	var day := _make_day()
+	while day.counter.current_visit() != null:
+		day.counter.refuse()
+	assert_false(day.counter._slip_panel.visible, "no slip on an empty counter")
+	assert_false(day.counter._item_panel.visible, "nothing on the counter")
+	assert_eq(day.counter._tag_label.text, "", "more customers come on later days")
+	while day.day_number < day.counter.last_visit_day():
+		while not day.is_day_over():
+			day.end_side()
+		day.start_next_day()
+	while day.counter.current_visit() != null or day.counter.current_return() != null:
+		if day.counter.current_return() != null:
+			day.counter.hand_back()
+		else:
+			day.counter.refuse()
+	assert_eq(day.counter._tag_label.text, "No more customers come in this demo after day 7.")

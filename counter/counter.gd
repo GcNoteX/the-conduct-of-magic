@@ -47,7 +47,9 @@ var _portrait: TextureRect
 var _customer_label: Label
 var _tag_label: Label
 var _remark_label: Label
+var _slip_panel: PanelContainer
 var _slip_text: RichTextLabel
+var _item_panel: PanelContainer
 var _id_panel: PanelContainer
 var _id_text: RichTextLabel
 var _permit_panel: PanelContainer
@@ -202,17 +204,19 @@ func _show_current() -> void:
 	_hand_back_button.visible = collecting
 	_accept_button.disabled = _current == null
 	_refuse_button.disabled = _current == null
-	_id_panel.visible = not collecting
-	_permit_panel.visible = not collecting
+	_id_panel.visible = v != null and not collecting
+	_permit_panel.visible = v != null and not collecting
+	_slip_panel.visible = v != null
+	_item_panel.visible = v != null
 	_portrait.visible = v != null
 	if v == null:
 		_customer_label.text = "No one is waiting."
-		_tag_label.text = ""
+		_tag_label.text = (
+			"No more customers come in this demo after day %d." % last_visit_day()
+			if _day_number >= last_visit_day()
+			else ""
+		)
 		_remark_label.text = ""
-		_slip_text.text = "[i]The counter is empty.[/i]"
-		_id_text.text = ""
-		_permit_text.text = ""
-		_item_text.text = ""
 		return
 	var slip := v.slip
 	_portrait.self_modulate = _customer_tint(slip.customer_name)
@@ -304,6 +308,14 @@ func _return_text(c: Commission) -> String:
 		)
 	text += "\nThey will pay [b]%dg[/b] of the %dg offered." % [c.payout(), c.visit.slip.payment]
 	return text
+
+
+## The last day any demo customer comes
+func last_visit_day() -> int:
+	var last := 1
+	for v in visits:
+		last = maxi(last, v.day)
+	return last
 
 
 ## How many customers are still to come after the one at the counter
@@ -403,12 +415,14 @@ func _build_customer(parent: VBoxContainer) -> void:
 	var papers := HBoxContainer.new()
 	papers.add_theme_constant_override("separation", 18)
 	parent.add_child(papers)
-	_slip_text = _paper(papers, Color.WHITE).get_child(0)
+	_slip_panel = _paper(papers, Color.WHITE)
+	_slip_text = _slip_panel.get_child(0)
 	_id_panel = _paper(papers, ID_TINT)
 	_id_text = _id_panel.get_child(0)
 	_permit_panel = _paper(papers, PERMIT_TINT)
 	_permit_text = _permit_panel.get_child(0)
-	_item_text = _paper(parent, Color.WHITE).get_child(0)
+	_item_panel = _paper(parent, Color.WHITE)
+	_item_text = _item_panel.get_child(0)
 
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 18)

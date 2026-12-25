@@ -34,6 +34,8 @@ Right calls, for checking (accept ✓ / refuse ✗):
 Acceptance criteria:
 - [ ] Days 1 to 3 have the same customers and the same four rules as before.
 - [ ] Customers come every day from 1 to 7, and the counter is empty from day 8.
+- [ ] When no one is waiting, the counter shows no blank papers, only "No one is waiting."
+- [ ] Once day 7's customers are served, and on every day after, it also says "No more customers come in this demo after day 7."
 - [ ] On day 4 the status line says "New in the rulebook today: rule 5.", and rule 5 is shown in orange with "New today:".
 - [ ] On day 5, rule 5 is listed in normal text and nothing is marked new.
 - [ ] On day 6 rule 6 (the Velmor ban) is marked new the same way.
