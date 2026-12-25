@@ -61,6 +61,9 @@ How to test:
 
 Acceptance criteria:
 - [ ] Board art is crisp, not smeared. On woven items the silhouette has a clean 2 px rim and its cells are drawn inside it, like a grid ruled into an outline, so the item's shape reads at a glance; on the old weapons the outline band around the cells joins cleanly at every corner.
+- [ ] Openings and seams the art paints show: a lantern's windows, a key's hole, a barrel's hoops. The edge has no dark speckle under the rim.
+- [ ] A filled enchantment socket is about as big as a magic node, its ring turns green once committed, and gold lines have a thin dark edge.
+- [ ] Switching between weaving and carving, the left and right panels keep their widths, and the right panel's width doesn't change from item to item.
 - [ ] The old weapons still carve and disenchant as before.
 
 ### Practice commissions and delivering
