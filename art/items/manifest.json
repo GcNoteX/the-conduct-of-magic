@@ -191,7 +191,7 @@
   {
    "id": "amulet",
    "display_name": "Amulet",
-   "node_cap": 5,
+   "node_cap": 6,
    "rune": "water"
   },
   {
