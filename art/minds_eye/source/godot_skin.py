@@ -96,7 +96,7 @@ def cell():
     img = canvas(56, 64)
     m = hex_mask()
     img[m] = BODY
-    img[edge(m)] = MESH          # one even 1 px ring, the same colour on all six edges, so shared edges never dash
+    img[edge(m) | edge(erode(m))] = MESH   # one even 2 px ring (a whole game pixel at 2x), the same colour on all six edges
     save(img, 'cell.png')
 
 
