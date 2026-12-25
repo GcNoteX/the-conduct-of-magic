@@ -1,0 +1,48 @@
+[gd_resource type="Resource" script_class="BoardSkin" format=3]
+
+[ext_resource type="Script" uid="uid://flm0xtg7q61t" path="res://inscribing/board_skin.gd" id="1_skin"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/cell.png" id="2_cell"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/outline.png" id="3_outline"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/magic_nodes.png" id="4_magic"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/big_magic_node.png" id="5_well"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/enchantment_socket.png" id="6_socket"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/big_enchantment_socket.png" id="7_big"]
+[ext_resource type="Texture2D" path="res://art/minds_eye/line.png" id="8_line"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_water"]
+atlas = ExtResource("4_magic")
+region = Rect2(0, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fire"]
+atlas = ExtResource("4_magic")
+region = Rect2(56, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wind"]
+atlas = ExtResource("4_magic")
+region = Rect2(112, 0, 56, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_stone"]
+atlas = ExtResource("4_magic")
+region = Rect2(168, 0, 56, 64)
+
+[resource]
+script = ExtResource("1_skin")
+cell = ExtResource("2_cell")
+cell_tint = Color(1, 1, 1, 1)
+outline = ExtResource("3_outline")
+outline_tint = Color(1, 1, 1, 1)
+outline_width = 0.2
+magic_nodes = Array[Texture2D]([SubResource("AtlasTexture_water"), SubResource("AtlasTexture_fire"), SubResource("AtlasTexture_wind"), SubResource("AtlasTexture_stone")])
+big_magic_node = ExtResource("5_well")
+magic_taken_tint = Color(1, 0.92, 0.72, 1)
+magic_dead_tint = Color(0.45, 0.45, 0.55, 1)
+enchantment_node = ExtResource("6_socket")
+big_enchantment_node = ExtResource("7_big")
+enchantment_drafted_tint = Color(0.8, 0.78, 0.95, 1)
+line = ExtResource("8_line")
+line_fixed_tint = Color(0.62, 0.56, 0.95, 1)
+line_drafted_tint = Color(0.66, 0.92, 1, 1)
+line_taken_tint = Color(1, 0.84, 0.52, 1)
+line_dead_tint = Color(0.4, 0.4, 0.5, 1)
+fixed_line_width = 0.28
+drawn_line_width = 0.24
