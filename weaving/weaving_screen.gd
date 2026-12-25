@@ -48,6 +48,11 @@ const HELP := (
 var weaver: Weaver
 ## The enchantments Suggest makes room for: the customer's, or else every one the player knows
 var enchantments: Array[Enchantment] = []
+## Materials Suggest checks its layout with by carving the customer's enchantments on a copy of the
+## item; empty for an item no customer is waiting on, which Suggest doesn't check
+var check_materials: Array[EnchantmentMaterialDefinition] = []
+
+var _rng := RandomNumberGenerator.new()
 
 var _canvas: Control
 var _title: Label
@@ -71,9 +76,11 @@ func _ready() -> void:
 func open(
 	def: EnchantableItemDefinition,
 	wanted: Array[Enchantment] = [],
-	previous: HexMapDefinition = null
+	previous: HexMapDefinition = null,
+	materials: Array[EnchantmentMaterialDefinition] = [],
 ) -> void:
 	enchantments = wanted
+	check_materials = materials
 	var start := RESOLUTIONS[START_RESOLUTION]
 	if previous:
 		for r in RESOLUTIONS:
@@ -98,7 +105,21 @@ func set_resolution(index: int) -> void:
 
 
 func suggest() -> void:
-	weaver.suggest(enchantments)
+	if check_materials.is_empty() or enchantments.is_empty():
+		weaver.suggest(enchantments)
+		_refresh()
+		return
+	var carved := weaver.suggest_checked(enchantments, check_materials, _rng)
+	if carved < enchantments.size():
+		message.emit(
+			(
+				(
+					"Suggest found room for %d of the %d enchantments asked for. A finer resolution"
+					+ " gives more room."
+				)
+				% [carved, enchantments.size()]
+			)
+		)
 	_refresh()
 
 
