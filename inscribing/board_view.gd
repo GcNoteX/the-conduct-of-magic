@@ -135,6 +135,22 @@ func unit_size() -> Vector2:
 	return _unit_rect().size
 
 
+## The size of the item's cells and (when woven) its silhouette, in hexes
+func drawn_unit_size() -> Vector2:
+	if board == null:
+		return Vector2.ZERO
+	return _drawn_unit_rect().size
+
+
+func _drawn_unit_rect() -> Rect2:
+	var rect := _unit_rect()
+	if _is_woven():
+		var map := board.map
+		var top_left := -map.backdrop_origin / map.backdrop_hex_size
+		rect = rect.merge(Rect2(top_left, map.backdrop.get_size() / map.backdrop_hex_size))
+	return rect
+
+
 func _unit_rect() -> Rect2:
 	var cells := board.get_cells()
 	if cells.is_empty():
@@ -147,7 +163,7 @@ func _unit_rect() -> Rect2:
 
 func _recentre() -> void:
 	if board:
-		_centre = _unit_rect().get_center()
+		_centre = _drawn_unit_rect().get_center()
 
 
 func to_screen(unit: Vector2) -> Vector2:
