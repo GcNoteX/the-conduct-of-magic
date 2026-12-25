@@ -295,16 +295,20 @@ func _build_ui() -> void:
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(set_resolution.bind(i))
+		res_row.add_child(b)
+		# The chosen one gets a gold border, keeping the usual padding so its icon doesn't move
+		var normal := b.get_theme_stylebox("normal")
 		var chosen := StyleBoxFlat.new()
 		chosen.bg_color = Color("2a2550")
 		chosen.border_color = COLOR_CHOSEN
 		chosen.set_border_width_all(2)
 		chosen.set_corner_radius_all(4)
+		for side in [SIDE_LEFT, SIDE_TOP, SIDE_RIGHT, SIDE_BOTTOM]:
+			chosen.set_content_margin(side, normal.get_content_margin(side))
 		b.add_theme_stylebox_override("pressed", chosen)
 		b.add_theme_stylebox_override("hover_pressed", chosen)
 		b.add_theme_color_override("font_pressed_color", COLOR_CHOSEN)
-		b.pressed.connect(set_resolution.bind(i))
-		res_row.add_child(b)
 		_resolution_buttons.append(b)
 	_count = _label(v, "", 18)
 	_button(v, "Suggest nodes", suggest)
