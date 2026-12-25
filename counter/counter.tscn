@@ -20,6 +20,18 @@
 [ext_resource type="Resource" path="res://counter/demo/visit_07_wil.tres" id="v7"]
 [ext_resource type="Resource" path="res://counter/demo/visit_08_mara.tres" id="v8"]
 [ext_resource type="Resource" path="res://counter/demo/visit_09_jory.tres" id="v9"]
+[ext_resource type="Resource" path="res://counter/demo/visit_10_hana.tres" id="v10"]
+[ext_resource type="Resource" path="res://counter/demo/visit_11_corin.tres" id="v11"]
+[ext_resource type="Resource" path="res://counter/demo/visit_12_dace.tres" id="v12"]
+[ext_resource type="Resource" path="res://counter/demo/visit_13_lise.tres" id="v13"]
+[ext_resource type="Resource" path="res://counter/demo/visit_14_pell.tres" id="v14"]
+[ext_resource type="Resource" path="res://counter/demo/visit_15_nim.tres" id="v15"]
+[ext_resource type="Resource" path="res://counter/demo/visit_16_teo.tres" id="v16"]
+[ext_resource type="Resource" path="res://counter/demo/visit_17_ada.tres" id="v17"]
+[ext_resource type="Resource" path="res://counter/demo/visit_18_gil.tres" id="v18"]
+[ext_resource type="Resource" path="res://counter/demo/visit_19_rosa.tres" id="v19"]
+[ext_resource type="Resource" path="res://counter/demo/visit_20_ivo.tres" id="v20"]
+[ext_resource type="Resource" path="res://counter/demo/visit_21_bea.tres" id="v21"]
 
 [node name="Counter" type="Control"]
 layout_mode = 3
@@ -29,7 +41,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_counter")
-visits = Array[ExtResource("2_visit")]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3"), ExtResource("v4"), ExtResource("v5"), ExtResource("v6"), ExtResource("v7"), ExtResource("v8"), ExtResource("v9")])
+visits = Array[ExtResource("2_visit")]([ExtResource("v1"), ExtResource("v2"), ExtResource("v3"), ExtResource("v4"), ExtResource("v5"), ExtResource("v6"), ExtResource("v7"), ExtResource("v8"), ExtResource("v9"), ExtResource("v10"), ExtResource("v11"), ExtResource("v12"), ExtResource("v13"), ExtResource("v14"), ExtResource("v15"), ExtResource("v16"), ExtResource("v17"), ExtResource("v18"), ExtResource("v19"), ExtResource("v20"), ExtResource("v21")])
 rulebook = ExtResource("3_rulebook")
 catalogue = ExtResource("5_catalogue")
 

@@ -218,9 +218,14 @@ func _on_visit_decided(visit: CustomerVisit, accepted: bool) -> void:
 func _end_day() -> void:
 	_suspend(side)
 	_side_node(side).process_mode = Node.PROCESS_MODE_DISABLED
-	var text := "[b]Day %d is over.[/b]\n\nAt the counter:\n" % day_number
+	var text := "[b]Day %d is over.[/b]\n\nAt the counter:" % day_number
 	if counter.decisions.is_empty():
-		text += "• no one was served\n"
+		text += "\n• no one was served\n"
+	else:
+		var right := counter.decisions.filter(func(d: CounterDecision) -> bool: return d.is_right())
+		text += (
+			" %d of %d calls agreed with the rulebook.\n" % [right.size(), counter.decisions.size()]
+		)
 	for d in counter.decisions:
 		text += "• %s\n" % _describe(d)
 	var earned := 0

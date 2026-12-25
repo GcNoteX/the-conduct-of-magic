@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="CustomerVisit" format=3]
+
+[ext_resource type="Script" path="res://counter/papers/customer_visit.gd" id="1_visit"]
+[ext_resource type="Script" path="res://counter/papers/commission_slip.gd" id="2_slip"]
+[ext_resource type="Script" path="res://counter/papers/adventurer_id.gd" id="3_id"]
+[ext_resource type="Script" path="res://counter/papers/permit.gd" id="4_permit"]
+[ext_resource type="Script" path="res://enchantments/enchantment.gd" id="5_ench"]
+[ext_resource type="Resource" path="res://inscribing/demo/short_sword.tres" id="6_item"]
+[ext_resource type="Resource" path="res://enchantments/patterns/kindle.tres" id="e_kindle"]
+
+[sub_resource type="Resource" id="Resource_id"]
+script = ExtResource("3_id")
+holder_name = "Lise Arden"
+tier = 3
+kingdom = "Astren"
+branch = "Astren Hall"
+expires_day = 40
+
+[sub_resource type="Resource" id="Resource_permit"]
+script = ExtResource("4_permit")
+holder_name = "Lise Arden"
+issuer = "League of the Three Crowns"
+covers = Array[ExtResource("5_ench")]([ExtResource("e_kindle")])
+kingdoms = Array[String](["Astren", "Velmor"])
+expires_day = 40
+
+[sub_resource type="Resource" id="Resource_slip"]
+script = ExtResource("2_slip")
+customer_name = "Lise Arden"
+kingdom = "Astren"
+enchantments = Array[ExtResource("5_ench")]([ExtResource("e_kindle")])
+item = ExtResource("6_item")
+payment = 140
+remark = "Wolves in the low pass again. Fire keeps them off."
+refused_remark = "The wolves won't wait for your rulebook, you know."
+
+[resource]
+script = ExtResource("1_visit")
+day = 5
+slip = SubResource("Resource_slip")
+adventurer_id = SubResource("Resource_id")
+permit = SubResource("Resource_permit")
