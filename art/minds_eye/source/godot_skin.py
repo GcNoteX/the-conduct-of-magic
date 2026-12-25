@@ -396,6 +396,7 @@ magic_taken_tint = Color(1, 0.92, 0.72, 1)
 magic_dead_tint = Color(0.45, 0.45, 0.55, 1)
 enchantment_node = ExtResource("6_socket")
 big_enchantment_node = ExtResource("7_big")
+enchantment_node_radius = 0.75
 enchantment_drafted_tint = Color(0.8, 0.78, 0.95, 1)
 placed_materials = Dictionary[StringName, Texture2D]({{{mat_dict}}})
 line = ExtResource("8_line")
