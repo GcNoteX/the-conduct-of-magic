@@ -860,10 +860,12 @@ func _draw_cell(c: Vector2i) -> void:
 func _draw_outline() -> void:
 	if skin == null or skin.outline == null:
 		return
-	var loops := OutlineBand.outer_edges(board.get_cells())
-	OutlineBand.draw(
-		self, loops, to_screen, skin.outline, hex_size * skin.outline_width, skin.outline_tint
-	)
+	var width := hex_size * skin.outline_width
+	for loop in OutlineBand.loops(board.get_cells()):
+		var points := PackedVector2Array()
+		for p in loop:
+			points.append(to_screen(p))
+		StripArt.draw_path(self, points, skin.outline, width, skin.outline_tint, true)
 
 
 ## A line between nodes: the skin's line art tinted for how it looks, or a flat line
@@ -875,23 +877,10 @@ func _draw_line(cells: Array[Vector2i], look: LineLook, fixed: bool) -> void:
 		skin.line_fixed_tint, skin.line_drafted_tint, skin.line_taken_tint, skin.line_dead_tint
 	]
 	var width := skin.fixed_line_width if fixed else skin.drawn_line_width
-	# A plain line underneath fills the joints between the straight pieces of art
-	_draw_path(cells, LINE_COLORS[look].darkened(0.3), width * 0.8)
-	var tex := skin.line
-	var w := hex_size * width
-	var art_scale := w / tex.get_height()
-	# Each piece runs half a line width past a bend, so the pieces overlap there without gaps
-	var overlap := w / 2.0 / art_scale
-	for i in range(1, cells.size()):
-		var from := cell_screen(cells[i - 1])
-		var to := cell_screen(cells[i])
-		draw_set_transform(from, (to - from).angle(), Vector2(art_scale, art_scale))
-		var length := from.distance_to(to) / art_scale
-		var start := -overlap if i > 1 else 0.0
-		var end := length + (overlap if i < cells.size() - 1 else 0.0)
-		var rect := Rect2(start, -tex.get_height() / 2.0, end - start, tex.get_height())
-		draw_texture_rect(tex, rect, true, tints[look])
-	draw_set_transform(Vector2.ZERO)
+	var points := PackedVector2Array()
+	for c in cells:
+		points.append(cell_screen(c))
+	StripArt.draw_path(self, points, skin.line, hex_size * width, tints[look])
 
 
 ## `tex` at the art's own size for this board's hexes, centred on `centre` and turned by `angle`
