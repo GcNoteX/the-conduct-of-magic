@@ -73,6 +73,150 @@
    "display_name": "Compass",
    "node_cap": 5,
    "rune": "wind"
+  },
+  {
+   "id": "sword",
+   "display_name": "Sword",
+   "node_cap": 3,
+   "rune": "fire"
+  },
+  {
+   "id": "dagger",
+   "display_name": "Dagger",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "staff",
+   "display_name": "Staff",
+   "node_cap": 3,
+   "rune": "water"
+  },
+  {
+   "id": "wand",
+   "display_name": "Wand",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "bow",
+   "display_name": "Bow",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "crown",
+   "display_name": "Crown",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "lantern",
+   "display_name": "Lantern",
+   "node_cap": 5,
+   "rune": "fire"
+  },
+  {
+   "id": "scroll",
+   "display_name": "Scroll",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "hourglass",
+   "display_name": "Hourglass",
+   "node_cap": 6,
+   "rune": "wind"
+  },
+  {
+   "id": "bell",
+   "display_name": "Bell",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "cauldron",
+   "display_name": "Cauldron",
+   "node_cap": 5,
+   "rune": "water"
+  },
+  {
+   "id": "anvil",
+   "display_name": "Anvil",
+   "node_cap": 4,
+   "rune": "stone"
+  },
+  {
+   "id": "war_horn",
+   "display_name": "War Horn",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "tankard",
+   "display_name": "Tankard",
+   "node_cap": 6,
+   "rune": "water"
+  },
+  {
+   "id": "gemstone",
+   "display_name": "Gemstone",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "ring_item",
+   "display_name": "Ring",
+   "node_cap": 6,
+   "rune": "fire"
+  },
+  {
+   "id": "key",
+   "display_name": "Key",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "wizard_hat",
+   "display_name": "Wizard Hat",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "mace",
+   "display_name": "Mace",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "amulet",
+   "display_name": "Amulet",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "spear",
+   "display_name": "Spear",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "warhammer",
+   "display_name": "Warhammer",
+   "node_cap": 3,
+   "rune": "stone"
+  },
+  {
+   "id": "mirror",
+   "display_name": "Mirror",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "boot",
+   "display_name": "Boot",
+   "node_cap": 4,
+   "rune": "wind"
   }
  ]
 }
