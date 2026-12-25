@@ -167,7 +167,7 @@
   {
    "id": "ring_item",
    "display_name": "Ring",
-   "node_cap": 6,
+   "node_cap": 5,
    "rune": "fire"
   },
   {
