@@ -73,6 +73,54 @@
    "display_name": "Compass",
    "node_cap": 5,
    "rune": "wind"
+  },
+  {
+   "id": "sword",
+   "display_name": "Sword",
+   "node_cap": 3,
+   "rune": "fire"
+  },
+  {
+   "id": "dagger",
+   "display_name": "Dagger",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "staff",
+   "display_name": "Staff",
+   "node_cap": 3,
+   "rune": "water"
+  },
+  {
+   "id": "wand",
+   "display_name": "Wand",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "bow",
+   "display_name": "Bow",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "crown",
+   "display_name": "Crown",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "lantern",
+   "display_name": "Lantern",
+   "node_cap": 5,
+   "rune": "fire"
+  },
+  {
+   "id": "scroll",
+   "display_name": "Scroll",
+   "node_cap": 6,
+   "rune": "water"
   }
  ]
 }
