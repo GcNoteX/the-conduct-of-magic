@@ -734,7 +734,7 @@ func _draw_magic_node(k: String) -> void:
 		draw_arc(pos, radius, 0, TAU, 24, Color.BLACK, 1.5, true)
 	if disenchant:
 		# "M4": the name the plan, tooltips and solvability check use for it
-		_draw_tag(pos, board.node_tag(k), Color(0.1, 0.1, 0.12, 0.85))
+		_draw_tag(pos + Vector2(0.0, radius), board.node_tag(k), Color("16122a"))
 	if k == _hover_key:
 		var hover := maxf(hex_size * 0.48, radius + 3.0)
 		draw_arc(pos, hover, 0, TAU, 32, Color(1, 1, 1, 0.6), 1.5, true)
@@ -814,7 +814,7 @@ func _draw_enchantment_node(k: String) -> void:
 	draw_arc(pos, radius, 0, TAU, 32, ring, 3.0 if mat else 2.0, true)
 	if disenchant:
 		# "Keen B": the name the plan, tooltips and solvability check use for it
-		_draw_tag(pos, board.node_tag(k), Color(0.1, 0.1, 0.12, 0.85))
+		_draw_tag(pos + Vector2(0.0, radius), board.node_tag(k), Color("16122a"))
 	else:
 		_draw_label(pos, _progress_label(k) if mat else _requirement_label(def), radius * 1.9)
 	if def.tier_requirement > 1 and mat == null:
@@ -965,7 +965,7 @@ func _draw_tag(centre: Vector2, text: String, bg: Color, col := COLOR_LABEL) -> 
 	var box := Rect2(centre - Vector2(text_size.x / 2.0 + 4.0, size * 0.62), Vector2.ZERO)
 	box.size = Vector2(text_size.x + 8.0, size * 1.24)
 	draw_rect(box, bg, true)
-	draw_rect(box, Color(1, 1, 1, 0.35), false, 1.0)
+	draw_rect(box, Color("5a4fb0"), false, 1.0)
 	var at := Vector2(centre.x - text_size.x / 2.0, centre.y + size * 0.36)
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 
