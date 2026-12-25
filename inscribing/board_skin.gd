@@ -40,7 +40,7 @@ const ART_HEX_SIZE := 32.0
 @export var magic_node_radius := 0.5
 ## Free: no committed line at it. Taken: a committed line uses it. Dead: its drafted chain
 ## reaches no enchantment.
-@export var magic_free_tint := Color.WHITE
+@export var magic_free_tint := Color(0.62, 0.7, 0.68, 0.8)
 @export var magic_taken_tint := Color(1.0, 0.88, 0.6)
 @export var magic_dead_tint := Color(0.5, 0.5, 0.55)
 

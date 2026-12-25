@@ -20,11 +20,11 @@ const PANEL_WIDTH := 300.0
 ## Space left around the silhouette, as a share of the drawing area
 const FIT_MARGIN := 0.08
 const COLOR_BACKGROUND := Color("0b0a14")
-const COLOR_SILHOUETTE_FILL := Color(0.09, 0.08, 0.2)
-const COLOR_SILHOUETTE_RIM := Color(0.35, 0.31, 0.72)
+const COLOR_SILHOUETTE_FILL := Color(0.07, 0.06, 0.15)
+const COLOR_SILHOUETTE_RIM := Color(0.18, 0.16, 0.38)
 const SILHOUETTE_RIM_PX := 2
 const COLOR_CELL_EDGE := Color("5a4fb0")
-const COLOR_CELL_FILL := Color(0.11, 0.09, 0.25, 0.7)
+const COLOR_CELL_FILL := Color("1a1838")
 ## The border round the chosen resolution
 const COLOR_CHOSEN := Color("e8c070")
 const COLOR_HOVER_OK := Color(0.55, 0.95, 0.8, 0.5)
@@ -52,6 +52,9 @@ const HELP := (
 ]
 
 var weaver: Weaver
+## The board's magic node tiles, one per rune kind in RuneSet.Rune order. When set, a placed node
+## is drawn as the tile it becomes on the board, for the item's rune; else as `node_art`.
+var node_tiles: Array[Texture2D] = []
 ## The enchantments Suggest makes room for: the customer's, or else every one the player knows
 var enchantments: Array[Enchantment] = []
 ## Materials Suggest checks its layout with by carving the customer's enchantments on a copy of the
@@ -230,6 +233,10 @@ func _draw_canvas() -> void:
 
 ## A placed magic node: the node art, or a carved plate with the item's rune on it
 func _draw_node(centre: Vector2, hs: float) -> void:
+	var rune := weaver.definition.weave_rune
+	if rune < node_tiles.size() and node_tiles[rune]:
+		_draw_art(node_tiles[rune], centre, hs)
+		return
 	if node_art:
 		_draw_art(node_art, centre, hs)
 		return
