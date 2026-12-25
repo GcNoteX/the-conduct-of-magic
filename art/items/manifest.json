@@ -1,0 +1,78 @@
+{
+ "version": 1,
+ "note": "Silhouette and icon per item. silhouette.png: RGBA, upright, tight crop, 256 px on the longest side; alpha is the item. icon.png: 32x32.",
+ "items": [
+  {
+   "id": "chest",
+   "display_name": "Chest",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "kite_shield",
+   "display_name": "Kite Shield",
+   "node_cap": 5,
+   "rune": "stone"
+  },
+  {
+   "id": "chalice",
+   "display_name": "Chalice",
+   "node_cap": 4,
+   "rune": "water"
+  },
+  {
+   "id": "cloak",
+   "display_name": "Cloak",
+   "node_cap": 5,
+   "rune": "wind"
+  },
+  {
+   "id": "lute",
+   "display_name": "Lute",
+   "node_cap": 3,
+   "rune": "wind"
+  },
+  {
+   "id": "tome",
+   "display_name": "Tome",
+   "node_cap": 5,
+   "rune": "fire"
+  },
+  {
+   "id": "round_shield",
+   "display_name": "Round Shield",
+   "node_cap": 6,
+   "rune": "stone"
+  },
+  {
+   "id": "potion",
+   "display_name": "Potion",
+   "node_cap": 5,
+   "rune": "water"
+  },
+  {
+   "id": "axe",
+   "display_name": "Axe",
+   "node_cap": 3,
+   "rune": "fire"
+  },
+  {
+   "id": "helmet",
+   "display_name": "Helmet",
+   "node_cap": 6,
+   "rune": "stone"
+  },
+  {
+   "id": "bracer",
+   "display_name": "Bracer",
+   "node_cap": 5,
+   "rune": "fire"
+  },
+  {
+   "id": "compass",
+   "display_name": "Compass",
+   "node_cap": 5,
+   "rune": "wind"
+  }
+ ]
+}
