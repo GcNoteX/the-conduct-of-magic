@@ -75,6 +75,10 @@ const ART_HEX_SIZE := 32.0
 @export var line_drafted_tint := Color(0.92, 0.9, 0.86)
 @export var line_taken_tint := Color(1.25, 1.05, 0.5)
 @export var line_dead_tint := Color(0.5, 0.5, 0.55)
+## A dark edge drawn under every line, so lines stand apart from gems, sockets and the rim:
+## its tint, and how much wider than the line's strip of art it is, in hexes
+@export var line_outline_tint := Color("120e26")
+@export var line_outline_width := 0.25
 
 
 ## The tile for a magic node with these edge runes: the rune it puts most of, water when none

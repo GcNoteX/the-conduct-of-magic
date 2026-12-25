@@ -740,8 +740,7 @@ func _draw_magic_node(k: String) -> void:
 		draw_arc(pos, hover, 0, TAU, 32, Color(1, 1, 1, 0.6), 1.5, true)
 
 
-## Draws a magic node with the skin's art, tinted for its state. Returns false when the skin has
-## no art for it.
+## Draws a magic node with the skin's art, tinted for its state; false when the skin has none
 func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 	if skin == null:
 		return false
@@ -769,8 +768,7 @@ func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 	return true
 
 
-## A material sitting in a node of `radius`: its own art when the skin allows it and it has some,
-## otherwise a disc of its colour
+## A material in a node of `radius`: its own art when it has some, otherwise a disc of its colour
 func _draw_material(mat: EnchantmentMaterialDefinition, pos: Vector2, radius: float) -> void:
 	var placed: Texture2D = skin.placed_materials.get(mat.id)
 	if placed:
@@ -912,11 +910,13 @@ func _draw_line(cells: Array[Vector2i], look: LineLook, fixed: bool) -> void:
 	var tints: Array[Color] = [
 		skin.line_fixed_tint, skin.line_drafted_tint, skin.line_taken_tint, skin.line_dead_tint
 	]
-	var width := skin.fixed_line_width if fixed else skin.drawn_line_width
+	var width := hex_size * (skin.fixed_line_width if fixed else skin.drawn_line_width)
 	var points := PackedVector2Array()
 	for c in cells:
 		points.append(cell_screen(c))
-	StripArt.draw_path(self, points, skin.line, hex_size * width, tints[look])
+	var outline := width + hex_size * skin.line_outline_width
+	StripArt.draw_path(self, points, skin.line, outline, skin.line_outline_tint)
+	StripArt.draw_path(self, points, skin.line, width, tints[look])
 
 
 ## `tex` at the art's own size for this board's hexes, centred on `centre` and turned by `angle`
