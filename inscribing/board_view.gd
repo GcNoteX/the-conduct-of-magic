@@ -49,7 +49,7 @@ const COLOR_PLANNED_CUT := Color(0.45, 0.45, 0.52, 0.9)
 const COLOR_PULLED_OUT := Color(0.09, 0.09, 0.11, 0.75)
 ## How close (in hexes) the mouse has to be to a line to pick it in Disenchant mode
 ## Woven cells are drawn this see-through over the silhouette, so its shape still shows
-const WOVEN_CELL_TINT := Color(1, 1, 1, 0.8)
+const WOVEN_CELL_TINT := Color(1, 1, 1, 0.55)
 const LINE_PICK_DISTANCE := 0.5
 ## Flat line widths in hexes: an enchantment's own lines, and lines the player draws
 const FIXED_LINE_WIDTH := 0.4
@@ -135,6 +135,22 @@ func unit_size() -> Vector2:
 	return _unit_rect().size
 
 
+## The size of the item's cells and (when woven) its silhouette, in hexes
+func drawn_unit_size() -> Vector2:
+	if board == null:
+		return Vector2.ZERO
+	return _drawn_unit_rect().size
+
+
+func _drawn_unit_rect() -> Rect2:
+	var rect := _unit_rect()
+	if _is_woven():
+		var map := board.map
+		var top_left := -map.backdrop_origin / map.backdrop_hex_size
+		rect = rect.merge(Rect2(top_left, map.backdrop.get_size() / map.backdrop_hex_size))
+	return rect
+
+
 func _unit_rect() -> Rect2:
 	var cells := board.get_cells()
 	if cells.is_empty():
@@ -147,7 +163,7 @@ func _unit_rect() -> Rect2:
 
 func _recentre() -> void:
 	if board:
-		_centre = _unit_rect().get_center()
+		_centre = _drawn_unit_rect().get_center()
 
 
 func to_screen(unit: Vector2) -> Vector2:
@@ -718,14 +734,13 @@ func _draw_magic_node(k: String) -> void:
 		draw_arc(pos, radius, 0, TAU, 24, Color.BLACK, 1.5, true)
 	if disenchant:
 		# "M4": the name the plan, tooltips and solvability check use for it
-		_draw_tag(pos, board.node_tag(k), Color(0.1, 0.1, 0.12, 0.85))
+		_draw_tag(pos + Vector2(0.0, radius), board.node_tag(k), Color("16122a"))
 	if k == _hover_key:
 		var hover := maxf(hex_size * 0.48, radius + 3.0)
 		draw_arc(pos, hover, 0, TAU, 32, Color(1, 1, 1, 0.6), 1.5, true)
 
 
-## Draws a magic node with the skin's art, tinted for its state. Returns false when the skin has
-## no art for it.
+## Draws a magic node with the skin's art, tinted for its state; false when the skin has none
 func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 	if skin == null:
 		return false
@@ -753,8 +768,7 @@ func _draw_magic_node_art(k: String, committed: bool, dead: bool) -> bool:
 	return true
 
 
-## A material sitting in a node of `radius`: its own art when the skin allows it and it has some,
-## otherwise a disc of its colour
+## A material in a node of `radius`: its own art when it has some, otherwise a disc of its colour
 func _draw_material(mat: EnchantmentMaterialDefinition, pos: Vector2, radius: float) -> void:
 	var placed: Texture2D = skin.placed_materials.get(mat.id)
 	if placed:
@@ -794,13 +808,13 @@ func _draw_enchantment_node(k: String) -> void:
 			draw_texture_rect(art, Rect2(pos - corner, corner * 2.0), false, tint)
 		if mat:
 			_draw_material(mat, pos, radius)
-	var ring := COLOR_COMMITTED if p.committed else COLOR_FIXED_LINE
+	var ring := COLOR_ACTIVE if p.committed else COLOR_FIXED_LINE
 	if mat and not p.committed:
 		ring = COLOR_ACTIVE if board.is_node_active(k) else COLOR_UNMET
 	draw_arc(pos, radius, 0, TAU, 32, ring, 3.0 if mat else 2.0, true)
 	if disenchant:
 		# "Keen B": the name the plan, tooltips and solvability check use for it
-		_draw_tag(pos, board.node_tag(k), Color(0.1, 0.1, 0.12, 0.85))
+		_draw_tag(pos + Vector2(0.0, radius), board.node_tag(k), Color("16122a"))
 	else:
 		_draw_label(pos, _progress_label(k) if mat else _requirement_label(def), radius * 1.9)
 	if def.tier_requirement > 1 and mat == null:
@@ -896,11 +910,13 @@ func _draw_line(cells: Array[Vector2i], look: LineLook, fixed: bool) -> void:
 	var tints: Array[Color] = [
 		skin.line_fixed_tint, skin.line_drafted_tint, skin.line_taken_tint, skin.line_dead_tint
 	]
-	var width := skin.fixed_line_width if fixed else skin.drawn_line_width
+	var width := hex_size * (skin.fixed_line_width if fixed else skin.drawn_line_width)
 	var points := PackedVector2Array()
 	for c in cells:
 		points.append(cell_screen(c))
-	StripArt.draw_path(self, points, skin.line, hex_size * width, tints[look])
+	var outline := width + hex_size * skin.line_outline_width
+	StripArt.draw_path(self, points, skin.line, outline, skin.line_outline_tint)
+	StripArt.draw_path(self, points, skin.line, width, tints[look])
 
 
 ## `tex` at the art's own size for this board's hexes, centred on `centre` and turned by `angle`
@@ -949,7 +965,7 @@ func _draw_tag(centre: Vector2, text: String, bg: Color, col := COLOR_LABEL) -> 
 	var box := Rect2(centre - Vector2(text_size.x / 2.0 + 4.0, size * 0.62), Vector2.ZERO)
 	box.size = Vector2(text_size.x + 8.0, size * 1.24)
 	draw_rect(box, bg, true)
-	draw_rect(box, Color(1, 1, 1, 0.35), false, 1.0)
+	draw_rect(box, Color("5a4fb0"), false, 1.0)
 	var at := Vector2(centre.x - text_size.x / 2.0, centre.y + size * 0.36)
 	draw_string(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, size, col)
 

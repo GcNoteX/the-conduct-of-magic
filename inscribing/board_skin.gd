@@ -40,7 +40,7 @@ const ART_HEX_SIZE := 32.0
 @export var magic_node_radius := 0.5
 ## Free: no committed line at it. Taken: a committed line uses it. Dead: its drafted chain
 ## reaches no enchantment.
-@export var magic_free_tint := Color(0.62, 0.7, 0.68, 0.8)
+@export var magic_free_tint := Color(0.5, 0.56, 0.55)
 @export var magic_taken_tint := Color(1.0, 0.88, 0.6)
 @export var magic_dead_tint := Color(0.5, 0.5, 0.55)
 
@@ -75,6 +75,10 @@ const ART_HEX_SIZE := 32.0
 @export var line_drafted_tint := Color(0.92, 0.9, 0.86)
 @export var line_taken_tint := Color(1.25, 1.05, 0.5)
 @export var line_dead_tint := Color(0.5, 0.5, 0.55)
+## A dark edge drawn under every line, so lines stand apart from gems, sockets and the rim:
+## its tint, and how much wider than the line's strip of art it is, in hexes
+@export var line_outline_tint := Color("120e26")
+@export var line_outline_width := 0.25
 
 
 ## The tile for a magic node with these edge runes: the rune it puts most of, water when none
