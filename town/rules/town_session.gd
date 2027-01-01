@@ -11,7 +11,7 @@ signal announced(text: String)
 signal morning_came
 
 ## How close the player has to be to do something at a spot
-const REACH := 30.0
+const REACH := 60.0
 
 var town: TownDefinition
 var run: TownRun

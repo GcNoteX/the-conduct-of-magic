@@ -2,11 +2,24 @@
 
 [ext_resource type="Script" path="res://town/screen/town_screen.gd" id="1"]
 [ext_resource type="Resource" path="res://town/content/town.tres" id="2"]
+[ext_resource type="Script" path="res://audio/music_playlist.gd" id="3_t2wja"]
+[ext_resource type="Script" path="res://audio/music_track.gd" id="4_vks3s"]
+[ext_resource type="Resource" path="res://audio/music/exploration.tres" id="5_homyl"]
+[ext_resource type="Resource" path="res://audio/music/ascending_the_vale.tres" id="6_xhqul"]
+[ext_resource type="Resource" path="res://audio/music/the_old_tower_inn.tres" id="7_3ebf0"]
+[ext_resource type="Resource" path="res://audio/music/enchanted_journey.tres" id="8_4tqqc"]
+[ext_resource type="Resource" path="res://audio/music/the_bards_tale.tres" id="9_3sdvu"]
 
-[node name="Town" type="Control"]
+[node name="Town" type="Control" unique_id=517544662]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 script = ExtResource("1")
 town = ExtResource("2")
+
+[node name="Music" type="Node" parent="." unique_id=1239070230]
+script = ExtResource("3_t2wja")
+tracks = Array[ExtResource("4_vks3s")]([ExtResource("5_homyl"), ExtResource("6_xhqul"), ExtResource("7_3ebf0"), ExtResource("8_4tqqc"), ExtResource("9_3sdvu")])

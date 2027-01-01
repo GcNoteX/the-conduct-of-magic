@@ -181,15 +181,29 @@ func test_the_map_shows_no_edges_and_points_match() -> void:
 		assert_almost_eq(map.to_screen(point), Vector2(200, 300), Vector2(0.1, 0.1))
 
 
-func test_the_screen_opens_a_place_on_arrival() -> void:
+func test_arriving_opens_nothing_until_clicked() -> void:
 	var screen := _open_screen()
-	screen._go_to(_place(&"market"))
+	var market := _place(&"market")
+	screen._on_picked_thing(market)
 	assert_true(screen.session.travel.is_walking())
 	for i in 100:
 		if screen.session.travel.is_walking():
 			screen._process(0.1)
-	assert_true(screen._place_panel.visible)
-	assert_eq(screen._place_panel.place, _place(&"market"))
+	assert_true(screen.session.is_at(market.position))
+	assert_null(screen._open_panel)
+	screen._on_picked_thing(market)
+	assert_eq(screen._open_panel, screen._place_panel)
+	assert_eq(screen._place_panel.place, market)
+
+
+func test_the_grid_stays_as_it_was_set() -> void:
+	var screen := _open_screen()
+	assert_false(screen._map.shows_grid)
+	screen._on_grid_toggled()
+	screen._walk_to(_place(&"market").position)
+	assert_true(screen._map.shows_grid)
+	screen._on_stopped()
+	assert_true(screen._map.shows_grid)
 
 
 func _open_screen() -> TownScreen:
@@ -240,3 +254,20 @@ func _goods_of(reagent: ReagentDefinition) -> GoodsDefinition:
 			if line.goods.reagent == reagent:
 				return line.goods
 	return null
+
+
+func test_music_goes_on_to_the_next_song() -> void:
+	var screen := _open_screen()
+	var music := screen._music
+	assert_eq(music.tracks.size(), 5)
+	for track in music.tracks:
+		assert_not_null(track.stream, track.title)
+		assert_false(track.author.is_empty(), track.title)
+	music.silence_seconds = 0.0
+	var first := music.current()
+	music._player.finished.emit()
+	await wait_seconds(0.2)
+	assert_ne(music.current(), first)
+	assert_eq(music._player.current_stream(), music.current().stream)
+	music.set_on(false)
+	assert_null(music._player.current_stream())

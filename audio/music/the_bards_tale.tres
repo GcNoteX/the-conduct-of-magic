@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="MusicTrack" format=3]
+
+[ext_resource type="Script" path="res://audio/music_track.gd" id="1_pf5br"]
+[ext_resource type="AudioStream" path="res://audio/music/the_bards_tale.ogg" id="2_mt7kg"]
+
+[resource]
+script = ExtResource("1_pf5br")
+stream = ExtResource("2_mt7kg")
+title = "Medieval: The Bard’s Tale"
+author = "RandomMind"
+licence = "CC0"

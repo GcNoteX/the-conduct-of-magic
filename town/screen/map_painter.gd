@@ -66,8 +66,8 @@ static func clock_ring(canvas: CanvasItem, centre: Vector2, radius: float, left:
 	)
 
 
-## A name on a slip of parchment, centred on `at`
-static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> void:
+## A name on a slip of parchment, centred on `at`. Returns the space it takes.
+static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> Rect2:
 	var font := CandlelitStyles.THEME.default_font
 	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
 	var box := Rect2(at - Vector2(size.x / 2.0 + 10.0, 16.0), Vector2(size.x + 20.0, 32.0))
@@ -82,6 +82,7 @@ static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> v
 		LABEL_FONT_SIZE,
 		CandlelitStyles.INK
 	)
+	return box.grow(2.0)
 
 
 ## A dashed line along several points

@@ -32,6 +32,8 @@ var _sidebar: TownSidebar
 var _corner: PanelContainer
 var _status: TownStatus
 var _open_button: Button
+var _grid_button: Button
+var _song_button: Button
 var _toast: TownToast
 var _sliding: Tween
 ## How far the sidebar is out, from 0 to 1
@@ -46,10 +48,10 @@ var _rest_panel: RestPanel
 var _notice: TownNotice
 var _enchanting: EnchantingScreen
 var _open_panel: Control
-## What the player is walking to, or null
-var _going_to: Resource
 var _enchanted_item: CarriedGoods
 var _refresh_queued := false
+
+@onready var _music: MusicPlaylist = $Music
 
 
 ## Where somebody has to stand to use a place or talk to a person
@@ -78,7 +80,7 @@ func start(run: TownRun) -> void:
 	session.changed.connect(_queue_refresh)
 	session.announced.connect(_on_announced)
 	session.morning_came.connect(_on_morning)
-	session.travel.walk_ended.connect(_on_walk_ended)
+	session.travel.walk_ended.connect(_queue_refresh)
 	session.travel.ran_out_of_energy.connect(_on_rest_wanted)
 	_cursor.session = session
 	_map.show_session(session)
@@ -158,6 +160,11 @@ func _on_toggle_wanted() -> void:
 	open_sidebar(not is_sidebar_open())
 
 
+func _on_grid_toggled() -> void:
+	_map.shows_grid = not _map.shows_grid
+	_grid_button.set_pressed_no_signal(_map.shows_grid)
+
+
 ## The map takes whatever the sidebar leaves
 func _lay_out() -> void:
 	_map.offset_right = -SIDEBAR_WIDTH * _sidebar_out
@@ -170,21 +177,26 @@ func _lay_out() -> void:
 # Walking
 
 
-func _go_to(thing: Resource) -> void:
-	_going_to = thing
-	_walk_to(spot_of(thing))
+## Clicking somebody in range talks to them, and clicking anybody else walks there. Arriving
+## opens nothing by itself.
+func _on_picked_thing(thing: Resource) -> void:
+	if session.is_at(spot_of(thing)):
+		session.travel.stop_walking()
+		_use(thing)
+	else:
+		_walk_to(spot_of(thing))
 
 
-func _on_picked_ground(point: Vector2) -> void:
-	_going_to = null
-	_walk_to(point)
+func _use(thing: Resource) -> void:
+	if thing is PlaceDefinition:
+		_open(_place_panel)
+		_place_panel.open(session, thing)
+	elif (thing as TownRequest).is_open():
+		_open(_request_panel)
+		_request_panel.open(session, thing)
 
 
 func _walk_to(point: Vector2) -> void:
-	if session.is_at(point) and _going_to != null:
-		session.travel.stop_walking()
-		_on_walk_ended()
-		return
 	var route := session.travel.plan_route(point)
 	if route == null:
 		_toast.tell("There’s no way to walk there.")
@@ -194,20 +206,7 @@ func _walk_to(point: Vector2) -> void:
 		session.travel.start_walking(route)
 
 
-func _on_walk_ended() -> void:
-	var thing := _going_to
-	_going_to = null
-	if thing is PlaceDefinition:
-		_open(_place_panel)
-		_place_panel.open(session, thing)
-	elif thing is TownRequest and (thing as TownRequest).is_open():
-		_open(_request_panel)
-		_request_panel.open(session, thing)
-	_queue_refresh()
-
-
 func _on_stopped() -> void:
-	_going_to = null
 	session.travel.stop_walking()
 
 
@@ -253,7 +252,7 @@ func _on_visit_wanted(request: TownRequest) -> void:
 	if _rest_panel.is_asleep():
 		return
 	_close_panel()
-	_go_to(request)
+	_on_picked_thing(request)
 
 
 func _on_enchant_wanted(carried: CarriedGoods) -> void:
@@ -352,6 +351,7 @@ func _build_ui() -> void:
 	for panel: Control in [_place_panel, _request_panel, _rest_panel, _notice]:
 		centre.add_child(panel)
 		panel.hide()
+	_build_switches()
 	_toast = TownToast.new()
 	_toast.set_anchors_and_offsets_preset(
 		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40
@@ -364,9 +364,10 @@ func _build_ui() -> void:
 	_enchanting.hide()
 	_cursor = TownCursor.new(_map)
 	add_child(_cursor)
-	_cursor.picked_thing.connect(_go_to)
-	_cursor.picked_ground.connect(_on_picked_ground)
+	_cursor.picked_thing.connect(_on_picked_thing)
+	_cursor.picked_ground.connect(_walk_to)
 	_cursor.stopped.connect(_on_stopped)
+	_cursor.wants_grid.connect(_on_grid_toggled)
 	_cursor.wants_sidebar.connect(_on_toggle_wanted)
 	_sidebar.wants_to_close.connect(_on_toggle_wanted)
 	_sidebar.wants_rest.connect(_on_rest_wanted)
@@ -397,3 +398,28 @@ func _build_corner() -> void:
 	box.add_child(_status)
 	_open_button = CandlelitStyles.add_button(box, "", _on_toggle_wanted)
 	_open_button.tooltip_text = "Tab"
+
+
+## The small buttons in the bottom corner of the map
+func _build_switches() -> void:
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_map.add_child(row)
+	_song_button = CandlelitStyles.add_button(row, "Next song", _music.skip)
+	_music.track_changed.connect(_on_track_changed)
+	_on_track_changed(_music.current())
+	var music_button := CandlelitStyles.add_button(
+		row, "Music", func() -> void: _music.set_on(not _music.is_on())
+	)
+	music_button.toggle_mode = true
+	music_button.set_pressed_no_signal(true)
+	_grid_button = CandlelitStyles.add_button(row, "Grid", _on_grid_toggled)
+	_grid_button.toggle_mode = true
+	_grid_button.tooltip_text = "G. Each square is %d minutes on a road." % TownMap.GRID_MINUTES
+
+
+func _on_track_changed(track: MusicTrack) -> void:
+	_song_button.disabled = not _music.is_on()
+	_song_button.tooltip_text = track.credit() if track != null else ""

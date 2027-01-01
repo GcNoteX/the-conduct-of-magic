@@ -7,7 +7,7 @@ extends Control
 
 const PERSON_RADIUS := 25.0
 const PLAYER_RADIUS := 29.0
-## Squares of the grid shown while walking, as minutes of walking on a road
+## Squares of the grid, as minutes of walking on a road
 const GRID_MINUTES := 15.0
 const GRID_COLOUR := Color(0.2, 0.12, 0.06, 0.45)
 const NIGHT_COLOUR := Color(0.16, 0.14, 0.42, 0.5)
@@ -16,13 +16,20 @@ const POINTING := 42.0
 ## How quickly the view catches up with the player
 const FOLLOWING := 4.0
 const HINT_GAP := 12.0
+## Shown under whatever a click would open
+const TALK := "Click to talk"
+const GO_IN := "Click to go in"
+const PROMPT_DROP := 26.0
 ## How far under its dot a place has its name
 const LABEL_DROP := 30.0
 
 var session: TownSession
 ## What is being pointed at: a TownRequest, a PlaceDefinition or null
 var hovered: Resource
+var shows_grid := false
 
+## The labels on the screen, which can be clicked too: what each is for, and where it is
+var _labels: Array[Array] = []
 ## The map point in the middle of the view
 var _looking_at := Vector2.ZERO
 var _hint: PanelContainer
@@ -80,6 +87,10 @@ func contains(point: Vector2) -> bool:
 
 ## The person or place at a map point, or null. People stand above their spot, on a pin.
 func thing_at(point: Vector2) -> Resource:
+	for i in range(_labels.size() - 1, -1, -1):
+		var box: Rect2 = _labels[i][1]
+		if box.has_point(to_screen(point)):
+			return _labels[i][0]
 	var best: Resource = null
 	var nearest := POINTING
 	for request in session.run.requests:
@@ -105,7 +116,7 @@ func thing_at(point: Vector2) -> Resource:
 func point_at(thing: Resource, hint: String) -> void:
 	hovered = thing
 	_hint_text.text = hint
-	_hint.visible = thing != null
+	_hint.visible = not hint.is_empty()
 	_hint.reset_size()
 	if thing != null:
 		_place_hint()
@@ -136,6 +147,7 @@ func _map_rect() -> Rect2:
 func _draw() -> void:
 	if session == null:
 		return
+	_labels.clear()
 	draw_texture_rect(session.town.map, _map_rect(), false)
 	for patch in session.town.patches:
 		if patch.until_finished not in session.run.finished:
@@ -145,13 +157,15 @@ func _draw() -> void:
 				false
 			)
 	_draw_night()
-	if session.travel.is_walking():
+	if shows_grid:
 		_draw_grid()
 	for place in session.town.places:
 		var at := to_screen(place.position)
 		draw_circle(at, 8.0, CandlelitStyles.INK, true, -1.0, true)
 		draw_circle(at, 5.0, CandlelitStyles.BRIGHT_GOLD, true, -1.0, true)
-		MapPainter.label(self, at + Vector2(0, LABEL_DROP), place.display_name, hovered == place)
+		_draw_label(place, at + Vector2(0, LABEL_DROP), place.display_name, hovered == place)
+		if _shows_prompt(place):
+			_draw_label(place, at + Vector2(0, LABEL_DROP * 2.1), GO_IN, true)
 	if session.travel.is_walking():
 		_draw_route(
 			session.travel.route.ahead(session.travel.walked),
@@ -175,6 +189,8 @@ func _draw_people() -> void:
 		is_beside_someone = is_beside_someone or session.is_at(spot)
 		var edge := CandlelitStyles.BRIGHT_GOLD if hovered == request else CandlelitStyles.PARCHMENT
 		var centre := MapPainter.pin(self, to_screen(spot), PERSON_RADIUS, person.face, edge)
+		if _shows_prompt(request):
+			_draw_label(request, to_screen(spot) + Vector2(0, PROMPT_DROP), TALK, true)
 		var corner := centre + Vector2(PERSON_RADIUS, -PERSON_RADIUS) * 0.8
 		if request.has_deadline():
 			MapPainter.clock_ring(
@@ -188,6 +204,14 @@ func _draw_people() -> void:
 	if is_beside_someone:
 		at += Vector2(-PLAYER_RADIUS * 1.7, 6.0)
 	MapPainter.pin(self, at, PLAYER_RADIUS, session.town.player_face, CandlelitStyles.GOLD)
+
+
+func _shows_prompt(thing: Resource) -> bool:
+	return not session.travel.is_walking() and session.is_at(TownScreen.spot_of(thing))
+
+
+func _draw_label(thing: Resource, at: Vector2, text: String, lit: bool) -> void:
+	_labels.append([thing, MapPainter.label(self, at, text, lit)])
 
 
 ## The way ahead, with the part the player is too tired for in another colour
@@ -212,12 +236,11 @@ func _draw_route(points: PackedVector2Array, whole: TownRoute, walked: float) ->
 func _draw_grid() -> void:
 	var step := GRID_MINUTES / TownPaths.ROAD_MINUTES * zoom()
 	var inside := _map_rect().grow(-62.0 * zoom())
-	var from := to_screen(session.run.position)
-	var x := inside.position.x + fposmod(from.x - inside.position.x, step)
+	var x := inside.position.x + step
 	while x < inside.end.x:
 		draw_line(Vector2(x, inside.position.y), Vector2(x, inside.end.y), GRID_COLOUR, 1.5)
 		x += step
-	var y := inside.position.y + fposmod(from.y - inside.position.y, step)
+	var y := inside.position.y + step
 	while y < inside.end.y:
 		draw_line(Vector2(inside.position.x, y), Vector2(inside.end.x, y), GRID_COLOUR, 1.5)
 		y += step

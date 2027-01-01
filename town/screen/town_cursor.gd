@@ -9,8 +9,11 @@ signal picked_ground(point: Vector2)
 signal stopped
 ## The key that opens and closes the sidebar
 signal wants_sidebar
+## The key that shows and hides the grid
+signal wants_grid
 
 const SIDEBAR_KEY := KEY_TAB
+const GRID_KEY := KEY_G
 const HINT_COST := "%s\n%s, %d energy"
 const HINT_TIRED := "\nToo far without a rest"
 const HINT_BLOCKED := "%s\nYou can’t walk there yet"
@@ -38,8 +41,11 @@ func _init(map: TownMap) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	var key := event as InputEventKey
-	if enabled and key != null and key.pressed and key.keycode == SIDEBAR_KEY and not key.echo:
-		wants_sidebar.emit()
+	if enabled and key != null and key.pressed and not key.echo:
+		if key.keycode == SIDEBAR_KEY:
+			wants_sidebar.emit()
+		elif key.keycode == GRID_KEY:
+			wants_grid.emit()
 	if not enabled or session == null or event is not InputEventMouse:
 		return
 	var mouse: InputEventMouse = event
@@ -87,7 +93,8 @@ func _hint_for(thing: Resource) -> String:
 	var title := _title_of(thing)
 	var to := TownScreen.spot_of(thing)
 	if session.is_at(to):
-		return title
+		# The map already says what a click does
+		return ""
 	var route := session.travel.plan_route(to)
 	if route == null:
 		return HINT_BLOCKED % title

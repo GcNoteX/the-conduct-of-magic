@@ -1,8 +1,11 @@
 class_name MusicPlayer
 extends Node
 
-## Plays one looping music track at a time on the Music bus, cross-fading when the track changes.
+## Plays one music track at a time on the Music bus, cross-fading when the track changes.
 ## It keeps playing while the game is paused, so menus don't cut the music.
+
+## The current track reached its end, which a looping one never does
+signal finished
 
 ## Amplitude treated as silent, since decibels can't reach zero
 const SILENT := 0.0001
@@ -21,6 +24,7 @@ func _ready() -> void:
 		var p := AudioStreamPlayer.new()
 		p.bus = AudioBuses.MUSIC
 		p.volume_db = volume_db + linear_to_db(SILENT)
+		p.finished.connect(_on_player_finished.bind(p))
 		add_child(p)
 		_players.append(p)
 
@@ -53,6 +57,11 @@ func current_stream() -> AudioStream:
 	if _players.is_empty():
 		return null
 	return _players[_current].stream
+
+
+func _on_player_finished(p: AudioStreamPlayer) -> void:
+	if p == _players[_current]:
+		finished.emit()
 
 
 func _level(p: AudioStreamPlayer) -> float:
