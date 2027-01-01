@@ -29,11 +29,16 @@ func set_up(desk: StoryDesk) -> void:
 func refresh() -> void:
 	CandlelitStyles.clear(_rows)
 	var groups: Array[Array] = [
-		["Would trouble a player", []], ["Worth a look", []], ["In drafts", []]
+		["Would trouble a player", []],
+		["Worth a look", []],
+		["In drafts", []],
+		["Only so you know", []]
 	]
 	for problem in _desk.problems:
 		if problem.is_in_draft():
 			groups[2][1].append(problem)
+		elif problem.kind == StoryProblem.Kind.NOTE:
+			groups[3][1].append(problem)
 		else:
 			groups[0 if problem.is_serious() else 1][1].append(problem)
 	for group in groups:
@@ -53,16 +58,9 @@ func _add_group(title: String, problems: Array) -> void:
 	for problem: StoryProblem in problems:
 		var row := StoryLook.button(
 			_rows,
-			"%s\n%s" % [_name_of(problem.home), problem.text],
+			"%s\n%s" % [StoryWorld.name_of(problem.home), problem.text],
 			_desk.go_to.bind(problem.home, problem.thing, problem.property),
 			StoryLook.ROW_BUTTON
 		)
 		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		row.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-
-
-func _name_of(home: Resource) -> String:
-	if home is VisitorNeed:
-		var name: String = home.person.display_name if home.person != null else "A visitor"
-		return "%s: “%s”" % [name, StoryWorld.first_words(home.words, 24)]
-	return StoryWorld.title_of(home)

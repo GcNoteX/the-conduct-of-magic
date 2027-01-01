@@ -26,6 +26,13 @@ func files() -> Array[Resource]:
 	return out
 
 
+func paths() -> Array[String]:
+	var out: Array[String] = []
+	for thing in files():
+		out.append(thing.resource_path)
+	return out
+
+
 func spots() -> Array[MapSpot]:
 	var out: Array[MapSpot] = []
 	out.append_array(town.quests)
@@ -71,9 +78,19 @@ static func title_of(thing: Object) -> String:
 		)
 	if thing is TerrainArea:
 		return thing.display_name
+	if thing is MapPatch and not thing.display_name.is_empty():
+		return thing.display_name
 	if thing is MapPatch:
 		return file_words(thing.texture.resource_path) if thing.texture != null else "No picture"
 	return ""
+
+
+## The same, but a visitor goes by their own name with the start of what they say
+static func name_of(thing: Object) -> String:
+	if thing is VisitorNeed:
+		var name: String = thing.person.display_name if thing.person != null else "A visitor"
+		return "%s: “%s”" % [name, first_words(thing.words, 24)]
+	return title_of(thing)
 
 
 ## The start of some words, for a list

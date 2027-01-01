@@ -14,6 +14,8 @@ func _ready() -> void:
 		get_tree().change_scene_to_file.call_deferred(MAIN_MENU)
 		return
 	start(load(path))
+	await get_tree().process_frame
+	StoryTrial.note_started()
 
 
 ## Opens the town for one quest or visitor. The town in memory is changed to let them in, which

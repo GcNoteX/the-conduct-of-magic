@@ -7,6 +7,7 @@ extends RefCounted
 
 const BREAKS := StoryProblem.Kind.BREAKS
 const LOOK := StoryProblem.Kind.LOOK
+const NOTE := StoryProblem.Kind.NOTE
 ## Two people closer together than this stand on top of each other on the map
 const TOO_CLOSE := 45.0
 ## Longest words on a button in a quest's panel, in pixels
@@ -78,10 +79,18 @@ func _check_quest(quest: QuestDefinition) -> void:
 		return
 	for i in quest.steps.size():
 		_check_step(quest, i)
-	if not quest.steps.back().choices.any(
-		func(c: QuestChoice) -> bool: return not c.marks.is_empty()
-	):
-		_add(LOOK, "Finishing it changes nothing in the world.", quest.steps.back(), &"choices")
+	_check_endings(quest)
+
+
+## An ending may well change nothing, so this is only said
+func _check_endings(quest: QuestDefinition) -> void:
+	var endings: Array[QuestChoice] = quest.steps.back().choices
+	for i in endings.size():
+		if endings[i].marks.is_empty() and endings[i].teaches == null:
+			var text := "This ending changes nothing in the world."
+			if endings.size() > 1:
+				text = "Ending %d changes nothing in the world." % (i + 1)
+			_add(NOTE, text, endings[i], &"marks")
 
 
 func _check_step(quest: QuestDefinition, index: int) -> void:

@@ -16,6 +16,11 @@ func _init(new_name: String) -> void:
 	name = new_name
 
 
+## What was changed, or the first of it
+func thing() -> Object:
+	return _parts[0][0] if not _parts.is_empty() else null
+
+
 func is_empty() -> bool:
 	return _parts.is_empty()
 

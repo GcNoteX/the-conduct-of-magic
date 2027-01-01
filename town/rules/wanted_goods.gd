@@ -33,6 +33,8 @@ func describe() -> String:
 	var out := kinds_text()
 	if goods != null:
 		out = goods.counted(count)
+	elif wish != null and wish.essence != null:
+		out += " made of %s," % wish.essence.display_name.to_lower()
 	if wish != null:
 		out += " with " + wish.describe()
 	return out[0].to_upper() + out.substr(1)

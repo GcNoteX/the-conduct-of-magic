@@ -13,6 +13,10 @@ const ROW_HEIGHT := 56.0
 const WIDEST_PAGE := 1180.0
 ## From here on there is room for two columns
 const WIDE_PAGE := 860.0
+## How long a page that was just built can take to have its final sizes
+const FRAMES_TO_SETTLE := 10
+## Room kept above and below a field that's brought into view
+const VIEW_EDGE := 48.0
 
 var desk: StoryDesk
 ## The quest, visitor or person that is open, or null
@@ -31,6 +35,7 @@ func set_up(new_desk: StoryDesk) -> void:
 	size_flags_vertical = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 0)
 	_build()
+	get_viewport().gui_focus_changed.connect(_on_focus_changed)
 
 
 ## Opens something, with one of its fields in view if that's asked for
@@ -169,7 +174,9 @@ func _add_row(
 
 ## A dot for something with problems: red if it would trouble a player
 func _add_dot(box: Node, thing: Resource) -> void:
-	var problems := desk.problems_in(thing)
+	var problems := desk.problems_in(thing).filter(
+		func(p: StoryProblem) -> bool: return p.kind != StoryProblem.Kind.NOTE
+	)
 	if problems.is_empty():
 		return
 	var is_serious := problems.any(func(p: StoryProblem) -> bool: return p.is_serious())
@@ -185,15 +192,48 @@ func _add_dot(box: Node, thing: Resource) -> void:
 func _find_field(thing: Resource, property: StringName) -> void:
 	# The page may only just have been built, and has no sizes yet
 	await get_tree().process_frame
+	await get_tree().process_frame
 	for view in fields():
 		if view.thing == thing and view.field.property == property:
 			if not view.is_visible_in_tree():
 				return
-			if _scroll != null:
-				_scroll.ensure_control_visible(view)
 			if view is StoryLineView or view is StoryTextView or view is StoryNumberView:
 				view.take_focus()
 			_flash(view)
+			_stay_with(view)
+
+
+## Keeps something in view while the words above it find their final heights
+func _stay_with(view: Control) -> void:
+	for i in FRAMES_TO_SETTLE:
+		if not is_instance_valid(view) or view.is_queued_for_deletion():
+			return
+		_bring_into_view(view)
+		await get_tree().process_frame
+
+
+## Scrolls no further than it takes to see something with a little room around it
+func _bring_into_view(view: Control) -> void:
+	if _scroll == null:
+		return
+	var seen := _scroll.get_global_rect()
+	var area := view.get_global_rect()
+	if area.position.y < seen.position.y + VIEW_EDGE:
+		_scroll.scroll_vertical += roundi(area.position.y - seen.position.y - VIEW_EDGE)
+	elif area.end.y > seen.end.y - VIEW_EDGE:
+		_scroll.scroll_vertical += roundi(area.end.y - seen.end.y + VIEW_EDGE)
+
+
+## Follows the writer's cursor from field to field with Tab. A click is already where it should be.
+func _on_focus_changed(control: Control) -> void:
+	if _scroll == null or not _scroll.is_ancestor_of(control):
+		return
+	if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		return
+	var all: Node = control
+	while all != _scroll and all is not StoryFieldView:
+		all = all.get_parent()
+	_bring_into_view(all as Control if all != _scroll else control)
 
 
 func _flash(view: Control) -> void:

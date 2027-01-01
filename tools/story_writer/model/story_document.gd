@@ -8,6 +8,8 @@ extends RefCounted
 
 signal changed
 signal saved(paths: Array[String])
+## Something was undone, or done again
+signal went_back(edit: StoryEdit, is_redo: bool)
 
 ## Typing in one field within this many milliseconds is one thing to undo
 const TYPING_GAP := 1500
@@ -137,6 +139,7 @@ func undo() -> void:
 		edit.undo()
 		_undone.append(edit)
 		_touch()
+		went_back.emit(edit, false)
 
 
 func redo() -> void:
@@ -145,6 +148,7 @@ func redo() -> void:
 		edit.redo()
 		_done.append(edit)
 		_touch()
+		went_back.emit(edit, true)
 
 
 # Files
@@ -155,16 +159,21 @@ func is_dirty() -> bool:
 	return not _dirty.is_empty() or not _deleted.is_empty()
 
 
-## Whether one file, such as a quest, has changes that aren't saved
-func is_file_dirty(file: Resource) -> bool:
+## The files with changes that aren't saved, new ones included
+func dirty_files() -> Array[Resource]:
 	_check_dirty()
-	return file in _dirty
+	return _dirty.duplicate()
 
 
-## How many files saving would touch
-func dirty_count() -> int:
+## The files saving would take away
+func deleted_paths() -> Array[String]:
 	_check_dirty()
-	return _dirty.size() + _deleted.size()
+	return _deleted.duplicate()
+
+
+## What a file said when it was last loaded or saved here, or "" if it's new
+func text_on_disk(path: String) -> String:
+	return _on_disk.get(path, "")
 
 
 ## Writes what changed. Returns false if something couldn't be written; `files.errors` says what.
@@ -195,13 +204,6 @@ func is_changed_outside() -> bool:
 ## Keeps what is here, and stops asking about what was written by something else
 func keep_mine() -> void:
 	_on_disk = files.texts()
-
-
-func paths() -> Array[String]:
-	var out: Array[String] = []
-	for thing in world.files():
-		out.append(thing.resource_path)
-	return out
 
 
 func _push(edit: StoryEdit) -> void:

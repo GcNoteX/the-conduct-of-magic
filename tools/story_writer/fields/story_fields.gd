@@ -205,6 +205,9 @@ static func _map_thing(thing: Resource) -> Array[StoryField]:
 			]
 		&"MapPatch":
 			return [
+				StoryField.new(
+					&"display_name", StoryField.Kind.LINE, "Name", "Only you see this, in this tool"
+				),
 				StoryField.new(&"texture", StoryField.Kind.PICTURE, "Which one", "No picture"),
 				StoryField.new(&"from_finished", StoryField.Kind.MARK, "Appears", "From the start"),
 				StoryField.new(&"until_finished", StoryField.Kind.MARK, "Disappears", "Never"),

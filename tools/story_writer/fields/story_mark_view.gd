@@ -19,7 +19,7 @@ func take_focus() -> void:
 ## Opens a list of every mark, with who sets each one
 static func open_list(new_desk: StoryDesk, title: String, none: String, action: Callable) -> void:
 	var picker := StoryPicker.new(new_desk, title)
-	picker.new_label = "Something new that gets done:"
+	picker.new_label = "Pick one, or write something new that gets done."
 	if not none.is_empty():
 		picker.add_option(none, &"", null)
 	for mark in StoryMarks.all(new_desk.world()):

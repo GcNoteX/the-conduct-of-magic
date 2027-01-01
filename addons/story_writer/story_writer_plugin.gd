@@ -44,7 +44,10 @@ func _make_visible(visible: bool) -> void:
 ## Asked when the editor closes
 func _get_unsaved_status(for_scene: String) -> String:
 	if for_scene.is_empty() and _writer != null and _writer.is_dirty():
-		return "Save the changes in the Story tab before closing?"
+		return (
+			"Save the changes in the Story tab before closing? If not, they’re kept, and are there"
+			+ " again next time."
+		)
 	return ""
 
 

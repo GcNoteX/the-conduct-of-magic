@@ -34,7 +34,7 @@ func _refresh_list() -> void:
 	for person in desk.world().people:
 		var uses := desk.world().uses_of(person).size()
 		var note := person.calling if uses > 0 else "Not in the game yet"
-		if desk.document.is_file_dirty(person):
+		if person in desk.document.dirty_files():
 			note += ", not saved"
 		_add_row(person, person, StoryWorld.title_of(person), note, open.bind(person))
 	if shown != null:

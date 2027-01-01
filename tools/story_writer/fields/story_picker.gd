@@ -2,8 +2,8 @@
 class_name StoryPicker
 extends VBoxContainer
 
-## A sheet of pictures or names to pick one from, with a field to search them and, if wanted, a
-## field for something new
+## A sheet of pictures or names to pick one from, with a field to search them. If something new is
+## welcome too, the same field takes its name.
 
 signal picked(what: Variant)
 signal wrote_new(words: String)
@@ -17,20 +17,24 @@ const SMALLEST_HEIGHT := 240.0
 const LARGEST_HEIGHT := 700.0
 ## For a list of names without pictures
 const NAMES_HEIGHT := 380.0
+const NOTHING_YET := "Nothing is called that yet. Press Enter to add it."
 ## Room for the title, the buttons and the edges of a sheet
 const AROUND := 330.0
 
 ## For pictures that need a good look
 var is_large := false
-## What to call something new, such as “Or something new”, or "" if there can't be
+## What to say above the field if something new can be written there, or "" if it can't
 var new_label := ""
+## Options added from now on come under this heading
+var heading := ""
 
 var _desk: StoryDesk
 var _title: String
-## Each is [name, what, picture, note]
+## Each is [name, what, picture, note, heading]
 var _options: Array[Array] = []
-var _grid: HFlowContainer
+var _groups: VBoxContainer
 var _search: LineEdit
+var _new: Button
 
 
 func _init(desk: StoryDesk, title: String) -> void:
@@ -39,7 +43,7 @@ func _init(desk: StoryDesk, title: String) -> void:
 
 
 func add_option(name: String, what: Variant, picture: Resource, note: String = "") -> void:
-	_options.append([name, what, picture, note])
+	_options.append([name, what, picture, note, heading])
 
 
 func _ready() -> void:
@@ -48,21 +52,21 @@ func _ready() -> void:
 	var top := StoryLook.box(self, 12, true)
 	StoryLook.label(top, _title, CandlelitStyles.INK_HEADING_LABEL)
 	StoryLook.gap(top)
-	_search = StoryLineView.add_line(top, _desk.document)
-	_search.size_flags_horizontal = Control.SIZE_SHRINK_END
-	_search.custom_minimum_size.x = 260.0
-	_search.placeholder_text = "Find…"
-	_search.text_changed.connect(_fill)
-	_search.text_submitted.connect(_on_submitted)
+	if new_label.is_empty():
+		_add_search(top)
+		_search.size_flags_horizontal = Control.SIZE_SHRINK_END
+		_search.custom_minimum_size.x = 260.0
 	StoryLook.button(top, "Close", _desk.close_sheet)
 	if not new_label.is_empty():
-		_add_new_field()
+		StoryLook.label(self, new_label)
+		var row := StoryLook.box(self, 8, true)
+		_add_search(row)
+		_new = StoryLook.button(row, "", _write_new, CandlelitStyles.GOLD_BUTTON)
 	var scroll := StoryLook.scroll(self)
 	var height := height_for(self)
 	scroll.custom_minimum_size.y = height if _has_pictures() else minf(height, NAMES_HEIGHT)
-	_grid = HFlowContainer.new()
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	scroll.add_child(_grid)
+	_groups = StoryLook.box(scroll, 10) as VBoxContainer
+	_groups.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_fill("")
 	_search.grab_focus.call_deferred()
 
@@ -99,24 +103,55 @@ static func _texture_of(thing: Resource) -> Texture2D:
 	return thing as Texture2D
 
 
-func _add_new_field() -> void:
-	var row := StoryLook.box(self, 8, true)
-	StoryLook.label(row, new_label).size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	var line := StoryLineView.add_line(row, _desk.document)
-	line.text_submitted.connect(_write_new)
-	StoryLook.button(row, "Add", func() -> void: _write_new(line.text), CandlelitStyles.GOLD_BUTTON)
+func _add_search(row: Node) -> void:
+	_search = StoryLineView.add_line(row, _desk.document)
+	_search.placeholder_text = (
+		"Find…" if new_label.is_empty() else "Write a name, or find one below…"
+	)
+	_search.text_changed.connect(_fill)
+	_search.text_submitted.connect(_on_submitted)
 
 
-func _write_new(words: String) -> void:
-	if not words.strip_edges().is_empty():
-		_desk.close_sheet()
-		wrote_new.emit(words.strip_edges())
+func _write_new() -> void:
+	var words := StoryTyping.curl_quotes(_search.text.strip_edges())
+	_desk.close_sheet()
+	wrote_new.emit(words)
 
 
 func _fill(words: String) -> void:
-	CandlelitStyles.clear(_grid)
+	CandlelitStyles.clear(_groups)
+	var grid: HFlowContainer = null
+	var last := ""
 	for option in _shown(words):
-		_add_tile(option)
+		if grid == null or option[4] != last:
+			last = option[4]
+			if not last.is_empty():
+				StoryLook.label(_groups, last)
+			grid = HFlowContainer.new()
+			_groups.add_child(grid)
+		_add_tile(grid, option)
+	if _new != null:
+		_show_new(words.strip_edges())
+
+
+## The button next to the field says exactly what it would add
+func _show_new(words: String) -> void:
+	_new.disabled = words.is_empty() or _same_as(words) != null
+	_new.text = "Add" if _new.disabled else "Add “%s”" % words
+	if _is_nothing_shown() and not _new.disabled:
+		StoryLook.label(_groups, NOTHING_YET, CandlelitStyles.INK_LABEL)
+
+
+func _is_nothing_shown() -> bool:
+	return _shown(_search.text).is_empty()
+
+
+## The option that is called exactly this, or null
+func _same_as(words: String) -> Variant:
+	for option in _options:
+		if String(option[0]).to_lower() == words.to_lower():
+			return option
+	return null
 
 
 func _shown(words: String) -> Array[Array]:
@@ -131,8 +166,8 @@ func _has_pictures() -> bool:
 	return _options.any(func(o: Array) -> bool: return o[2] != null)
 
 
-func _add_tile(option: Array) -> void:
-	var tile := StoryLook.button(_grid, "", _pick.bind(option[1]), StoryLook.CHIP_BUTTON)
+func _add_tile(grid: Node, option: Array) -> void:
+	var tile := StoryLook.button(grid, "", _pick.bind(option[1]), StoryLook.CHIP_BUTTON)
 	tile.custom_minimum_size = LARGE_TILE if is_large else TILE
 	if not _has_pictures():
 		tile.custom_minimum_size = Vector2(205, 58)
@@ -163,5 +198,10 @@ func _pick(what: Variant) -> void:
 
 func _on_submitted(words: String) -> void:
 	var shown := _shown(words)
-	if shown.size() == 1 or (not words.is_empty() and not shown.is_empty()):
+	var same: Variant = _same_as(words.strip_edges())
+	if same != null:
+		_pick(same[1])
+	elif shown.size() == 1 or (not words.is_empty() and not shown.is_empty()):
 		_pick(shown[0][1])
+	elif _new != null and not _new.disabled:
+		_write_new()

@@ -59,7 +59,7 @@ func _add_group(title: String, visitors: Array, words: String) -> void:
 	StoryLook.label(_list, "%s, %d" % [title, shown_ones.size()], CandlelitStyles.SOFT_LABEL)
 	for visitor: VisitorNeed in shown_ones:
 		var name := visitor.person.display_name if visitor.person != null else "Nobody"
-		if desk.document.is_file_dirty(visitor):
+		if visitor in desk.document.dirty_files():
 			name += " (not saved)"
 		var said := StoryWorld.title_of(visitor)
 		_add_row(visitor, visitor.person, name, said, open.bind(visitor))

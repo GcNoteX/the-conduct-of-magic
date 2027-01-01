@@ -11,6 +11,11 @@ const PEOPLE: Array[String] = ["portrait_", "face_", "figure_"]
 ## The map itself, which is never laid on the map
 const MAPS: Array[String] = ["map", "map_title"]
 
+## How the pictures of items end, and how those of stalls start
+const ITEMS: Array[String] = ["_dagger", "_shield", "_ring", "_amulet", "timber"]
+const STALL := "stall_"
+const ON_MAP := "_on_map"
+
 
 static func find(prefix: String) -> Array[String]:
 	var out: Array[String] = []
@@ -20,6 +25,16 @@ static func find(prefix: String) -> Array[String]:
 		if file.get_extension() in EXTENSIONS and _matches(file, prefix):
 			out.append(FOLDER.path_join(file))
 	return out
+
+
+## Whether a picture was made to lie on the map, and not to show an item or a stall
+static func is_for_map(path: String) -> bool:
+	var name := path.get_file().get_basename()
+	if name.ends_with(ON_MAP):
+		return true
+	return not (
+		name.begins_with(STALL) or ITEMS.any(func(end: String) -> bool: return name.ends_with(end))
+	)
 
 
 static func _matches(file: String, prefix: String) -> bool:

@@ -9,6 +9,7 @@ var board: StoryMapBoard
 var _hint: Label
 var _marks: HFlowContainer
 var _form: VBoxContainer
+var _title: Label
 
 
 func open(thing: Resource, _inner: Resource = null, _property: StringName = &"") -> void:
@@ -33,6 +34,8 @@ func sync() -> void:
 	super()
 	_fill_marks()
 	_show_hint()
+	if shown != null:
+		_title.text = StoryWorld.title_of(shown)
 	board.queue_redraw()
 
 
@@ -108,7 +111,7 @@ func _rebuild() -> void:
 		_list_everything()
 		return
 	StoryLook.label(_form, _kind_of(shown))
-	CandlelitStyles.add_text(_form, StoryWorld.title_of(shown), CandlelitStyles.INK_HEADING_LABEL)
+	_title = CandlelitStyles.add_text(_form, "", CandlelitStyles.INK_HEADING_LABEL)
 	if shown is QuestDefinition:
 		StoryLook.button(
 			_form, "Write this quest", desk.go_to.bind(shown), CandlelitStyles.INK_BUTTON

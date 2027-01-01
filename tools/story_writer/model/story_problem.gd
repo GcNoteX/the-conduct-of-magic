@@ -9,6 +9,8 @@ enum Kind {
 	BREAKS,
 	## Worth a look, but the game carries on
 	LOOK,
+	## Nothing wrong at all, only good to know
+	NOTE,
 }
 
 var kind: Kind

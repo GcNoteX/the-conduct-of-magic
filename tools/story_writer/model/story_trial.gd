@@ -7,6 +7,8 @@ extends RefCounted
 ## real town, which reads what to try from a small file.
 
 const PLAN_PATH := "user://story_writer/try.json"
+## Written by the town once it has started, for the tool to see
+const STARTED_PATH := "user://story_writer/started"
 const EVENING_START := 1090.0
 const AFTERNOON_START := 740.0
 
@@ -62,6 +64,8 @@ func get_ready_for(step: QuestStep) -> void:
 ## Writes down what the game should start with
 static func write_plan(thing: Resource) -> bool:
 	DirAccess.make_dir_recursive_absolute(PLAN_PATH.get_base_dir())
+	if has_started():
+		DirAccess.remove_absolute(STARTED_PATH)
 	var file := FileAccess.open(PLAN_PATH, FileAccess.WRITE)
 	if file == null:
 		return false
@@ -75,6 +79,15 @@ static func read_plan() -> String:
 		return ""
 	var plan: Variant = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))
 	return String(plan.get("path", "")) if plan is Dictionary else ""
+
+
+static func note_started() -> void:
+	DirAccess.make_dir_recursive_absolute(STARTED_PATH.get_base_dir())
+	FileAccess.open(STARTED_PATH, FileAccess.WRITE)
+
+
+static func has_started() -> bool:
+	return FileAccess.file_exists(STARTED_PATH)
 
 
 func _spot_of(thing: Resource) -> MapSpot:

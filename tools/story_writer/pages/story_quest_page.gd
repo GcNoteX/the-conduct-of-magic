@@ -73,7 +73,7 @@ func _refresh_list() -> void:
 	for quest in desk.world().town.quests:
 		var steps := "%d step%s" % [quest.steps.size(), "" if quest.steps.size() == 1 else "s"]
 		var note := "Draft, %s" % steps if quest.is_draft else steps
-		if desk.document.is_file_dirty(quest):
+		if quest in desk.document.dirty_files():
 			note += ", not saved"
 		_add_row(quest, quest.person, StoryWorld.title_of(quest), note, open.bind(quest))
 
@@ -91,9 +91,7 @@ func _rebuild() -> void:
 		_add_step(quest, i)
 	var last := StoryLook.box(_sheet, 10, true)
 	last.alignment = BoxContainer.ALIGNMENT_CENTER
-	StoryLook.button(
-		last, "Add a step", desk.maker.add_step.bind(quest), CandlelitStyles.INK_BUTTON
-	)
+	StoryLook.button(last, "Add a step", _add_new_step.bind(quest), CandlelitStyles.INK_BUTTON)
 
 
 func _add_header(quest: QuestDefinition) -> void:
@@ -153,7 +151,7 @@ func _add_step(quest: QuestDefinition, index: int) -> void:
 	var head := StoryLook.box(card, 8, true)
 	StoryLook.label(head, "The player picks one" if is_choice else "The player answers")
 	StoryLook.gap(head)
-	StoryLook.button(head, "Add another answer", desk.maker.add_choice.bind(step))
+	StoryLook.button(head, "Add another answer", _add_new_choice.bind(quest, step))
 	var answers := GridContainer.new()
 	answers.columns = clampi(_answers_in_a_row(), 1, maxi(step.choices.size(), 1))
 	answers.add_theme_constant_override(&"h_separation", 12)
@@ -203,13 +201,22 @@ func _add_tools(
 	StoryLook.button(row, "Delete", _delete.bind(owner, property, item, name))
 
 
+## Adds something with the cursor already in it
+func _add_new_step(quest: QuestDefinition) -> void:
+	desk.go_to(quest, desk.maker.add_step(quest), &"words")
+
+
+func _add_new_choice(quest: QuestDefinition, step: QuestStep) -> void:
+	desk.go_to(quest, desk.maker.add_choice(step), &"label")
+
+
 func _copy(owner: Resource, item: Resource) -> void:
 	if item is QuestDefinition:
 		desk.go_to(desk.maker.copy_quest(item))
 	elif item is QuestStep:
-		desk.maker.copy_step(owner, item)
+		desk.go_to(owner, desk.maker.copy_step(owner, item), &"words")
 	else:
-		desk.maker.copy_choice(owner, item)
+		desk.go_to(shown, desk.maker.copy_choice(owner, item), &"label")
 
 
 func _delete(owner: Resource, property: StringName, item: Resource, name: String) -> void:

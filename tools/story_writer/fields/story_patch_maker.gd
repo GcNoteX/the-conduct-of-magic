@@ -34,8 +34,12 @@ static func ask_when(desk: StoryDesk, at: Vector2) -> void:
 static func _pick_picture(desk: StoryDesk, mark: StringName, is_until: bool, at: Vector2) -> void:
 	var picker := StoryPicker.new(desk, "Which picture?")
 	picker.is_large = true
-	for path in StoryPictures.find(""):
-		picker.add_option(path.get_file().get_basename(), path, load(path))
+	var paths := StoryPictures.find("")
+	for is_for_map: bool in [true, false]:
+		picker.heading = "For the map" if is_for_map else "Everything else"
+		for path in paths:
+			if StoryPictures.is_for_map(path) == is_for_map:
+				picker.add_option(StoryWorld.file_words(path), path, load(path))
 	picker.picked.connect(
 		func(path: String) -> void:
 			desk.wants_map.emit(desk.maker.add_patch(load(path), at, mark, is_until))

@@ -122,6 +122,7 @@ func add_patch(texture: Texture2D, at: Vector2, mark: StringName, is_until: bool
 		size = real * (NEW_PICTURE_SIZE / maxf(real.x, real.y))
 	out.area = Rect2((at - size / 2.0).round(), size.round())
 	out.set(&"until_finished" if is_until else &"from_finished", mark)
+	out.display_name = _spare_name(StoryWorld.title_of(out))
 	document.insert(document.world.town, &"patches", out, -1, "New picture")
 	return out
 
@@ -165,7 +166,7 @@ func _name_file(thing: Resource, kind: String, words: String, fallback: String) 
 	var base := StoryMarks.id_from(words)
 	if base == &"":
 		base = StringName(fallback)
-	var taken := document.paths()
+	var taken := document.world.paths()
 	var ids: Array[StringName] = []
 	for file in document.world.files():
 		if &"id" in file:
@@ -179,6 +180,17 @@ func _name_file(thing: Resource, kind: String, words: String, fallback: String) 
 		number += 1
 	thing.set(&"id", id)
 	thing.set_path_cache(document.files.free_path(kind, id, taken))
+
+
+## Nothing if no other picture goes by this name, or else the name with a number
+func _spare_name(title: String) -> String:
+	var taken := document.world.town.patches.map(StoryWorld.title_of)
+	var out := title
+	var number := 2
+	while out in taken:
+		out = "%s %d" % [title, number]
+		number += 1
+	return out if out != title else ""
 
 
 func _new_step() -> QuestStep:

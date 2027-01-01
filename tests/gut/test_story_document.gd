@@ -37,8 +37,8 @@ func test_a_changed_word_changes_one_line() -> void:
 	var before := document.files.texts()
 	var quest := document.world.town.quests[1]
 	document.set_value(quest.steps[0], &"words", WORDS)
-	assert_eq(document.dirty_count(), 1)
-	assert_true(document.is_file_dirty(quest))
+	assert_eq(document.dirty_files().size(), 1)
+	assert_has(document.dirty_files(), quest)
 	assert_true(document.save())
 	assert_false(document.is_dirty())
 	var after := document.files.texts()
@@ -94,7 +94,7 @@ func test_a_new_quest_is_saved_and_read_again() -> void:
 	wanted.wish = EnchantingWish.new()
 	wanted.wish.wanted = [WARDING]
 	document.set_value(choice, &"wanted", wanted)
-	assert_eq(document.dirty_count(), 2, "the quest and the town's list")
+	assert_eq(document.dirty_files().size(), 2, "the quest and the town's list")
 	assert_true(document.save())
 	var text := FileAccess.get_file_as_string(quest.resource_path)
 	assert_false("uid=" in text)

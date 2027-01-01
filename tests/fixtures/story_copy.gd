@@ -16,6 +16,7 @@ static func open() -> StoryDocument:
 
 
 static func make() -> void:
+	StoryUnsaved.forget(FOLDER)
 	for kind in KINDS:
 		var from := StoryFiles.TOWN_FOLDER.path_join(kind)
 		var to := FOLDER.path_join(kind)

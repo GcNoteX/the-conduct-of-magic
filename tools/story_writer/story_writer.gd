@@ -23,7 +23,6 @@ const TAB_NAMES: Dictionary[Tab, String] = {
 const TRY_SCENE := "res://tools/story_writer/try_it.tscn"
 ## How long after the last change the story is read through for problems
 const CHECK_SECONDS := 0.5
-const TOLD_SECONDS := 5.0
 const SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3]
 const SHEET_EDGE := 26.0
 const CHANGED_OUTSIDE := (
@@ -49,14 +48,14 @@ var _save: Button
 var _problems_button: Button
 var _problems: StoryProblemList
 var _body: HBoxContainer
-var _told: Label
-var _told_until: Timer
+var _told: StoryTold
 var _checking: Timer
 var _shade: ColorRect
 var _sheet_holder: PanelContainer
 var _sheet: Control
 var _scale_step := 1
 var _is_outside_asked := false
+var _is_keeping := false
 
 
 func _ready() -> void:
@@ -73,6 +72,8 @@ func _notification(what: int) -> void:
 		look_outside()
 	elif what == NOTIFICATION_WM_CLOSE_REQUEST and desk != null and _has_own_window():
 		_on_close_wanted()
+	elif what == NOTIFICATION_EXIT_TREE and desk != null and _is_keeping:
+		_keep()
 
 
 ## Undo, redo and save from anywhere in the tool, unless another part of the editor is typed in
@@ -113,6 +114,8 @@ func show_tab(tab: Tab) -> void:
 		_pages[other].visible = other == tab
 		_tabs[other].set_pressed_no_signal(other == tab)
 	_pages[tab].sync()
+	# It may have been read through while another tab was open
+	_pages[tab].sync_problems()
 	if tab == Tab.OVERVIEW:
 		(_pages[tab] as StoryOverviewPage).show_all.call_deferred(true)
 
@@ -152,6 +155,8 @@ func play(thing: Resource) -> void:
 
 ## Saves, and starts the town next to somebody
 func try_in_game(thing: Resource) -> void:
+	if _told.is_waiting():
+		return
 	var problems := desk.problems_in(thing).filter(
 		func(p: StoryProblem) -> bool: return p.kind == StoryProblem.Kind.BREAKS
 	)
@@ -167,7 +172,7 @@ func try_in_game(thing: Resource) -> void:
 		wants_game.emit(TRY_SCENE)
 	else:
 		OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), TRY_SCENE])
-	_tell("Starting the town. Nothing you do there is saved.")
+	_told.wait_for_town()
 
 
 ## When it's run on its own. Inside the editor or a test, the window isn't its to change.
@@ -176,13 +181,17 @@ func _has_own_window() -> bool:
 
 
 func _save_now() -> bool:
-	var count := desk.document.dirty_count()
+	var count := _count_changed()
 	var is_saved := desk.document.save()
 	if is_saved:
 		_tell("Saved %d file%s." % [count, "" if count == 1 else "s"])
 	else:
 		_tell("Not everything was saved. %s" % " ".join(desk.document.files.errors))
 	return is_saved
+
+
+func _count_changed() -> int:
+	return desk.document.dirty_files().size() + desk.document.deleted_paths().size()
 
 
 func _ask_about_outside() -> void:
@@ -234,11 +243,16 @@ func _on_close_wanted() -> void:
 			"There are changes that aren’t saved yet.",
 			{
 				"Keep writing": desk.close_sheet,
-				"Throw them away": get_tree().quit,
+				"Throw them away": _throw_away_and_close,
 				"Save and close": _save_and_close,
 			}
 		)
 	)
+
+
+func _throw_away_and_close() -> void:
+	StoryUnsaved.forget(folder)
+	get_tree().quit()
 
 
 func _save_and_close() -> void:
@@ -250,6 +264,24 @@ func _on_changed() -> void:
 	_pages[_tab].sync()
 	_checking.start(CHECK_SECONDS)
 	_refresh_top()
+	if not _is_keeping:
+		_is_keeping = true
+		_keep.call_deferred()
+
+
+## At once and not now and then, so that not a letter is lost if everything stops
+func _keep() -> void:
+	_is_keeping = false
+	StoryUnsaved.keep(desk.document)
+
+
+## Says what was undone, as it may be far from what the writer is looking at
+func _on_went_back(edit: StoryEdit, is_redo: bool) -> void:
+	var thing := edit.thing()
+	var quest := desk.world().quest_of(thing)
+	var where := StoryWorld.name_of(quest if quest != null else thing)
+	var text := ("Did “%s” again" if is_redo else "Undid “%s”") % edit.name
+	_tell(text + (" in %s." % where if not where.is_empty() else "."))
 
 
 func _on_checked() -> void:
@@ -267,12 +299,15 @@ func _refresh_top() -> void:
 	var is_changed := document.is_dirty()
 	_save.disabled = not is_changed
 	_save.text = "● Save" if is_changed else "Saved"
-	_save.tooltip_text = "%d changed (Ctrl+S)" % document.dirty_count() if is_changed else ""
+	_save.tooltip_text = "%d changed (Ctrl+S)" % _count_changed() if is_changed else ""
 	var serious := desk.problems.filter(func(p: StoryProblem) -> bool: return p.is_serious())
+	var open := desk.problems.filter(
+		func(p: StoryProblem) -> bool: return p.kind != StoryProblem.Kind.NOTE
+	)
 	if not serious.is_empty():
 		_problems_button.text = "%d to fix" % serious.size()
-	elif not desk.problems.is_empty():
-		_problems_button.text = "%d to look at" % desk.problems.size()
+	elif not open.is_empty():
+		_problems_button.text = "%d to look at" % open.size()
 	else:
 		_problems_button.text = "All good"
 	_problems_button.theme_type_variation = (
@@ -281,9 +316,7 @@ func _refresh_top() -> void:
 
 
 func _tell(text: String) -> void:
-	_told.text = text
-	_told.get_parent().show()
-	_told_until.start(TOLD_SECONDS)
+	_told.tell(text)
 
 
 ## Lays something over everything, or takes it away if `sheet` is null
@@ -343,12 +376,14 @@ func _build() -> void:
 	_problems.hide()
 	_problems.wants_to_close.connect(_problems.hide)
 	_build_sheet_holder()
-	_build_told()
+	_told = StoryTold.new()
+	add_child(_told)
 	_checking = Timer.new()
 	_checking.one_shot = true
 	_checking.timeout.connect(desk.check)
 	add_child(_checking)
 	document.changed.connect(_on_changed)
+	document.went_back.connect(_on_went_back)
 	document.saved.connect(saved.emit)
 	desk.problems_changed.connect(_on_checked)
 	desk.wants_to_go.connect(go_to)
@@ -359,8 +394,11 @@ func _build() -> void:
 		get_tree().auto_accept_quit = false
 		# As in the editor, a smaller window shows less instead of smaller words
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
+	var brought_back := StoryUnsaved.bring_back(document)
 	show_tab(Tab.QUESTS)
 	desk.check()
+	if not brought_back.is_empty():
+		_tell(brought_back)
 
 
 func _build_top(parent: Node) -> void:
@@ -421,19 +459,3 @@ func _build_sheet_holder() -> void:
 	edge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_shade.add_child(edge)
 	_sheet_holder = StoryLook.panel(edge, StoryLook.PAGE_PANEL)
-
-
-func _build_told() -> void:
-	var slip := StoryLook.panel(self, CandlelitStyles.SLIP_PANEL)
-	slip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	slip.set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 24
-	)
-	slip.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	slip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	slip.hide()
-	_told = StoryLook.label(slip, "", CandlelitStyles.INK_LABEL)
-	_told_until = Timer.new()
-	_told_until.one_shot = true
-	_told_until.timeout.connect(slip.hide)
-	add_child(_told_until)

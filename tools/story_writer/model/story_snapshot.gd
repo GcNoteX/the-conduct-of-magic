@@ -23,6 +23,13 @@ static func text_of(file: Resource) -> String:
 	return "\n".join(out)
 
 
+## The same for anything a property can hold
+static func text_of_value(value: Variant) -> String:
+	var out: PackedStringArray = []
+	_add(out, value)
+	return "\n".join(out)
+
+
 static func _add(out: PackedStringArray, value: Variant, is_top: bool = false) -> void:
 	if value is Resource:
 		if not is_top and not value.is_built_in():
