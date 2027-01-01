@@ -46,6 +46,8 @@ func _ready() -> void:
 	resized.connect(_lay_out)
 	Settings.changed.connect(_lay_out)
 	_things.resized.connect(_lay_out)
+	_page.minimum_size_changed.connect(_lay_out)
+	_pouch.minimum_size_changed.connect(_lay_out)
 	_lay_out()
 
 

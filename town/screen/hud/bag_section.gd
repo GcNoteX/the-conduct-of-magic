@@ -84,14 +84,11 @@ func _keep_buttons_steady() -> void:
 	]:
 		var button: Button = pair[0]
 		var names: Dictionary = pair[1]
-		var font := button.get_theme_font("font")
-		var font_size := button.get_theme_font_size("font_size")
 		var widest := 0.0
 		for name_of_it: String in names.values():
-			var wide := font.get_string_size(name_of_it, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-			widest = maxf(widest, wide.x)
+			widest = maxf(widest, CandlelitStyles.text_width(button, name_of_it))
 		button.custom_minimum_size.x = (
-			ceilf(widest) + button.get_theme_stylebox("normal").get_minimum_size().x
+			widest + button.get_theme_stylebox("normal").get_minimum_size().x
 		)
 
 

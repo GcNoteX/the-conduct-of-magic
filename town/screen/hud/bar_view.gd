@@ -40,7 +40,7 @@ func _ready() -> void:
 	_build_strip()
 	ledger.changed.connect(_bag.refresh)
 	_strip.resized.connect(_lay_out)
-	_drawer.resized.connect(_lay_out)
+	_drawer.minimum_size_changed.connect(_lay_out)
 	resized.connect(_lay_out)
 	Settings.changed.connect(_lay_out)
 	_lay_out()
@@ -105,11 +105,12 @@ func _lay_out() -> void:
 		return
 	_window.offset_top = _strip.size.y
 	_drawer.custom_minimum_size.x = _wide(DRAWER_WIDTH)
-	_drawer.size.x = _wide(DRAWER_WIDTH)
+	# As tall as what is in it, also when that gets shorter
+	_drawer.size = Vector2(_wide(DRAWER_WIDTH), 0.0)
 	_drawer.position = Vector2(
 		size.x - _wide(DRAWER_WIDTH) - GAP, GAP - (1.0 - out) * (_drawer.size.y + GAP)
 	)
-	_drawer.visible = out > 0.0
+	_drawer.visible = out > 0.0 or part != Part.NONE
 	moved.emit()
 
 

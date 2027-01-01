@@ -19,7 +19,7 @@ const ZOOM_STEPS := 4
 const STEP_SECONDS := 0.2
 ## People fold away into the ground over the last part of the way out
 const PEOPLE_FOLD := 0.78
-const SMALLEST_PERSON := 2.0
+const SMALLEST_PERSON := 6.0
 ## Room left around the whole town
 const WHOLE_MARGIN := 24.0
 ## Squares of the grid, as minutes of walking on a road
@@ -68,6 +68,8 @@ var _out := 0.0
 var _out_before := 0.0
 ## The place on the screen that stays over the same spot while zooming, or INF
 var _zoom_at := Vector2.INF
+## The spot itself, on the map
+var _zoom_to_spot := Vector2.ZERO
 var _zooming: Tween
 var _hint: PanelContainer
 var _hint_text: Label
@@ -132,10 +134,16 @@ func zoom_by(steps: int, at: Vector2) -> void:
 		shows_whole = true
 		return
 	_out_before = to
+	var spot_before := _zoom_at
 	if shows_whole:
 		shows_whole = false
+		_zoom_at = spot_before
 	if not session.travel.is_walking():
-		_zoom_at = get_global_transform().affine_inverse() * at
+		var here := get_global_transform().affine_inverse() * at
+		# Steps with a still mouse go for the same spot, even if the edge of the map kept it away
+		if here != _zoom_at:
+			_zoom_to_spot = map_point(at)
+		_zoom_at = here
 		_is_following = false
 	_zoom_to(to, STEP_SECONDS)
 
@@ -156,12 +164,14 @@ func set_zoomed_out(out: float) -> void:
 ## Moves the view by a distance on the screen
 func pan(by: Vector2) -> void:
 	_is_following = false
+	_zoom_at = Vector2.INF
 	_looking_at = _view_middle() - by / zoom()
 
 
 ## Brings the view back to the player, and keeps it there
 func follow_player() -> void:
 	_is_following = true
+	_zoom_at = Vector2.INF
 
 
 func contains(point: Vector2) -> bool:
@@ -272,10 +282,8 @@ func _set_out(out: float) -> void:
 	if not _zoom_at.is_finite() or _is_following:
 		_out = out
 		return
-	var middle := _zoom_at - size / 2.0
-	var under := middle / zoom() + _view_middle()
 	_out = out
-	_looking_at = under - middle / zoom()
+	_looking_at = _zoom_to_spot - (_zoom_at - size / 2.0) / zoom()
 
 
 func _map_rect() -> Rect2:

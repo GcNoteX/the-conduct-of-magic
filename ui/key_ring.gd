@@ -56,7 +56,7 @@ func _init() -> void:
 func _input(event: InputEvent) -> void:
 	# The mouse takes over as soon as it's used
 	var motion := event as InputEventMouseMotion
-	if visible and (event is InputEventMouseButton or motion != null and motion.relative != Vector2.ZERO):
+	if event is InputEventMouseButton or (motion != null and not motion.relative.is_zero_approx()):
 		hide()
 
 
@@ -164,7 +164,8 @@ func _gap(from: Rect2, to: Rect2, way: Vector2) -> float:
 	# Things that overlap sideways count as straight ahead, however wide they are
 	var across := Vector2(absf(way.y), absf(way.x))
 	var aside := absf(between.dot(across)) - (from.size + to.size).dot(across) / 2.0
-	if ahead < 4.0 or (aside < 0.0 and absf(between.dot(across)) > ahead * 40.0):
+	# Sideways stays in the row
+	if ahead < 4.0 or (way.y == 0.0 and aside >= 0.0):
 		return INF
 	return ahead + maxf(aside, 0.0) * SIDEWAYS + absf(between.dot(across)) * 0.05
 

@@ -6,7 +6,6 @@ extends TownPanel
 signal wants_rest
 
 const GOODS_COLUMNS := 2
-const SLIP_WIDTH := 330.0
 
 var place: PlaceDefinition
 
@@ -88,7 +87,6 @@ func _add_stock() -> void:
 	content.add_child(grid)
 	for i in place.stock.size():
 		var slip := StockSlip.new(session, place, i)
-		slip.custom_minimum_size.x = SLIP_WIDTH
 		grid.add_child(slip)
 		_slips.append(slip)
 

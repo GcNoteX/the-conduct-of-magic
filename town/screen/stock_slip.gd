@@ -5,7 +5,9 @@ extends PanelContainer
 ## It keeps its size whatever it says, so nothing moves under the mouse while buying.
 
 const ICON_SIZE := Vector2(60, 60)
-const BUTTON_WIDTH := 118.0
+## The longest things the note and the button can say, which they always have room for
+const LONGEST_NOTE := "Sold out, 88 in bag"
+const LONGEST_PRICE := "88 for 888"
 
 var session: TownSession
 var place: PlaceDefinition
@@ -36,7 +38,8 @@ func _init(new_session: TownSession, new_place: PlaceDefinition, new_index: int)
 		row, "", PressGuard.wrap(_on_pressed), CandlelitStyles.INK_BUTTON
 	)
 	_buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	_buy.custom_minimum_size.x = BUTTON_WIDTH
+	theme_changed.connect(_keep_steady)
+	_keep_steady()
 
 
 func refresh() -> void:
@@ -56,13 +59,22 @@ func refresh() -> void:
 
 
 func _note_for(line: StockLine, left: int) -> String:
-	var out := "%d left" % left if left > 0 else "Sold out today"
+	var out := "%d left" % left if left > 0 else "Sold out"
 	if line.goods.slots > 1:
-		out += ", takes %d slots" % line.goods.slots
-	var have := session.run.bag.count_of(line.goods)
-	if have > 0:
-		out += ", you have %d" % have if line.goods.slots < 2 else ""
+		out += ", %d slots each" % line.goods.slots
+	else:
+		var have := session.run.bag.count_of(line.goods)
+		if have > 0:
+			out += ", %d in bag" % have
 	return out
+
+
+func _keep_steady() -> void:
+	_note.custom_minimum_size.x = CandlelitStyles.text_width(_note, LONGEST_NOTE)
+	_buy.custom_minimum_size.x = (
+		CandlelitStyles.text_width(_buy, LONGEST_PRICE)
+		+ _buy.get_theme_stylebox("normal").get_minimum_size().x
+	)
 
 
 func _on_pressed() -> void:

@@ -65,6 +65,8 @@ var _stall: StallScreen
 var _open_panel: Control
 var _enchanted_item: CarriedGoods
 var _refresh_queued := false
+## Whether the player has been told that the house is theirs
+var _has_won := false
 
 @onready var _music: MusicPlaylist = $Music
 
@@ -89,6 +91,7 @@ func _ready() -> void:
 
 func start(run: TownRun) -> void:
 	session = TownSession.new(town, run)
+	_has_won = session.has_house()
 	session.changed.connect(_queue_refresh)
 	session.announced.connect(_on_announced)
 	session.morning_came.connect(_on_morning)
@@ -128,7 +131,8 @@ func _refresh() -> void:
 	_refresh_sidebar()
 	if _open_panel == _place_panel:
 		_place_panel.refresh()
-		if session.has_house() and session.run.minutes == session.run.house_bought_at:
+		if session.has_house() and not _has_won:
+			_has_won = true
 			_show_win()
 	elif _open_panel == _quest_panel:
 		_quest_panel.refresh()
@@ -196,6 +200,8 @@ func _lay_out() -> void:
 	_centre.offset_top = panel_room.y
 	_centre.offset_right = -panel_room.z
 	_centre.offset_bottom = -panel_room.w
+	for panel: TownPanel in [_place_panel, _quest_panel]:
+		panel.room = _map.size.x - panel_room.x - panel_room.z
 
 
 # Walking
@@ -234,6 +240,7 @@ func _on_picked_ground(point: Vector2) -> void:
 ## Starts walking, or says why not if `route` is null
 func _walk(route: TownRoute) -> void:
 	_show_whole(false)
+	_comfort.give_keys_to(null)
 	if route == null:
 		_toast.tell("There’s no way to walk there.")
 	elif session.run.energy < 1.0:
@@ -301,8 +308,9 @@ func _step_back() -> void:
 		_rest_panel.close()
 	elif _open_panel != null:
 		_close_panel()
-	elif not _comfort.close_top():
+	elif session.travel.is_walking():
 		session.travel.stop_walking()
+	elif not _comfort.close_top():
 		_open(_notice)
 		var choices: Dictionary[String, Callable] = {
 			"Carry on": _close_panel, "Settings": Settings.open_menu, "Save and leave": _leave
@@ -514,10 +522,11 @@ func _build_ui() -> void:
 func _build_comfort(switches: HBoxContainer) -> void:
 	_comfort = TownComfort.new(_map, _hud, _stall, _cursor)
 	_comfort.ring = KeyRing.new()
-	add_child(_comfort.ring)
 	_curtain = Curtain.new()
 	add_child(_curtain)
 	add_child(_comfort)
+	# The ring comes last, so a key it uses goes no further
+	add_child(_comfort.ring)
 	_comfort.build_buttons(switches, _map)
 	_comfort.wants_back.connect(_step_back)
 	_comfort.wants_to_use.connect(_use_nearest)
