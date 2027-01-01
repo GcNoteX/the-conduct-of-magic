@@ -1,3 +1,4 @@
+@tool
 class_name GoodsDefinition
 extends Resource
 

@@ -1,8 +1,12 @@
+@tool
 class_name NodeType
 extends Resource
 
 ## A kind of node on a binding, such as fire, water or plain mana, and how it is drawn.
 ## Shapes are measured in threads: one thread is 1 long, and y points down.
+
+## The id of the one that stands for any type in an enchantment. It never grows on a binding.
+const ANY := &"any"
 
 @export var id: StringName = &""
 @export var display_name: String = ""

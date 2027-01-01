@@ -1,3 +1,4 @@
+@tool
 class_name ShapePreview
 extends Control
 
@@ -20,6 +21,8 @@ func _init(new_shape: EnchantmentShape) -> void:
 
 
 func _draw() -> void:
+	if shape.cells.is_empty():
+		return
 	var p := PlacedEnchantment.create(shape, turn, Vector2i.ZERO)
 	var cells := p.cells()
 	var box := Rect2(Binding.to_point(cells[0]), Vector2.ZERO)

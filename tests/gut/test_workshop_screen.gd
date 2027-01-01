@@ -1,0 +1,124 @@
+extends GutTest
+
+## The enchantment workshop's own screen: every page opens, drawing goes through undo, nothing is
+## written without saving, and unsaved work comes back.
+
+const SCENE := preload("res://tools/enchantment_workshop/enchantment_workshop.tscn")
+const DRAFTS := "user://test_workshop_drafts.tres"
+
+
+func before_each() -> void:
+	_forget()
+
+
+func after_each() -> void:
+	_forget()
+
+
+func _forget() -> void:
+	if FileAccess.file_exists(DRAFTS):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(DRAFTS))
+
+
+func _open(drafts: String = "") -> EnchantmentWorkshop:
+	var out: EnchantmentWorkshop = SCENE.instantiate()
+	out.drafts_file = drafts
+	add_child_autofree(out)
+	out.runner.finish_now()
+	return out
+
+
+func _page(workshop: EnchantmentWorkshop) -> EnchantmentPage:
+	return workshop.find_children("*", "EnchantmentPage", true, false)[0]
+
+
+func _board(workshop: EnchantmentWorkshop) -> ShapeBoard:
+	return workshop.find_children("*", "ShapeBoard", true, false)[0]
+
+
+func _mouse(board: ShapeBoard, cell: Vector2i, pressed: Variant = null) -> void:
+	var event: InputEventMouse = InputEventMouseMotion.new()
+	if pressed != null:
+		event = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.pressed = pressed
+	event.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed != false else 0
+	event.position = board.place_of(cell)
+	board._gui_input(event)
+
+
+func test_every_page_opens_and_nothing_starts_changed() -> void:
+	var workshop := _open()
+	for page: EnchantmentWorkshop.Page in EnchantmentWorkshop.Page.values():
+		workshop.show_page(page)
+		await wait_process_frames(2)
+	assert_false(workshop.has_changes(), "looking changes nothing")
+	assert_not_null(workshop.runner.study, "the search ends")
+
+
+func test_drawing_a_line_is_one_step_to_undo() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var page := _page(workshop)
+	page._add_new()
+	await wait_process_frames(2)
+	var board := _board(workshop)
+	_mouse(board, Vector2i(0, 0), true)
+	_mouse(board, Vector2i(1, 0))
+	_mouse(board, Vector2i(2, 0))
+	_mouse(board, Vector2i(2, 0), false)
+	assert_eq(page.item.draft.links.size(), 2, "two threads")
+	workshop.library.history.undo()
+	assert_eq(page.item.draft.links.size(), 0, "one undo takes the whole line")
+	workshop.library.history.redo()
+	assert_eq(page.item.draft.links.size(), 2)
+
+
+func test_leaving_in_the_middle_of_a_line_keeps_undo_working() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var page := _page(workshop)
+	page._add_new()
+	await wait_process_frames(2)
+	_mouse(_board(workshop), Vector2i(0, 0), true)
+	_mouse(_board(workshop), Vector2i(1, 0))
+	assert_true(workshop.library.history.is_mid_step())
+	page.open_first()
+	assert_false(workshop.library.history.is_mid_step())
+	while workshop.library.history.can_undo():
+		workshop.library.history.undo()
+	assert_false(workshop.has_changes(), "everything can be undone")
+
+
+func test_a_trial_gets_what_is_on_screen() -> void:
+	var workshop := _open()
+	var page: TryPage = workshop.find_children("*", "TryPage", true, false)[0]
+	watch_signals(page)
+	page.trial_asked.disconnect(workshop._try)
+	page._ask()
+	assert_signal_emitted(page, "trial_asked")
+	var trial: WorkshopTrial = get_signal_parameters(page, "trial_asked")[0]
+	assert_not_null(trial.essence, "it starts on something, even before the page was opened")
+	assert_eq(trial.shapes.size(), workshop.library.shapes().size())
+	assert_eq(trial.reagents.size(), workshop.library.reagents().size())
+
+
+func test_unsaved_work_comes_back_as_a_step_to_undo() -> void:
+	var first := WorkshopLibrary.new()
+	var ruby := first.find_id(WorkshopItem.Kind.REAGENT, &"ruby")
+	first.history.edit(ruby, "Name", func(r: ReagentDefinition) -> void: r.display_name = "Garnet")
+	var draft := EnchantmentShape.new()
+	draft.display_name = "Test rune"
+	draft.id = first.free_id(WorkshopItem.Kind.ENCHANTMENT, draft.display_name)
+	first.add(WorkshopItem.Kind.ENCHANTMENT, draft)
+	KeptDrafts.keep(first, DRAFTS)
+	var second := WorkshopLibrary.new()
+	assert_eq(KeptDrafts.bring_back(second, DRAFTS), 2)
+	assert_eq(second.find_id(WorkshopItem.Kind.REAGENT, &"ruby").draft.display_name, "Garnet")
+	assert_not_null(second.find_id(WorkshopItem.Kind.ENCHANTMENT, draft.id))
+	assert_eq(second.changed_items().size(), 2, "still not saved")
+	second.history.undo()
+	second.history.undo()
+	assert_eq(second.changed_items().size(), 0)
+	KeptDrafts.keep(second, DRAFTS)
+	assert_false(FileAccess.file_exists(DRAFTS), "nothing unsaved, nothing kept")

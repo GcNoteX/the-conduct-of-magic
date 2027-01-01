@@ -1,3 +1,4 @@
+@tool
 class_name EnchantingBoard
 extends RefCounted
 
@@ -216,7 +217,7 @@ func placements(shape: EnchantmentShape, typed: bool) -> Array[PlacedEnchantment
 func _fits(shape: EnchantmentShape, cells: Array[Vector2i], origin: Vector2i, typed: bool) -> bool:
 	for i in cells.size():
 		var node: NodeType = binding.nodes.get(cells[i] + origin)
-		if node == null or (typed and node != shape.types[i]):
+		if node == null or (typed and not shape.accepts(i, node)):
 			return false
 	return true
 
@@ -261,7 +262,7 @@ func _explain_near_miss(from: Vector2i) -> void:
 				continue
 			var cells := p.cells()
 			for i in cells.size():
-				if binding.nodes[cells[i]] != shape.types[i]:
+				if not shape.accepts(i, binding.nodes[cells[i]]):
 					wrong_nodes.append(cells[i])
 			announced.emit(
 				(

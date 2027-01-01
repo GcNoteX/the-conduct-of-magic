@@ -1,3 +1,4 @@
+@tool
 class_name PlacedEnchantment
 extends Resource
 
@@ -38,6 +39,6 @@ func threads() -> Array[Vector4i]:
 func matches(nodes: Dictionary[Vector2i, NodeType]) -> bool:
 	var at := cells()
 	for i in at.size():
-		if nodes.get(at[i]) != shape.types[i]:
+		if not shape.accepts(i, nodes.get(at[i])):
 			return false
 	return true
