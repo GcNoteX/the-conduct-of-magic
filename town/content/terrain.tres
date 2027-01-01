@@ -2,13 +2,13 @@
 
 [ext_resource type="Script" path="res://town/rules/terrain_area.gd" id="1_p6bi7"]
 [ext_resource type="Script" path="res://town/rules/map_terrain.gd" id="2_sesny"]
-[ext_resource type="Resource" path="res://audio/effects/step_grass.tres" id="step_grass"]
 [ext_resource type="Resource" path="res://audio/effects/step_dirt.tres" id="step_dirt"]
-[ext_resource type="Resource" path="res://audio/effects/step_stone.tres" id="step_stone"]
+[ext_resource type="Resource" path="res://audio/effects/step_grass.tres" id="step_grass"]
 [ext_resource type="Resource" path="res://audio/effects/step_leaves.tres" id="step_leaves"]
 [ext_resource type="Resource" path="res://audio/effects/step_rock.tres" id="step_rock"]
-[ext_resource type="Resource" path="res://audio/effects/step_wood.tres" id="step_wood"]
+[ext_resource type="Resource" path="res://audio/effects/step_stone.tres" id="step_stone"]
 [ext_resource type="Resource" path="res://audio/effects/step_water.tres" id="step_water"]
+[ext_resource type="Resource" path="res://audio/effects/step_wood.tres" id="step_wood"]
 
 [sub_resource type="Resource" id="Resource_61lyj"]
 script = ExtResource("1_p6bi7")

@@ -14,6 +14,8 @@ func before_each() -> void:
 	add_child_autofree(_player)
 	# Time only moves when a test says so
 	_player.set_process(false)
+	# Another test may have left the music turned down
+	_player._duck.volume_db = 0.0
 
 
 func test_a_sound_rests_before_it_can_be_heard_again() -> void:

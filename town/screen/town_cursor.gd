@@ -1,7 +1,8 @@
 class_name TownCursor
 extends Node
 
-## The mouse on the town map. It decides what is being pointed at and what a click means; the map
+## The mouse on the town map, and the keys for the map itself (the other keys are in
+## TownHotkeys). It decides what is being pointed at and what a click means; the map
 ## only shows it.
 
 signal picked_thing(thing: MapSpot)
@@ -11,8 +12,10 @@ signal stopped
 signal wants_sidebar
 ## The key that shows and hides the grid
 signal wants_grid
-## The key or the wheel, to see the whole town or go back up close
+## The key, to see the whole town or go back to where the view was
 signal wants_whole(is_whole: bool)
+## The wheel, to go some steps further out, or closer if `steps` is negative
+signal wants_zoom(steps: int, at: Vector2)
 
 const SIDEBAR_KEY := KEY_TAB
 const GRID_KEY := KEY_G
@@ -74,9 +77,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		stopped.emit()
 	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed:
-		wants_whole.emit(true)
+		wants_zoom.emit(1, mouse.position)
 	elif button.button_index == MOUSE_BUTTON_WHEEL_UP and button.pressed:
-		wants_whole.emit(false)
+		wants_zoom.emit(-1, mouse.position)
 	elif button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 		_is_pressed = _map.contains(point)
 		_is_dragging = false

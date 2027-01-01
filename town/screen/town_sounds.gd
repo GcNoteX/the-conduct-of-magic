@@ -44,9 +44,6 @@ func watch(
 	_rest = rest
 	_stall = stall
 	_enchanting = enchanting
-	for panel: Control in panels + [enchanting] as Array[Control]:
-		# Going from one panel to another closes one and opens the next, which is one sound
-		panel.visibility_changed.connect(_check_panels, CONNECT_DEFERRED)
 	stall.visibility_changed.connect(_on_stall_changed, CONNECT_DEFERRED)
 
 
@@ -61,7 +58,7 @@ func show_session(new_session: TownSession) -> void:
 func _process(_delta: float) -> void:
 	if session == null:
 		return
-	_check_sleep()
+	_check_panels()
 	var loudness := 1.0
 	if _was_asleep:
 		loudness = WHILE_ASLEEP
@@ -81,11 +78,15 @@ func _check_sleep() -> void:
 		SoundPlayer.play(Sounds.FALLING_ASLEEP if is_asleep else Sounds.WAKING_UP)
 
 
+## Looks once a frame, because going from one panel to another closes one and opens the next, and
+## that is one sound. A panel still fading out is already closed.
 func _check_panels() -> void:
 	_check_sleep()
+	if _enchanting == null:
+		return
 	var now: Control = _enchanting if _enchanting.visible else null
 	for panel in _panels:
-		if panel.visible:
+		if not PanelEaser.is_leaving(panel):
 			now = panel
 	if now == _open_panel:
 		return
@@ -94,6 +95,10 @@ func _check_panels() -> void:
 		SoundPlayer.play(Sounds.PANEL_OPEN)
 	elif not SoundPlayer.has_just_played():
 		SoundPlayer.play(Sounds.PANEL_CLOSE)
+
+
+func play_drawer(is_open: bool) -> void:
+	SoundPlayer.play(Sounds.PANEL_OPEN if is_open else Sounds.PANEL_CLOSE)
 
 
 func _on_stall_changed() -> void:

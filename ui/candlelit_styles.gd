@@ -27,6 +27,10 @@ const GOLD_BUTTON := &"GoldButton"
 const LEAVE_BUTTON := &"LeaveButton"
 ## A dark button on parchment
 const INK_BUTTON := &"InkButton"
+## A small switch or sorting button
+const SMALL_BUTTON := &"SmallButton"
+## A button that looks like a slip of paper, for parchment
+const SLIP_BUTTON := &"SlipButton"
 
 const NIGHT := Color("0b0711")
 const DUSK := Color("1d1230")
@@ -91,3 +95,10 @@ static func number(value: int) -> String:
 	for i in range(out.length() - 3, 0, -3):
 		out = out.insert(i, ",")
 	return ("-" if value < 0 else "") + out
+
+
+## How wide a text is in a label or button, to leave room for the longest thing it can say
+static func text_width(control: Control, text: String) -> float:
+	var font := control.get_theme_font("font")
+	var font_size := control.get_theme_font_size("font_size")
+	return ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)

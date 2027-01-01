@@ -345,7 +345,7 @@ func _on_digit(number: int, takes_out: bool) -> void:
 
 
 ## Stops the nearest thing there is to stop, and only then puts the item away
-func _step_back() -> void:
+func step_back() -> void:
 	if _options.visible:
 		_options.hide()
 	elif _pen.is_drawing() or _pen.is_waiting():
@@ -489,7 +489,7 @@ func _build_keys() -> void:
 		KEY_H: _toggle_hint,
 		KEY_R: func() -> void: _turn(picked),
 		KEY_F: func() -> void: _flip(picked),
-		KEY_ESCAPE: _step_back,
+		KEY_ESCAPE: step_back,
 		KEY_EQUAL: _zoom.step.bind(1.0),
 		KEY_PLUS: _zoom.step.bind(1.0),
 		KEY_KP_ADD: _zoom.step.bind(1.0),

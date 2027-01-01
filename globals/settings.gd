@@ -46,6 +46,8 @@ var mutes_when_unfocused := false:
 		_fade_focus(1.0 if _has_focus or not value else 0.0)
 		if not _is_loading:
 			_save_and_notify()
+## How the town's screen is laid out and controlled
+var interface := InterfacePreferences.new()
 
 var _volumes: Dictionary[StringName, float] = {}
 var _text_scale: float = DEFAULT_TEXT_SCALE
@@ -73,6 +75,7 @@ func _ready() -> void:
 	register_theme(ThemeDB.get_default_theme())
 	register_theme(ThemeDB.get_project_theme())
 	load_settings()
+	interface.changed.connect(_save_and_notify)
 
 
 func _notification(what: int) -> void:
@@ -200,6 +203,7 @@ func load_settings() -> void:
 	if config.has_section(SECTION_CHOICES):
 		for choice in config.get_section_keys(SECTION_CHOICES):
 			_choices[choice] = config.get_value(SECTION_CHOICES, choice)
+	interface.read(config)
 	for bus in BUSES:
 		_apply_volume(bus)
 	_apply_text_scale()
@@ -217,6 +221,7 @@ func save_settings() -> void:
 	config.set_value(SECTION_DISPLAY, KEY_FULLSCREEN, _fullscreen)
 	for choice in _choices:
 		config.set_value(SECTION_CHOICES, choice, _choices[choice])
+	interface.write(config)
 	var err := config.save(save_path)
 	if err != OK:
 		push_warning("Couldn't save settings to %s: %s" % [save_path, error_string(err)])

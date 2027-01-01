@@ -55,7 +55,7 @@ func _show_outcome(goes_on: bool) -> void:
 				words, "You were given %d gold." % _answered.pay, CandlelitStyles.INK_SOFT_LABEL
 			)
 	if goes_on:
-		_add_gold_button(content, "Go on", _go_on, false)
+		_add_gold_button(content, "Go on", PressGuard.wrap(_go_on), false)
 	add_leave_button("Back to the map")
 
 
@@ -70,7 +70,7 @@ func _add_speech(words: String) -> void:
 
 func _add_choice(choice: QuestChoice) -> void:
 	if choice.wanted == null:
-		_add_gold_button(content, choice.label, _choose.bind(choice), false)
+		_add_gold_button(content, choice.label, PressGuard.wrap(_choose.bind(choice)), false)
 		return
 	var slip := PanelContainer.new()
 	slip.theme_type_variation = CandlelitStyles.SLIP_PANEL
@@ -93,7 +93,7 @@ func _add_choice(choice: QuestChoice) -> void:
 		CandlelitStyles.add_text(
 			words, "You’d give: %s" % thing.describe(), CandlelitStyles.INK_SOFT_LABEL
 		)
-	_add_gold_button(row, choice.label, _choose.bind(choice), thing == null)
+	_add_gold_button(row, choice.label, PressGuard.wrap(_choose.bind(choice)), thing == null)
 
 
 func _missing_text(choice: QuestChoice) -> String:

@@ -16,6 +16,7 @@ const TICK := 60.0
 var session: TownSession
 
 var _left := 0.0
+var _fell_asleep_at := 0
 var _asleep := false
 var _title: Label
 var _note: Label
@@ -29,6 +30,7 @@ var _leave_button: Button
 func _ready() -> void:
 	theme_type_variation = CandlelitStyles.PARCHMENT_PANEL
 	custom_minimum_size.x = 720
+	mouse_force_pass_scroll_events = false
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 16)
 	add_child(box)
@@ -54,7 +56,7 @@ func _ready() -> void:
 	_rest_button = CandlelitStyles.add_button(box, "", _toggle, CandlelitStyles.GOLD_BUTTON)
 	_rest_button.custom_minimum_size.y = 60
 	_leave_button = CandlelitStyles.add_button(
-		box, "Don’t rest", closed.emit, CandlelitStyles.LEAVE_BUTTON
+		box, "Don’t rest", close, CandlelitStyles.LEAVE_BUTTON
 	)
 
 
@@ -78,6 +80,12 @@ func is_asleep() -> bool:
 	return _asleep
 
 
+## Wakes up if asleep, and goes back to the map
+func close() -> void:
+	_asleep = false
+	closed.emit()
+
+
 func _process(delta: float) -> void:
 	if not _asleep:
 		return
@@ -85,23 +93,21 @@ func _process(delta: float) -> void:
 	_left -= step
 	session.travel.rest(step, session.has_bed_here())
 	if _left <= 0.0:
-		_wake()
+		close()
 	else:
 		_refresh()
 
 
 func _toggle() -> void:
 	if _asleep:
-		_wake()
+		# The second half of a double click doesn't count as waking up again
+		if Time.get_ticks_msec() - _fell_asleep_at >= PressGuard.SECONDS * 1000.0:
+			close()
 	else:
 		_asleep = true
+		_fell_asleep_at = Time.get_ticks_msec()
 		_left = _slider.value * TownClock.HOUR
 		_refresh()
-
-
-func _wake() -> void:
-	_asleep = false
-	closed.emit()
 
 
 func _in_bed() -> bool:
@@ -109,11 +115,14 @@ func _in_bed() -> bool:
 
 
 func _refresh() -> void:
-	_quick.visible = not _asleep
-	_slider.visible = not _asleep
-	_leave_button.visible = not _asleep
+	# Nothing is hidden while asleep, so the sheet stays as it is under the mouse
+	for button: Button in _quick.get_children():
+		button.disabled = _asleep
+	_slider.editable = not _asleep
+	_leave_button.disabled = _asleep
 	if _asleep:
 		_rest_button.text = "Wake up now"
+		_slider.set_value_no_signal(_left / TownClock.HOUR)
 		var time := TownClock.clock_text(session.run.minutes, TICK)
 		if not _outcome.text.contains(" %s," % time):
 			_outcome.text = "Asleep. It’s %s, and you have %d energy." % [time, session.run.energy]

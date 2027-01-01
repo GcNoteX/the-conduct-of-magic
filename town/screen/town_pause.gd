@@ -1,7 +1,8 @@
 class_name TownPause
 extends Node
 
-## Esc in the town: a pause menu to save, see all runs, change settings or leave
+## What Esc opens in the town when there is nothing else to close: a pause menu
+## to save, see all runs, change settings or leave
 
 const SAVED := "Saved."
 const RUNS := "All runs"
@@ -26,12 +27,18 @@ func _ready() -> void:
 	_menu.quit_game_requested.connect(_on_leave_wanted.bind(true))
 
 
-func _unhandled_input(event: InputEvent) -> void:
+func open() -> void:
 	# Halfway through a drag the button would come up unseen while paused
-	var is_dragging := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
-	if event.is_action_pressed(PauseMenu.PAUSE_ACTION) and not _menu.is_open() and not is_dragging:
+	if not _menu.is_open() and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_menu.open()
-		get_viewport().set_input_as_handled()
+
+
+func close() -> void:
+	_menu.close()
+
+
+func is_open() -> bool:
+	return _menu.is_open()
 
 
 func show_runs() -> void:
