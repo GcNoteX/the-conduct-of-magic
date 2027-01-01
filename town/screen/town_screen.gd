@@ -95,6 +95,12 @@ func start(run: TownRun) -> void:
 	_keeper.follow(session)
 
 
+## Goes straight to the map with a run made for trying something, without the opening words
+func start_with(run: TownRun) -> void:
+	start(run)
+	_close_panel()
+
+
 func _process(delta: float) -> void:
 	if _enchanting.visible:
 		session.advance(delta * ENCHANTING_SPEED)
@@ -362,7 +368,7 @@ func _show_win() -> void:
 					TownClock.clock_text(run.house_bought_at),
 					session.day(),
 					session.quests.done_count(),
-					town.quests.size(),
+					town.live_quests().size(),
 					run.sold,
 					CandlelitStyles.number(run.earned)
 				]

@@ -1,3 +1,4 @@
+@tool
 class_name QuestLog
 extends RefCounted
 
@@ -45,16 +46,16 @@ func choices_made(quest: QuestDefinition) -> Array[QuestChoice]:
 
 
 func met_quests() -> Array[QuestDefinition]:
-	return town.quests.filter(has_met)
+	return town.live_quests().filter(has_met)
 
 
 func done_count() -> int:
-	return town.quests.filter(is_done).size()
+	return town.live_quests().filter(is_done).size()
 
 
 ## The quest to gossip about: the first one the player hasn't come across
 func next_unmet() -> QuestDefinition:
-	for quest in town.quests:
+	for quest in town.live_quests():
 		if not has_met(quest):
 			return quest
 	return null

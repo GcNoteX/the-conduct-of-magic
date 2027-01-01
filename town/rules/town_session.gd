@@ -1,3 +1,4 @@
+@tool
 class_name TownSession
 extends RefCounted
 
@@ -82,7 +83,7 @@ func places() -> Array[PlaceDefinition]:
 
 
 func quest_people() -> Array[QuestDefinition]:
-	return town.quests.filter(_is_there)
+	return town.live_quests().filter(_is_there)
 
 
 ## The place the player is standing at, or null
