@@ -3,7 +3,7 @@ extends EnchantingLayout
 
 ## The binding fills the screen, with everything else in slim strips along its edges
 
-const SIDE := 264
+const SIDE := 320
 const TOP := 96
 const BOTTOM := 104
 const MARGIN := 20
@@ -25,27 +25,28 @@ func arrange(root: Control, parts: EnchantingParts) -> void:
 	var words := column(top, 2)
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_stretch_ratio = 3.0
+	words.alignment = BoxContainer.ALIGNMENT_CENTER
 	words.add_child(parts.brief)
 	words.add_child(parts.essence)
 	top.add_child(parts.time)
 	top.add_child(parts.help)
 	var middle := row(rows, 0)
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var side := column(middle, 10)
-	side.custom_minimum_size.x = SIDE
+	var left_edge := column(middle, 0)
+	left_edge.custom_minimum_size.x = SIDE
+	var side := scrolling_column(left_edge, 10)
 	side.add_child(parts.tray)
-	parts.recipes.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	side.add_child(parts.recipes)
 	var gap := column(middle, 0)
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	parts.shelf.custom_minimum_size.x = SIDE
 	middle.add_child(parts.shelf)
 	var keep_clear := func() -> void:
+		var free := gap.get_global_rect()
 		parts.view.margins = Vector4(
-			side.size.x + MARGIN * 2, TOP, parts.shelf.size.x + MARGIN * 2, BOTTOM
+			free.position.x + MARGIN, TOP, root.size.x - free.end.x + MARGIN, BOTTOM
 		)
-	gap.resized.connect(keep_clear)
-	keep_clear.call()
+	gap.item_rect_changed.connect(keep_clear)
 	var bottom := row(rows, 24)
 	bottom.size_flags_vertical = Control.SIZE_SHRINK_END
 	var left := column(bottom, 6)

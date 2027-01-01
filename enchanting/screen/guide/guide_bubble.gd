@@ -12,6 +12,8 @@ const GAP := 26.0
 const EDGE := 12.0
 const PULSE_SECONDS := 1.4
 const FRAME := 4.0
+## The dark edge on each side of it
+const SHADE := 3.0
 ## How many places are tried across and down the screen
 const PLACES := 16
 ## What covering the target costs against covering something else, and being further off
@@ -119,14 +121,21 @@ func _draw() -> void:
 		swing = 0.5
 	var frame := StyleBoxFlat.new()
 	frame.draw_center = false
-	frame.set_border_width_all(roundi(FRAME))
 	frame.set_corner_radius_all(14)
-	frame.border_color = Color(CandlelitStyles.BRIGHT_GOLD, 0.55 + 0.45 * swing)
-	draw_style_box(frame, _target.grow(6.0 + 5.0 * swing))
+	# Dark on either side of the gold, so it shows on parchment as well as at night
+	var around := _target.grow(6.0 + 5.0 * swing)
+	frame.set_border_width_all(roundi(FRAME + SHADE * 2.0))
+	frame.border_color = CandlelitStyles.INK
+	draw_style_box(frame, around.grow(SHADE))
+	frame.set_border_width_all(roundi(FRAME))
+	frame.border_color = CandlelitStyles.GOLD.lerp(CandlelitStyles.BRIGHT_GOLD, swing)
+	draw_style_box(frame, around)
 	var slip := Rect2(_slip.position, _slip.size)
 	var from := _nearest_in(slip, _target.get_center())
 	var to := _nearest_in(_target.grow(6.0), from)
 	if from.distance_to(to) > 4.0:
+		draw_line(from, to, CandlelitStyles.INK, FRAME + SHADE * 2.0, true)
+		draw_circle(to, 7.0 + SHADE, CandlelitStyles.INK, true, -1.0, true)
 		draw_line(from, to, CandlelitStyles.BRIGHT_GOLD, FRAME, true)
 		draw_circle(to, 7.0, CandlelitStyles.BRIGHT_GOLD, true, -1.0, true)
 

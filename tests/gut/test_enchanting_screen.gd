@@ -12,6 +12,7 @@ var _iron: EssenceDefinition = load(CONTENT + "essences/iron.tres")
 var _steel: EssenceDefinition = load(CONTENT + "essences/molten_steel.tres")
 var _flame: EnchantmentShape = load(CONTENT + "enchantments/flaming_blade.tres")
 var _mend: EnchantmentShape = load(CONTENT + "enchantments/mending.tres")
+var _ward: EnchantmentShape = load(CONTENT + "enchantments/warding.tres")
 var _temper: EnchantmentShape = load(CONTENT + "enchantments/tempering.tres")
 
 var _real_path: String
@@ -195,3 +196,87 @@ func test_progress_counts_the_threads_drawn() -> void:
 	await wait_process_frames(2)
 	assert_eq(_screen.states[_flame].short_text(), "1 of 4 threads")
 	assert_string_contains(_screen.parts.message.text, "3 more threads")
+
+
+# What the reagents could make at all
+
+
+func _open_with(
+	essence: EssenceDefinition, shape: EnchantmentShape, stock: Dictionary[ReagentDefinition, int]
+) -> void:
+	_screen.open("Item", "", EnchantingBoard.new(essence, [shape]), stock, [])
+	while not _screen.search.is_done():
+		_screen.search.work(100000)
+	await wait_process_frames(2)
+
+
+func test_says_when_no_reagent_the_player_has_can_make_it() -> void:
+	await _open_with(_iron, _ward, {_ruby: 3, _sapphire: 3})
+	assert_true(_screen.search.is_hopeless())
+	assert_true(_screen.states[_ward].is_impossible)
+	assert_eq(_screen.states[_ward].short_text(), "Can’t be made here", "before anything is tried")
+	assert_string_contains(_screen.parts.message.text, "None of your reagents")
+	_hand.key(KEY_2)
+	_screen._pick(_ward)
+	await wait_process_frames(2)
+	assert_string_contains(_screen.parts.message.text, "None of your reagents can make Warding")
+	assert_string_contains(_screen.parts.message.text, "on iron")
+	assert_null(_screen.parts.view.hint, "nothing is crossed, as if one more try would do it")
+
+
+func test_says_when_other_reagents_or_another_order_would_do() -> void:
+	# Of these, only amber and then sapphire holds it on iron
+	await _open_with(_iron, _ward, {_ruby: 3, _sapphire: 3, _amber: 1})
+	_hand.key(KEY_2)
+	_screen._pick(_ward)
+	await wait_process_frames(2)
+	assert_false(_screen.states[_ward].is_impossible)
+	assert_string_contains(_screen.parts.message.text, "another order, can do it")
+
+
+func test_the_search_counts_how_many_the_player_has() -> void:
+	# One sapphire alone holds no Mending, and two do
+	await _open_with(_iron, _mend, {_sapphire: 1})
+	assert_true(_screen.states[_mend].is_impossible)
+	await _open_with(_iron, _mend, {_sapphire: 2})
+	assert_false(_screen.states[_mend].is_impossible)
+
+
+func test_the_search_agrees_with_the_solver() -> void:
+	var stock: Dictionary[ReagentDefinition, int] = {_ruby: 2, _sapphire: 1, _amber: 1}
+	var shapes: Array[EnchantmentShape] = [_flame, _mend, _ward, _temper]
+	for essence: EssenceDefinition in [_iron, _steel, load(CONTENT + "essences/ice.tres")]:
+		var search := MakeableSearch.new()
+		search.start(essence, shapes, stock)
+		while not search.is_done():
+			search.work(100000)
+		for shape in shapes:
+			var wish := EnchantingWish.new()
+			wish.wanted = [shape]
+			var can := DesignSolver.solve(essence, wish, stock) != null
+			var found := search.answer(shape) == MakeableSearch.Answer.YES
+			assert_eq(found, can, "%s on %s" % [shape.id, essence.id])
+		search.free()
+
+
+func test_the_search_stops_when_its_time_is_up() -> void:
+	var search := MakeableSearch.new()
+	var stock: Dictionary[ReagentDefinition, int] = {_ruby: 3, _sapphire: 3, _amber: 3}
+	search.start(_steel, [_flame, _mend, _ward, _temper], stock)
+	search.work(0)
+	assert_false(search.is_done(), "it takes turns with the rest of the game")
+	search.free()
+
+
+func test_traits_are_explained() -> void:
+	assert_eq(_screen.parts.essence.tooltip_text, "")
+	_open(_steel)
+	_hand.key(KEY_1)
+	await wait_process_frames(2)
+	assert_string_contains(_screen.parts.tools._wells.tooltip_text, "7 or more fire triangles")
+	assert_string_contains(_screen.parts.essence.tooltip_text, "Heated is")
+	var view := _screen.parts.view
+	var inside := view.from_threads(Vector2(0.5, 0.3))
+	assert_eq(view.get_tooltip(inside), "")
+	view.show_wells = true
+	assert_string_contains(view.get_tooltip(inside), "Heated is")

@@ -42,7 +42,9 @@ func steps() -> Array[GuideStep]:
 func _insert_text() -> String:
 	if _screen.stock.is_empty():
 		return "You have no reagents yet, so put this away and buy one first."
-	if _screen.board.reagents.is_empty():
+	if _screen.search.is_hopeless():
+		return "None of your reagents can make anything here, so put this away and get others."
+	if _screen.board.reagents.is_empty() or _has_board_to_use():
 		return "Click a reagent to insert it, which grows a binding to draw on."
 	if _screen.board.can_insert():
 		return "Nothing fits on this binding yet, so insert another reagent."

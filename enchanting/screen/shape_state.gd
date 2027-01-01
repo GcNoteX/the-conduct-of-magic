@@ -10,11 +10,19 @@ var drawn := 0
 var total := 0
 ## Why it can't be drawn, or "" if it can
 var problem := ""
+## None of the reagents the player has can make it on this item, in any order
+var is_impossible := false
+## It would fit if other enchantments weren't there
+var is_crowded_out := false
+## Some row of the player's reagents is known to hold it
+var is_possible := false
 ## A reagent is in, so there is something to say
 var has_board := false
 
 
-static func of(new_shape: EnchantmentShape, finder: PlacementFinder) -> ShapeState:
+static func of(
+	new_shape: EnchantmentShape, finder: PlacementFinder, search: MakeableSearch
+) -> ShapeState:
 	var out := ShapeState.new()
 	out.shape = new_shape
 	out.total = new_shape.links.size()
@@ -24,6 +32,14 @@ static func of(new_shape: EnchantmentShape, finder: PlacementFinder) -> ShapeSta
 	out.drawn = maxi(progress, 0)
 	if progress < 0:
 		out.problem = finder.why_not(new_shape)
+		out.is_crowded_out = finder.is_crowded_out(new_shape)
+	out.is_possible = search.answer(new_shape) == MakeableSearch.Answer.YES
+	out.is_impossible = search.answer(new_shape) == MakeableSearch.Answer.NO
+	if out.is_impossible:
+		out.problem = (
+			"None of your reagents can make %s on %s. Another reagent or another material might."
+			% [new_shape.display_name, finder.board.essence.display_name.to_lower()]
+		)
 	return out
 
 
@@ -34,6 +50,8 @@ func fits() -> bool:
 func short_text() -> String:
 	if is_on_board:
 		return "Done"
+	if is_impossible:
+		return "Can’t be made here"
 	if not has_board:
 		return "%d threads" % total
 	if not problem.is_empty():

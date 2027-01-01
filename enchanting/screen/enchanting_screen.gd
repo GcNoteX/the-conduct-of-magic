@@ -20,6 +20,8 @@ var stock: Dictionary[ReagentDefinition, int] = {}
 var parts := EnchantingParts.new()
 var finder: PlacementFinder
 var history := BoardHistory.new()
+## Which enchantments the player's reagents could make at all
+var search := MakeableSearch.new()
 ## The enchantment the player is working towards, if they picked one
 var picked: EnchantmentShape
 var states: Dictionary[EnchantmentShape, ShapeState] = {}
@@ -30,6 +32,8 @@ var _zoom: BoardZoom
 var _root: Control
 var _layout: EnchantingLayout
 var _layout_index := -1
+## The text size the layout was made for
+var _laid_out_at := 0.0
 var _guide: GuideBubble
 var _options: EnchantingOptionsPanel
 var _refresh_queued := false
@@ -46,6 +50,8 @@ func _ready() -> void:
 	_build_ui()
 	Settings.changed.connect(_on_settings_changed)
 	add_child(_sounds)
+	add_child(search)
+	search.found_out.connect(_queue_refresh)
 	enchanted.connect(_sounds.play_enchanted.unbind(1))
 
 
@@ -76,6 +82,8 @@ func open(
 	parts.brief.text = brief
 	parts.brief.visible = not brief.is_empty()
 	parts.essence.text = board.essence.summary
+	parts.explain_traits(board.essence.traits)
+	search.start(board.essence, board.known, stock)
 	parts.view.show_wells = false
 	parts.view.show_board(board)
 	parts.shelf.show_shapes(board.known)
@@ -143,7 +151,7 @@ func _refresh() -> void:
 		return
 	states.clear()
 	for shape in board.known:
-		states[shape] = ShapeState.of(shape, finder)
+		states[shape] = ShapeState.of(shape, finder, search)
 	if EnchantingOptions.hints() == EnchantingOptions.Hints.ALWAYS and picked == null:
 		picked = _next_to_draw()
 	parts.tray.refresh(board)
@@ -161,7 +169,8 @@ func _refresh_hint() -> void:
 	var view := parts.view
 	var no_wrong_nodes: Array[Vector2i] = []
 	var is_shown := EnchantingOptions.hints() != EnchantingOptions.Hints.OFF or _guide.is_running()
-	if picked == null or not is_shown or board.binding.nodes.is_empty():
+	var is_pointless := picked == null or states[picked].is_impossible
+	if is_pointless or not is_shown or board.binding.nodes.is_empty():
 		view.show_hint(null, no_wrong_nodes)
 		return
 	if not states[picked].problem.is_empty():
@@ -327,11 +336,6 @@ func _on_completed(p: PlacedEnchantment) -> void:
 		_wanted_turn = -1
 
 
-func _on_looked_at(reagent: ReagentDefinition) -> void:
-	if reagent != null and _layout.has_slim_tray():
-		_say("%s: %s." % [reagent.display_name, reagent.summary.to_lower()])
-
-
 func _on_pen_lifted() -> void:
 	history.holding = false
 	_queue_refresh()
@@ -363,7 +367,8 @@ func _replay_guide() -> void:
 
 
 func _on_settings_changed() -> void:
-	if _layout_index != EnchantingOptions.layout():
+	var is_same_size := _laid_out_at == Settings.get_text_scale()
+	if _layout_index != EnchantingOptions.layout() or not is_same_size:
 		_lay_out()
 	_queue_refresh()
 
@@ -376,6 +381,7 @@ func _next_layout() -> void:
 func _lay_out() -> void:
 	_pen.stop()
 	_layout_index = EnchantingOptions.layout()
+	_laid_out_at = Settings.get_text_scale()
 	_layout = EnchantingLayout.create(_layout_index)
 	for part in parts.all():
 		if part.get_parent() != null:
@@ -468,7 +474,6 @@ func _build_buttons() -> void:
 func _connect_parts() -> void:
 	parts.tray.insert_wanted.connect(_insert)
 	parts.tray.take_out_wanted.connect(_take_out)
-	parts.tray.looked_at.connect(_on_looked_at)
 	parts.shelf.picked.connect(_on_picked)
 	parts.shelf.turn_wanted.connect(_turn)
 	parts.shelf.flip_wanted.connect(_flip)

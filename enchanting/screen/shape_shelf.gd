@@ -11,6 +11,7 @@ signal flip_wanted(shape: EnchantmentShape)
 const GRID_COLUMNS := 4
 const TITLE := "Draw these on the binding"
 const SHORT_TITLE := "Draw these"
+const PAGE_TITLE := "Enchantments you know"
 
 var form := ShapeCard.Form.TILE:
 	set(value):
@@ -20,7 +21,7 @@ var form := ShapeCard.Form.TILE:
 
 var _shapes: Array[EnchantmentShape] = []
 var _cards: Dictionary[EnchantmentShape, ShapeCard] = {}
-var _tabs: Dictionary[EnchantmentShape, Button] = {}
+var _tabs: Dictionary[EnchantmentShape, ShapeCard] = {}
 var _turns: Dictionary[EnchantmentShape, int] = {}
 var _states: Dictionary[EnchantmentShape, ShapeState] = {}
 var _picked: EnchantmentShape
@@ -59,6 +60,8 @@ func set_turn(shape: EnchantmentShape, turn: int) -> void:
 	_turns[shape] = turn
 	if _cards.has(shape):
 		_cards[shape].set_turn(turn)
+	if _tabs.has(shape):
+		_tabs[shape].set_turn(turn)
 
 
 ## Where a shape's card is on the screen, for pointing at it
@@ -88,7 +91,7 @@ func _build() -> void:
 		else:
 			_add_scroll().add_child(grid)
 		for shape in _shapes:
-			_add_card(grid, shape)
+			_cards[shape] = _add_card(grid, shape, form)
 		for i in range(_shapes.size(), grid.columns):
 			# Keeps one or two cards from stretching across the whole row
 			var gap := Control.new()
@@ -105,29 +108,26 @@ func _add_scroll() -> ScrollContainer:
 	return scroll
 
 
+## Small cards for all of them, and a page for the one being looked at
 func _build_page() -> void:
-	var tabs := HFlowContainer.new()
-	tabs.alignment = FlowContainer.ALIGNMENT_CENTER
+	CandlelitStyles.add_label(self, PAGE_TITLE, CandlelitStyles.INK_HEADING_LABEL)
+	var tabs := GridContainer.new()
+	tabs.columns = GRID_COLUMNS
 	add_child(tabs)
-	for i in _shapes.size():
-		var tab := CandlelitStyles.add_button(
-			tabs, _shapes[i].display_name, picked.emit.bind(_shapes[i]), CandlelitStyles.INK_BUTTON
-		)
-		tab.toggle_mode = true
-		tab.set_pressed_no_signal(i == _page)
-		_tabs[_shapes[i]] = tab
+	for shape in _shapes:
+		_tabs[shape] = _add_card(tabs, shape, ShapeCard.Form.TAB)
 	if not _shapes.is_empty():
-		_add_card(self, _shapes[_page])
+		_cards[_shapes[_page]] = _add_card(self, _shapes[_page], form)
 
 
-func _add_card(parent: Node, shape: EnchantmentShape) -> void:
-	var card := ShapeCard.new(shape, form)
+func _add_card(parent: Node, shape: EnchantmentShape, card_form: ShapeCard.Form) -> ShapeCard:
+	var card := ShapeCard.new(shape, card_form)
 	card.set_turn(turn_of(shape))
 	card.picked.connect(picked.emit)
 	card.turn_wanted.connect(turn_wanted.emit)
 	card.flip_wanted.connect(flip_wanted.emit)
 	parent.add_child(card)
-	_cards[shape] = card
+	return card
 
 
 func _show_states() -> void:
@@ -135,8 +135,5 @@ func _show_states() -> void:
 		if _states.has(shape):
 			_cards[shape].show_state(_states[shape], shape == _picked)
 	for shape in _tabs:
-		_tabs[shape].set_pressed_no_signal(shape == _shapes[_page])
-		if _states.has(shape) and _states[shape].is_on_board:
-			_tabs[shape].text = "✓ " + shape.display_name
-		else:
-			_tabs[shape].text = shape.display_name
+		if _states.has(shape):
+			_tabs[shape].show_state(_states[shape], shape == _shapes[_page])

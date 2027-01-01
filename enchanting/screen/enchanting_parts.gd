@@ -32,6 +32,15 @@ func _init() -> void:
 	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 
+## Explains traits such as Heated on whatever mentions them
+func explain_traits(rules: Array[TraitRule]) -> void:
+	for label: Label in [brief, essence, outcome]:
+		label.tooltip_text = TraitWords.explain_all(rules)
+		label.mouse_filter = (
+			Control.MOUSE_FILTER_IGNORE if rules.is_empty() else Control.MOUSE_FILTER_PASS
+		)
+
+
 func all() -> Array[Control]:
 	return [
 		view,

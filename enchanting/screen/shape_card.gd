@@ -8,13 +8,16 @@ signal picked(shape: EnchantmentShape)
 signal turn_wanted(shape: EnchantmentShape)
 signal flip_wanted(shape: EnchantmentShape)
 
-enum Form { TILE, ROW, PAGE }
+enum Form { TILE, ROW, PAGE, TAB }
 
 const PICTURE_SIZES: Dictionary[Form, Vector2] = {
 	Form.TILE: Vector2(120, 84),
 	Form.ROW: Vector2(104, 100),
 	Form.PAGE: Vector2(320, 236),
+	Form.TAB: Vector2(120, 56),
 }
+## How dark the picture is when it can't be made with what the player has
+const IMPOSSIBLE := Color(0.5, 0.5, 0.55)
 
 var shape: EnchantmentShape
 
@@ -40,10 +43,12 @@ func _init(new_shape: EnchantmentShape, form: Form) -> void:
 
 func show_state(state: ShapeState, is_picked: bool) -> void:
 	_status.text = state.short_text()
+	tooltip_text = state.problem
+	_preview.modulate = IMPOSSIBLE if state.is_impossible else Color.WHITE
 	var colour := CandlelitStyles.CREAM
 	if state.is_on_board:
 		colour = CandlelitStyles.READY
-	elif state.has_board and not state.fits():
+	elif not state.problem.is_empty() and (state.has_board or state.is_impossible):
 		colour = CandlelitStyles.WARNING.lightened(0.25)
 	elif state.drawn > 0:
 		colour = CandlelitStyles.BRIGHT_GOLD
@@ -66,7 +71,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _build() -> void:
-	var is_row := _form != Form.TILE
+	var is_row := _form == Form.ROW or _form == Form.PAGE
 	var box: BoxContainer = HBoxContainer.new() if is_row else VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10 if is_row else 4)
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -85,13 +90,13 @@ func _build() -> void:
 	_title = CandlelitStyles.add_label(words, shape.display_name, heading)
 	if _form == Form.PAGE:
 		CandlelitStyles.add_label(words, shape.summary)
-	words.add_child(NodeTally.new(shape))
+	if _form != Form.TAB:
+		words.add_child(NodeTally.new(shape))
 	_status = CandlelitStyles.add_label(words, "")
 	for label: Node in words.get_children():
 		if label is Label:
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	if _form == Form.ROW:
-		# Turning still works from the keyboard there, and the picture follows the binding
+	if _form == Form.TAB:
 		return
 	var turns := HBoxContainer.new()
 	turns.alignment = BoxContainer.ALIGNMENT_CENTER

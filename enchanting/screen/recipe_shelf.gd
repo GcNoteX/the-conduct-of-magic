@@ -48,18 +48,16 @@ func missing_text(design: EnchantingDesign) -> String:
 func _build() -> void:
 	CandlelitStyles.clear(self)
 	CandlelitStyles.add_label(self, TITLE, heading_style)
-	var scroll := ScrollContainer.new()
-	add_child(scroll)
-	var row: BoxContainer = VBoxContainer.new() if _slim else HBoxContainer.new()
-	if _slim:
-		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-		row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	else:
+	var list: Node = self
+	# A narrow column is the layout's to scroll, together with the reagents above it
+	if not _slim:
+		var scroll := ScrollContainer.new()
 		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.add_child(row)
+		add_child(scroll)
+		list = HBoxContainer.new()
+		scroll.add_child(list)
 	for design in _designs:
-		_add_recipe(row, design)
+		_add_recipe(list, design)
 
 
 func _add_recipe(parent: Node, design: EnchantingDesign) -> void:

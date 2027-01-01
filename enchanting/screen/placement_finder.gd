@@ -110,13 +110,18 @@ func wrong_nodes(p: PlacedEnchantment) -> Array[Vector2i]:
 	return out
 
 
+## Whether it would fit if the other enchantments weren't there
+func is_crowded_out(shape: EnchantmentShape) -> bool:
+	return spots(shape).is_empty() and not _all_spots(shape).is_empty()
+
+
 ## Why a shape can't be drawn on the board now, in a sentence. "" if it can.
 func why_not(shape: EnchantmentShape) -> String:
 	if board.binding.nodes.is_empty():
 		return "Insert a reagent first."
 	if not spots(shape).is_empty():
 		return ""
-	if not _all_spots(shape).is_empty():
+	if is_crowded_out(shape):
 		var names: PackedStringArray = []
 		for p in board.placed:
 			if p.shape.display_name not in names:

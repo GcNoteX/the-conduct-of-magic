@@ -10,6 +10,13 @@ static func text(
 	picked: EnchantmentShape,
 	is_waiting: bool
 ) -> String:
+	if picked != null and states.has(picked) and states[picked].is_impossible:
+		return states[picked].problem
+	if not states.is_empty() and states.values().all(_is_impossible):
+		return (
+			"None of your reagents can make anything you know on %s."
+			% board.essence.display_name.to_lower()
+		)
 	if board.reagents.is_empty():
 		return "Insert a reagent to grow a binding to draw on."
 	if is_waiting:
@@ -17,7 +24,7 @@ static func text(
 	if picked != null and states.has(picked):
 		var state := states[picked]
 		if not state.problem.is_empty():
-			return state.problem + _reagent_advice(board)
+			return state.problem + _advice_for(state, board)
 		return "%s: %s." % [picked.display_name, _threads_left(state)]
 	if not board.can_enchant() and board.threads.is_empty():
 		var fitting: PackedStringArray = []
@@ -39,6 +46,16 @@ static func text(
 	if board.can_enchant():
 		return "Press Enchant when you’re done, or draw another."
 	return "Pick an enchantment to see where it fits."
+
+
+static func _is_impossible(state: ShapeState) -> bool:
+	return state.is_impossible
+
+
+static func _advice_for(state: ShapeState, board: EnchantingBoard) -> String:
+	if state.is_possible and not state.is_crowded_out:
+		return " Other reagents you have, or another order, can do it."
+	return _reagent_advice(board)
 
 
 static func _reagent_advice(board: EnchantingBoard) -> String:
