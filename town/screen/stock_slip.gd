@@ -5,7 +5,7 @@ extends PanelContainer
 ## It keeps its size whatever it says, so nothing moves under the mouse while buying.
 
 const ICON_SIZE := Vector2(60, 60)
-const BUTTON_WIDTH := 128.0
+const BUTTON_WIDTH := 118.0
 
 var session: TownSession
 var place: PlaceDefinition
@@ -50,7 +50,7 @@ func refresh() -> void:
 	elif line.price < 1:
 		_buy.text = "Take one" if count < 2 else "Take %d" % count
 	elif count > 1:
-		_buy.text = "%d for %d gold" % [count, count * line.price]
+		_buy.text = "%d for %d" % [count, count * line.price]
 	else:
 		_buy.text = "%d gold" % line.price
 

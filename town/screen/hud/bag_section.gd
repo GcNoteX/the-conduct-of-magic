@@ -41,6 +41,8 @@ func _ready() -> void:
 	_order_button.tooltip_text = "How the bag is sorted"
 	_filter_button = CandlelitStyles.add_button(top, "", _cycle_filter, _small_button())
 	_filter_button.tooltip_text = "What to show. Everything else is dimmed."
+	theme_changed.connect(_keep_buttons_steady)
+	_keep_buttons_steady()
 	_grid = GridContainer.new()
 	_grid.columns = columns
 	add_child(_grid)
@@ -73,6 +75,24 @@ func _cycle_order() -> void:
 
 func _cycle_filter() -> void:
 	ledger.cycle_filter()
+
+
+## Gives both buttons the room of their longest word, so neither moves while the other changes
+func _keep_buttons_steady() -> void:
+	for pair: Array in [
+		[_order_button, HudLedger.ORDER_NAMES], [_filter_button, HudLedger.FILTER_NAMES]
+	]:
+		var button: Button = pair[0]
+		var names: Dictionary = pair[1]
+		var font := button.get_theme_font("font")
+		var font_size := button.get_theme_font_size("font_size")
+		var widest := 0.0
+		for name_of_it: String in names.values():
+			var wide := font.get_string_size(name_of_it, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+			widest = maxf(widest, wide.x)
+		button.custom_minimum_size.x = (
+			ceilf(widest) + button.get_theme_stylebox("normal").get_minimum_size().x
+		)
 
 
 func _small_button() -> StringName:

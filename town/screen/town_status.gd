@@ -60,12 +60,12 @@ func refresh() -> void:
 
 
 ## A rounded bar without a percentage on it
-static func create_bar(colour: Color) -> ProgressBar:
+static func create_bar(colour: Color, empty: Color = CandlelitStyles.DUSK) -> ProgressBar:
 	var bar := ProgressBar.new()
 	bar.show_percentage = false
 	bar.custom_minimum_size.y = BAR_HEIGHT
 	bar.step = 0.1
-	for part: Array in [["fill", colour], ["background", CandlelitStyles.DUSK]]:
+	for part: Array in [["fill", colour], ["background", empty]]:
 		var box := StyleBoxFlat.new()
 		box.bg_color = part[1]
 		box.set_corner_radius_all(10)
@@ -94,6 +94,15 @@ func _add_bar_label(bar: ProgressBar, label: Label) -> void:
 	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fit_bar(bar, label)
+
+
+## Makes a bar as tall as the text on it, also after the text size changes
+static func fit_bar(bar: ProgressBar, label: Label) -> void:
+	var fit := func() -> void:
+		bar.custom_minimum_size.y = maxf(BAR_HEIGHT, label.get_combined_minimum_size().y)
+	label.minimum_size_changed.connect(fit)
+	fit.call()
 
 
 func _fill_gold() -> void:

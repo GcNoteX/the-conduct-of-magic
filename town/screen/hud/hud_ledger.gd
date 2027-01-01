@@ -18,8 +18,8 @@ const ORDER_NAMES: Dictionary[InterfacePreferences.BagOrder, String] = {
 	InterfacePreferences.BagOrder.WORTH: "By worth",
 }
 const FILTER_NAMES: Dictionary[InterfacePreferences.BagFilter, String] = {
-	InterfacePreferences.BagFilter.ALL: "Everything",
-	InterfacePreferences.BagFilter.PLAIN: "Plain items",
+	InterfacePreferences.BagFilter.ALL: "All",
+	InterfacePreferences.BagFilter.PLAIN: "Plain",
 	InterfacePreferences.BagFilter.ENCHANTED: "Enchanted",
 	InterfacePreferences.BagFilter.MATERIALS: "Materials",
 }

@@ -11,6 +11,8 @@ signal moved
 enum Part { NONE, BAG, QUESTS }
 
 const SLIDE_SECONDS := 0.25
+## How much of a larger text size drawers get wider by
+const WIDENING := 0.5
 
 var ledger: HudLedger
 ## What is open now
@@ -62,6 +64,11 @@ func map_margins() -> Vector4:
 ## The room that panels leave free: left, top, right and bottom
 func panel_margins() -> Vector4:
 	return map_margins()
+
+
+## A width that grows with the size of the text, though not as fast
+func _wide(width: float) -> float:
+	return roundf(width * lerpf(1.0, maxf(Settings.get_text_scale(), 1.0), WIDENING))
 
 
 ## Slides a property of this view from 0 to 1, or back

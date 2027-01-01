@@ -14,6 +14,10 @@ const NOTHING_TO_SELL := (
 )
 const LAID_OUT := "Your things are laid out. When somebody stops, listen, then offer them one."
 
+## Where the edge of the table is in its painting, which is made for this shape of screen
+const TABLE_EDGE := 0.704
+const PAINTED_SHAPE := 16.0 / 9.0
+
 var stall: StallSession
 ## Where the words are
 var words: VBoxContainer
@@ -30,7 +34,23 @@ func refresh() -> void:
 
 ## Where the visitor stands, as parts of the screen
 func figure_area() -> Rect2:
-	return Rect2(0.08, 0.10, 0.40, 0.66)
+	return _down_to_table(0.08, 0.10, 0.40)
+
+
+## Where a height in the painting of the table is on this screen. A wide screen shows less of
+## the painting, so the table is lower there.
+func painted(height: float) -> float:
+	var shape := size.x / size.y if size.y > 0.0 else PAINTED_SHAPE
+	return 0.5 + (height - 0.5) * maxf(shape / PAINTED_SHAPE, 1.0)
+
+
+func _down_to_table(left: float, top: float, width: float) -> Rect2:
+	return Rect2(left, top, width, painted(TABLE_EDGE) + 0.056 - top)
+
+
+## A size that grows with the size of the text
+func _big(width: float) -> float:
+	return roundf(width * maxf(Settings.get_text_scale(), 1.0))
 
 
 ## Room on the right that the button to leave has to stay out of

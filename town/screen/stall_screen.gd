@@ -69,6 +69,8 @@ func _ready() -> void:
 		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, int(MARGIN)
 	)
 	_leave_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	resized.connect(_lay_out)
+	Settings.changed.connect(_lay_out)
 	show_layout(Settings.interface.stall)
 
 
@@ -92,11 +94,17 @@ func show_layout(new_layout: InterfacePreferences.Stall) -> void:
 	view().hide()
 	_layout = new_layout
 	view().show()
-	StallView.place(_figure, view().figure_area())
-	_leave_button.offset_right = -MARGIN - view().right_margin()
-	_leave_button.offset_left = _leave_button.offset_right - _leave_button.size.x
+	_lay_out()
 	if stall != null:
 		view().refresh()
+
+
+func _lay_out() -> void:
+	StallView.place(_figure, view().figure_area())
+	_leave_button.offset_right = -MARGIN - view().right_margin()
+	_leave_button.offset_left = (
+		_leave_button.offset_right - _leave_button.get_combined_minimum_size().x
+	)
 
 
 func _process(delta: float) -> void:

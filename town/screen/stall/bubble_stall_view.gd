@@ -4,17 +4,22 @@ extends StallView
 ## The stall without any windows: the visitor speaks in a bubble, the goods wait in an open bag,
 ## and the player drags one onto the cloth to offer it. A click on it does the same.
 
-const BUBBLE_AT := Vector2(0.475, 0.16)
+const BUBBLE_AT := Vector2(0.45, 0.16)
 const BUBBLE_WIDTH := 640.0
 const REPLY_HEIGHT := 54.0
-const CLOTH_AREA := Rect2(0.145, 0.765, 0.44, 0.215)
+## The part of the cloth to offer things on: left, top in the painting, right and bottom
+const CLOTH_AREA: Array[float] = [0.10, 0.775, 0.56, 0.97]
+## The inside of the bag
+const LINING := Color("6f4220")
 const ICON_SIZE := 108.0
 const BAG_MARGIN := 24.0
 const BAG_COLUMNS := 4
-const TILE := 112.0
+const TILE := Vector2(140, 156)
+## The part of a tile left for the names of the enchantments
+const NAMES_HEIGHT := 56.0
 const MOVE_SECONDS := 0.3
 const POP_SECONDS := 0.22
-const INVITE := "Drag something from your bag onto the cloth"
+const INVITE := "Drag something here to offer it, or click it in your bag"
 const INVITE_COLOUR := Color(CandlelitStyles.PARCHMENT, 0.75)
 const LIT_COLOUR := CandlelitStyles.BRIGHT_GOLD
 
@@ -33,6 +38,8 @@ func _ready() -> void:
 	_build_bubble()
 	_build_cloth()
 	_build_bag()
+	resized.connect(_lay_out)
+	_lay_out()
 
 
 func refresh() -> void:
@@ -51,6 +58,14 @@ func refresh() -> void:
 	_invite.visible = can_offer() and not stall.wares().is_empty()
 	_build_tiles()
 	_cloth.queue_redraw()
+
+
+func _lay_out() -> void:
+	var top := painted(CLOTH_AREA[1])
+	place(
+		_cloth,
+		Rect2(CLOTH_AREA[0], top, CLOTH_AREA[2] - CLOTH_AREA[0], CLOTH_AREA[3] - top)
+	)
 
 
 func show_offer(carried: CarriedGoods, is_bought: bool) -> void:
@@ -114,7 +129,6 @@ func _build_bubble() -> void:
 
 func _build_cloth() -> void:
 	_cloth = Control.new()
-	place(_cloth, CLOTH_AREA)
 	add_child(_cloth)
 	_cloth.draw.connect(_draw_cloth)
 	_cloth.set_drag_forwarding(Callable(), _can_drop, _drop)
@@ -159,7 +173,8 @@ func _build_bag() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 8)
 	_bag.add_child(box)
-	_bag_title = CandlelitStyles.add_label(box, "", CandlelitStyles.INK_LABEL)
+	_bag_title = CandlelitStyles.add_label(box, "", &"")
+	_bag_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_tiles = GridContainer.new()
 	_tiles.columns = BAG_COLUMNS
 	box.add_child(_tiles)
@@ -168,36 +183,58 @@ func _build_bag() -> void:
 func _build_tiles() -> void:
 	CandlelitStyles.clear(_tiles)
 	var wares := stall.wares()
-	_bag_title.text = "Your goods" if not wares.is_empty() else "You have nothing to sell yet"
+	_describe(null)
 	for carried in wares:
-		var tile := CandlelitStyles.add_button(
-			_tiles, "", offer.bind(carried), CandlelitStyles.SLIP_BUTTON
-		)
-		tile.custom_minimum_size = Vector2(TILE, TILE)
-		tile.disabled = not can_offer()
-		tile.tooltip_text = (
-			"%s\n%s" % [carried.describe(), price_text(stall.session, carried)]
-		)
-		tile.set_drag_forwarding(_drag.bind(carried), Callable(), Callable())
-		if can_offer():
-			tile.mouse_default_cursor_shape = Control.CURSOR_DRAG
-		var picture := CandlelitStyles.add_picture(tile, carried.goods.icon, Vector2.ZERO)
-		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 7)
-		picture.offset_bottom = -24.0
-		var label := CandlelitStyles.add_label(
-			tile, carried.enchantments_text(), CandlelitStyles.INK_SOFT_LABEL
-		)
-		label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 4)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
-		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		_add_tile(carried)
 	for i in BAG_COLUMNS - wares.size():
 		var empty := Panel.new()
-		empty.custom_minimum_size = Vector2(TILE, TILE)
-		empty.add_theme_stylebox_override(
-			"panel", get_theme_stylebox("disabled", CandlelitStyles.SLIP_BUTTON)
-		)
+		empty.custom_minimum_size = Vector2(_big(TILE.x), _big(TILE.y))
+		var back := StyleBoxFlat.new()
+		back.bg_color = LINING
+		back.set_corner_radius_all(10)
+		empty.add_theme_stylebox_override("panel", back)
 		_tiles.add_child(empty)
+
+
+func _add_tile(carried: CarriedGoods) -> void:
+	var tile := CandlelitStyles.add_button(
+		_tiles, "", offer.bind(carried), CandlelitStyles.SLIP_BUTTON
+	)
+	tile.custom_minimum_size = Vector2(_big(TILE.x), _big(TILE.y))
+	tile.disabled = not can_offer()
+	tile.mouse_entered.connect(_describe.bind(carried))
+	tile.mouse_exited.connect(_describe.bind(null))
+	tile.set_drag_forwarding(_drag.bind(carried), Callable(), Callable())
+	if can_offer():
+		tile.mouse_default_cursor_shape = Control.CURSOR_DRAG
+	if carried == _dragged:
+		tile.modulate.a = 0.4
+	var picture := CandlelitStyles.add_picture(tile, carried.goods.icon, Vector2.ZERO)
+	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 7)
+	picture.offset_bottom = -_big(NAMES_HEIGHT)
+	var label := CandlelitStyles.add_text(
+		tile, carried.enchantments_text(), CandlelitStyles.INK_SOFT_LABEL
+	)
+	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
+	label.offset_top = -_big(NAMES_HEIGHT)
+	label.add_theme_constant_override("line_spacing", -4)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	label.max_lines_visible = 2
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+
+## Says what the mouse is on, in the place of the title
+func _describe(carried: CarriedGoods) -> void:
+	if carried != null:
+		_bag_title.text = (
+			"%s. %s" % [carried.describe(), price_text(stall.session, carried)]
+		)
+	elif stall.wares().is_empty():
+		_bag_title.text = "You have nothing to sell yet"
+	else:
+		_bag_title.text = "Your goods"
 
 
 func _drag(_at: Vector2, carried: CarriedGoods) -> Variant:

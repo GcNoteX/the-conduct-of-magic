@@ -44,6 +44,7 @@ func _ready() -> void:
 	_build_pouch()
 	ledger.changed.connect(_bag.refresh)
 	resized.connect(_lay_out)
+	Settings.changed.connect(_lay_out)
 	_things.resized.connect(_lay_out)
 	_lay_out()
 
@@ -97,7 +98,7 @@ func open_drawer() -> Control:
 
 
 func panel_margins() -> Vector4:
-	return Vector4((SHEET_WIDTH + MARGIN) * out, 0.0, 0.0, 0.0)
+	return Vector4((_wide(SHEET_WIDTH) + MARGIN) * out, 0.0, 0.0, 0.0)
 
 
 func _lay_out() -> void:
@@ -105,10 +106,11 @@ func _lay_out() -> void:
 		return
 	var bottom := size.y - MARGIN - _things.size.y - 6.0
 	for sheet: PanelContainer in [_page, _pouch]:
-		if out <= 0.0:
+		if out <= 0.0 and part == Part.NONE:
 			sheet.hide()
 		var tall := minf(sheet.get_combined_minimum_size().y, bottom - MARGIN)
-		sheet.size = Vector2(SHEET_WIDTH, tall)
+		sheet.custom_minimum_size.x = _wide(SHEET_WIDTH)
+		sheet.size = Vector2(_wide(SHEET_WIDTH), tall)
 		sheet.position = Vector2(MARGIN, bottom - sheet.size.y + RISE * (1.0 - out))
 		sheet.modulate.a = out
 	moved.emit()
@@ -200,7 +202,6 @@ func _build_pouch() -> void:
 func _add_sheet(colour: Color) -> PanelContainer:
 	var out_sheet := PanelContainer.new()
 	out_sheet.mouse_force_pass_scroll_events = false
-	out_sheet.custom_minimum_size.x = SHEET_WIDTH
 	var edge := StyleBoxFlat.new()
 	edge.bg_color = colour
 	edge.border_color = CandlelitStyles.INK

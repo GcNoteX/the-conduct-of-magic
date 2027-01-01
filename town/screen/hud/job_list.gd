@@ -47,6 +47,7 @@ func _add_row(job: HudJob) -> void:
 	var button := CandlelitStyles.add_button(_rows, job.text, job.action, variation)
 	button.icon = job.person.face
 	button.add_theme_constant_override("icon_max_width", FACE_SIZE)
+	button.add_theme_constant_override("h_separation", 12)
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.custom_minimum_size.y = ROW_HEIGHT

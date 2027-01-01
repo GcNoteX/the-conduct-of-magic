@@ -6,7 +6,7 @@ extends TownPanel
 signal wants_rest
 
 const GOODS_COLUMNS := 2
-const SLIP_WIDTH := 342.0
+const SLIP_WIDTH := 330.0
 
 var place: PlaceDefinition
 

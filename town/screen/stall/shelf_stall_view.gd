@@ -11,17 +11,21 @@ const REPLIES_WIDTH := 320.0
 const REPLY_HEIGHT := 52.0
 const ROW_HEIGHT := 84.0
 const ICON_SIZE := Vector2(60, 60)
-const SEE_THROUGH := 0.94
+const SEE_THROUGH := 0.97
 
 var _ledger := HudLedger.new()
 var _order_button: Button
 var _rows: VBoxContainer
 var _replies: VBoxContainer
+var _shelf: PanelContainer
+var _strip: PanelContainer
 
 
 func _ready() -> void:
 	_build_shelf()
 	_build_strip()
+	Settings.changed.connect(_lay_out)
+	_lay_out()
 	_ledger.changed.connect(_build_rows)
 
 
@@ -44,11 +48,16 @@ func refresh() -> void:
 
 
 func figure_area() -> Rect2:
-	return Rect2(0.15, 0.10, 0.46, 0.66)
+	return _down_to_table(0.15, 0.10, 0.46)
 
 
 func right_margin() -> float:
-	return SHELF_WIDTH
+	return _big(SHELF_WIDTH)
+
+
+func _lay_out() -> void:
+	_shelf.offset_left = -right_margin()
+	_strip.offset_right = -right_margin() - STRIP_MARGIN
 
 
 func _build_shelf() -> void:
@@ -61,8 +70,8 @@ func _build_shelf() -> void:
 	back.set_content_margin_all(18)
 	shelf.add_theme_stylebox_override("panel", back)
 	shelf.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
-	shelf.offset_left = -SHELF_WIDTH
 	add_child(shelf)
+	_shelf = shelf
 	var box := VBoxContainer.new()
 	shelf.add_child(box)
 	var top := HBoxContainer.new()
@@ -100,8 +109,8 @@ func _build_strip() -> void:
 		Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, int(STRIP_MARGIN)
 	)
 	strip.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	strip.offset_right = -SHELF_WIDTH - STRIP_MARGIN
 	add_child(strip)
+	_strip = strip
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 26)
 	strip.add_child(row)
@@ -150,8 +159,8 @@ func _add_row(carried: CarriedGoods) -> void:
 	)
 	what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	var price := CandlelitStyles.add_label(
-		row, "%d gold" % stall.session.town.worth_of(carried), CandlelitStyles.SOFT_LABEL
+		row, price_text(stall.session, carried), CandlelitStyles.SOFT_LABEL
 	)
-	price.tooltip_text = "What it usually sells for"
+	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	# The button itself doesn't grow with what is in it
 	button.custom_minimum_size.y = maxf(ROW_HEIGHT, row.get_combined_minimum_size().y + 20.0)

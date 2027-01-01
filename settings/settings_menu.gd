@@ -104,6 +104,7 @@ func _build_ui() -> void:
 	grid.add_child(_fullscreen)
 	grid.add_child(Control.new())
 
+	InterfaceMenu.add_to(column, self, center)
 	_close_button = Button.new()
 	_close_button.text = "Close"
 	_close_button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER

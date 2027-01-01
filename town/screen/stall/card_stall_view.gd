@@ -8,7 +8,6 @@ const SPEECH_AREA := Rect2(0.50, 0.17, 0.44, 0.42)
 const GOODS_TOP := 0.74
 const GOODS_BOTTOM := 18.0
 const TILE_SIZE := Vector2(196, 232)
-const ICON_HEIGHT := 92.0
 const REPLY_HEIGHT := 56.0
 
 var _goods: HBoxContainer
@@ -36,10 +35,11 @@ func _ready() -> void:
 func refresh() -> void:
 	CandlelitStyles.clear(words)
 	CandlelitStyles.add_label(words, title(), CandlelitStyles.INK_HEADING_LABEL)
-	CandlelitStyles.add_label(words, calling(), CandlelitStyles.INK_SOFT_LABEL)
+	if not calling().is_empty():
+		CandlelitStyles.add_label(words, calling(), CandlelitStyles.INK_SOFT_LABEL)
 	var middle := VBoxContainer.new()
 	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	middle.alignment = BoxContainer.ALIGNMENT_CENTER
+	middle.add_theme_constant_override("separation", 14)
 	words.add_child(middle)
 	CandlelitStyles.add_text(middle, speech(), CandlelitStyles.INK_LABEL)
 	if not outcome().is_empty():
@@ -73,7 +73,9 @@ func _build_goods() -> void:
 		box.add_theme_constant_override("separation", 2)
 		box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 12)
 		tile.add_child(box)
-		CandlelitStyles.add_picture(box, carried.goods.icon, Vector2(0, ICON_HEIGHT))
+		# The picture gives way to larger text
+		var picture := CandlelitStyles.add_picture(box, carried.goods.icon, Vector2.ZERO)
+		picture.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		for line: Array in [
 			[carried.goods.display_name, &""],
 			[carried.enchantments_text(), CandlelitStyles.SOFT_LABEL],

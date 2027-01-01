@@ -42,6 +42,7 @@ func _ready() -> void:
 	_strip.resized.connect(_lay_out)
 	_drawer.resized.connect(_lay_out)
 	resized.connect(_lay_out)
+	Settings.changed.connect(_lay_out)
 	_lay_out()
 
 
@@ -96,16 +97,17 @@ func map_margins() -> Vector4:
 
 
 func panel_margins() -> Vector4:
-	return Vector4(0.0, _strip.size.y, (DRAWER_WIDTH + GAP) * out, 0.0)
+	return Vector4(0.0, _strip.size.y, (_wide(DRAWER_WIDTH) + GAP) * out, 0.0)
 
 
 func _lay_out() -> void:
 	if _strip == null:
 		return
 	_window.offset_top = _strip.size.y
-	_drawer.size.x = DRAWER_WIDTH
+	_drawer.custom_minimum_size.x = _wide(DRAWER_WIDTH)
+	_drawer.size.x = _wide(DRAWER_WIDTH)
 	_drawer.position = Vector2(
-		size.x - DRAWER_WIDTH - GAP, GAP - (1.0 - out) * (_drawer.size.y + GAP)
+		size.x - _wide(DRAWER_WIDTH) - GAP, GAP - (1.0 - out) * (_drawer.size.y + GAP)
 	)
 	_drawer.visible = out > 0.0
 	moved.emit()
@@ -139,7 +141,7 @@ func _build_strip() -> void:
 	row.add_child(_gold)
 	_goal = CandlelitStyles.add_label(row, "", CandlelitStyles.SOFT_LABEL)
 	_add_gap(row, 18.0)
-	_energy_bar = TownStatus.create_bar(TownStatus.ENERGY_BAR)
+	_energy_bar = TownStatus.create_bar(TownStatus.ENERGY_BAR, CandlelitStyles.NIGHT)
 	_energy_bar.max_value = TownTravel.FULL_ENERGY
 	_energy_bar.custom_minimum_size.x = ENERGY_WIDTH
 	_energy_bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -148,6 +150,7 @@ func _build_strip() -> void:
 	_energy.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_energy.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_energy.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	TownStatus.fit_bar(_energy_bar, _energy)
 	CandlelitStyles.add_button(
 		row, "Rest here", ledger.wants_rest.emit, CandlelitStyles.SMALL_BUTTON
 	)
@@ -189,7 +192,6 @@ func _build_drawer() -> void:
 	add_child(_window)
 	_drawer = PanelContainer.new()
 	_drawer.mouse_force_pass_scroll_events = false
-	_drawer.custom_minimum_size.x = DRAWER_WIDTH
 	_window.add_child(_drawer)
 	var box := VBoxContainer.new()
 	_drawer.add_child(box)
