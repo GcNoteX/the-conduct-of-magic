@@ -42,6 +42,16 @@ static func choose(
 	desk.wants_sheet.emit(out)
 
 
+## Deletes a place, a stall or goods, or says why that can't be done yet
+static func delete(desk: StoryDesk, thing: Resource) -> void:
+	var name := StoryWorld.title_of(thing)
+	var reason := desk.shop_maker.delete(thing)
+	if reason.is_empty():
+		desk.told.emit("“%s” is gone. Undo brings it back." % name)
+	else:
+		choose(desk, "“%s” has to stay for now" % name, reason, {"All right": func() -> void: pass})
+
+
 static func _sheet(title: String, text: String) -> StoryAsk:
 	var out := StoryAsk.new()
 	out.custom_minimum_size.x = 560.0

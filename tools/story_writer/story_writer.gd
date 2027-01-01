@@ -11,12 +11,13 @@ signal wants_game(scene: String)
 ## Files were written or deleted
 signal saved(paths: Array[String])
 
-enum Tab { QUESTS, VISITORS, PEOPLE, MAP, OVERVIEW }
+enum Tab { QUESTS, VISITORS, PEOPLE, GOODS, MAP, OVERVIEW }
 
 const TAB_NAMES: Dictionary[Tab, String] = {
 	Tab.QUESTS: "Quests",
 	Tab.VISITORS: "Visitors",
 	Tab.PEOPLE: "People",
+	Tab.GOODS: "Goods",
 	Tab.MAP: "Map",
 	Tab.OVERVIEW: "What leads to what",
 }
@@ -104,6 +105,8 @@ func go_to(home: Resource, thing: Resource = null, property: StringName = &"") -
 		tab = Tab.VISITORS
 	elif home is PersonDefinition:
 		tab = Tab.PEOPLE
+	elif home is GoodsDefinition:
+		tab = Tab.GOODS
 	show_tab(tab)
 	_pages[tab].open(home, thing, property)
 
@@ -194,9 +197,10 @@ func _save_now() -> bool:
 
 func _open_first_changed() -> void:
 	for thing in desk.document.dirty_files():
-		if thing is QuestDefinition or thing is VisitorNeed or thing is PersonDefinition:
+		if thing is not TownDefinition and thing is not MapTerrain:
 			go_to(thing)
 			return
+	show_tab(Tab.MAP)
 
 
 func _count_changed() -> int:
@@ -287,8 +291,10 @@ func _keep() -> void:
 ## Says what was undone, as it may be far from what the writer is looking at
 func _on_went_back(edit: StoryEdit, is_redo: bool) -> void:
 	var thing := edit.thing()
-	var quest := desk.world().quest_of(thing)
-	var where := StoryWorld.name_of(quest if quest != null else thing)
+	var home: Object = desk.world().quest_of(thing)
+	if home == null:
+		home = desk.world().place_of(thing)
+	var where := StoryWorld.name_of(home if home != null else thing)
 	var text := ("Did “%s” again" if is_redo else "Undid “%s”") % edit.name
 	_tell(text + (" in %s." % where if not where.is_empty() else "."))
 	# It may have put back what was wrong, or right, all at once
@@ -447,11 +453,14 @@ func _build_pages() -> void:
 	var visitors := StoryVisitorPage.new()
 	visitors.wants_play.connect(play)
 	visitors.wants_try.connect(try_in_game)
+	var map := StoryMapPage.new()
+	map.wants_try.connect(try_in_game)
 	_pages = {
 		Tab.QUESTS: quests,
 		Tab.VISITORS: visitors,
 		Tab.PEOPLE: StoryPeoplePage.new(),
-		Tab.MAP: StoryMapPage.new(),
+		Tab.GOODS: StoryGoodsPage.new(),
+		Tab.MAP: map,
 		Tab.OVERVIEW: StoryOverviewPage.new(),
 	}
 	for page: StoryPage in _pages.values():

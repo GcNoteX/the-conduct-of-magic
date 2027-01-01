@@ -25,7 +25,7 @@ static func add(
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	out.add_to_group(StoryGroups.FIELDS)
 	parent.add_child(out)
-	if not new_field.label.is_empty():
+	if not new_field.label.is_empty() and not new_field.is_bare:
 		out._label = StoryLook.label(out, new_field.label)
 	out._build()
 	out._warning = CandlelitStyles.add_text(out, "", StoryLook.WARNING_LABEL)
@@ -45,8 +45,8 @@ static func _make(kind: StoryField.Kind) -> StoryFieldView:
 			return StorySwitchView.new()
 		StoryField.Kind.PERSON, StoryField.Kind.PICTURE, StoryField.Kind.SHAPE:
 			return StoryPickView.new()
-		StoryField.Kind.WANTED:
-			return StoryWantedView.new()
+		StoryField.Kind.ICON:
+			return StoryPickView.new()
 	return _make_rest(kind)
 
 
@@ -58,6 +58,19 @@ static func _make_rest(kind: StoryField.Kind) -> StoryFieldView:
 			return StoryMarksView.new()
 		StoryField.Kind.PLACE:
 			return StoryPlaceView.new()
+		StoryField.Kind.WANTED:
+			return StoryWantedView.new()
+	return _make_shop_view(kind)
+
+
+static func _make_shop_view(kind: StoryField.Kind) -> StoryFieldView:
+	match kind:
+		StoryField.Kind.CHOICE:
+			return StoryChoiceView.new()
+		StoryField.Kind.OFFERS:
+			return StoryOffersView.new()
+		StoryField.Kind.OFFER:
+			return StoryOfferRow.new()
 	return StoryLineView.new()
 
 
@@ -82,9 +95,14 @@ func take_focus() -> void:
 
 
 func show_problems() -> void:
+	if not field.is_bare:
+		_show(desk.problems_of(thing, field.property))
+
+
+func _show(problems: Array[StoryProblem]) -> void:
 	var lines: PackedStringArray = []
 	var is_serious := false
-	for problem in desk.problems_of(thing, field.property):
+	for problem in problems:
 		lines.append(problem.text)
 		is_serious = is_serious or problem.is_serious()
 	# Something half written is no mistake, so it's only said quietly

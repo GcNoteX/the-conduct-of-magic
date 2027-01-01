@@ -20,6 +20,10 @@ enum Kind {
 	STALLS,
 	PLACE,
 	ID,
+	ICON,
+	CHOICE,
+	OFFERS,
+	OFFER,
 }
 
 var property: StringName
@@ -29,6 +33,14 @@ var label: String
 var help: String
 ## For pictures: what the files' names start with
 var prefix := ""
+## For numbers: how much the two buttons change it, and how far it can go
+var step := 5
+var least := 0
+var most := 1_000_000
+## Whether only the field itself shows, in a row that says what it is and what's wrong with it
+var is_bare := false
+## Whether it can't be left empty, because the game couldn't name it then
+var is_needed := false
 
 
 func _init(
@@ -42,4 +54,21 @@ func _init(
 
 func with_prefix(new_prefix: String) -> StoryField:
 	prefix = new_prefix
+	return self
+
+
+func within(new_least: int, new_most: int, new_step: int = 1) -> StoryField:
+	least = new_least
+	most = new_most
+	step = new_step
+	return self
+
+
+func bare() -> StoryField:
+	is_bare = true
+	return self
+
+
+func needed() -> StoryField:
+	is_needed = true
 	return self

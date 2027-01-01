@@ -15,6 +15,10 @@ const MAPS: Array[String] = ["map", "map_title"]
 const ITEMS: Array[String] = ["_dagger", "_shield", "_ring", "_amulet", "timber"]
 const STALL := "stall_"
 const ON_MAP := "_on_map"
+## The table in front of the player, which isn't behind anybody
+const TABLE := "stall_table"
+## Where the pictures of reagents are
+const REAGENTS_FOLDER := "res://enchanting/art"
 
 
 static func find(prefix: String) -> Array[String]:
@@ -24,6 +28,20 @@ static func find(prefix: String) -> Array[String]:
 	for file in ResourceLoader.list_directory(FOLDER):
 		if file.get_extension() in EXTENSIONS and _matches(file, prefix):
 			out.append(FOLDER.path_join(file))
+	return out
+
+
+## Pictures for goods: those made for items and reagents, or all the others
+static func find_icons(is_item: bool) -> Array[String]:
+	var out := find("").filter(
+		func(path: String) -> bool:
+			var name := path.get_file().get_basename()
+			return ITEMS.any(func(end: String) -> bool: return name.ends_with(end)) == is_item
+	)
+	if is_item:
+		for file in ResourceLoader.list_directory(REAGENTS_FOLDER):
+			if file.get_extension() in EXTENSIONS:
+				out.append(REAGENTS_FOLDER.path_join(file))
 	return out
 
 
@@ -39,7 +57,7 @@ static func is_for_map(path: String) -> bool:
 
 static func _matches(file: String, prefix: String) -> bool:
 	if not prefix.is_empty():
-		return file.begins_with(prefix)
+		return file.begins_with(prefix) and not (ON_MAP in file or file.begins_with(TABLE))
 	if file.get_basename() in MAPS:
 		return false
 	return not PEOPLE.any(func(start: String) -> bool: return file.begins_with(start))

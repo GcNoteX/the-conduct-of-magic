@@ -29,6 +29,7 @@ func _build() -> void:
 		_line.focus_exited.connect(_write_id)
 	else:
 		_line.text_changed.connect(_on_typed)
+		_line.focus_exited.connect(refresh)
 
 
 ## A one-line field that undoes together with the rest of the tool
@@ -50,7 +51,8 @@ func _on_typed(words: String) -> void:
 		var column := _line.caret_column
 		_line.text = tidy
 		_line.caret_column = column
-	write(tidy)
+	if not (field.is_needed and tidy.strip_edges().is_empty()):
+		write(tidy)
 
 
 func _write_id() -> void:

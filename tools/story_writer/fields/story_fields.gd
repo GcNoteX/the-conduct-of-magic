@@ -10,8 +10,8 @@ extends RefCounted
 const SHOWN_ELSEWHERE: Dictionary[StringName, Array] = {
 	&"QuestDefinition": [&"steps", &"is_draft", &"title"],
 	&"QuestStep": [&"choices"],
-	&"PlaceDefinition": [&"stock", &"lessons", &"house_price", &"has_beds", &"has_rumours"],
-	&"StallSpot": [&"visitors", &"backdrop"],
+	&"PlaceDefinition": [&"house_price", &"owned_name", &"owned_greeting"],
+	&"StallSpot": [&"visitors"],
 	&"MapPatch": [&"area"],
 	&"TerrainArea": [&"shape", &"points", &"width", &"slowness", &"display_name"],
 }
@@ -37,6 +37,8 @@ static func of(thing: Resource) -> Array[StoryField]:
 			return _visitor()
 		&"PersonDefinition":
 			return _person()
+		&"GoodsDefinition":
+			return _goods()
 	return _map_thing(thing)
 
 
@@ -178,25 +180,78 @@ static func _person() -> Array[StoryField]:
 	]
 
 
+static func _goods() -> Array[StoryField]:
+	return [
+		StoryField.new(&"display_name", StoryField.Kind.LINE, "Name", "Iron ring").needed(),
+		StoryField.new(&"icon", StoryField.Kind.ICON, "Picture", "No picture"),
+		StoryField.new(&"worth", StoryField.Kind.NUMBER, "What people pay before enchanting"),
+		StoryField.new(&"slots", StoryField.Kind.NUMBER, "Slots in the bag").within(1, 4),
+		StoryField.new(&"stack", StoryField.Kind.NUMBER, "How many in a stack").within(1, 20),
+		StoryField.new(&"kind", StoryField.Kind.CHOICE, "What it is"),
+		StoryField.new(&"essence", StoryField.Kind.CHOICE, "Made of, for enchanting"),
+		StoryField.new(&"reagent", StoryField.Kind.CHOICE, "Works as a reagent"),
+		StoryField.new(
+			&"id", StoryField.Kind.ID, "Id", "Saved games know it by this, so leave it alone"
+		),
+	]
+
+
+static func _place(place: PlaceDefinition) -> Array[StoryField]:
+	var out: Array[StoryField] = [
+		StoryField.new(&"display_name", StoryField.Kind.LINE, "Name", "What it’s called"),
+		StoryField.new(&"keeper", StoryField.Kind.PERSON, "Who keeps it"),
+		StoryField.new(
+			&"greeting", StoryField.Kind.TEXT, "They say", "What they say on coming in…"
+		),
+		StoryField.new(&"stock", StoryField.Kind.OFFERS, "For sale", "Add something to sell…"),
+		StoryField.new(
+			&"lessons", StoryField.Kind.OFFERS, "Enchantments to learn", "Add something to teach…"
+		),
+		StoryField.new(&"has_beds", StoryField.Kind.SWITCH, "Has beds to sleep in"),
+		StoryField.new(&"has_rumours", StoryField.Kind.SWITCH, "Tells rumours"),
+		StoryField.new(&"needs_finished", StoryField.Kind.MARK, "Appears", "From the start"),
+	]
+	if place.house_price > 0:
+		out.append_array(_house())
+	out.append(StoryField.new(&"id", StoryField.Kind.ID, "Id", "Saved games know it by this"))
+	out.append(StoryField.new(&"position", StoryField.Kind.PLACE, "Where"))
+	return out
+
+
+## What only matters where the house is for sale
+static func _house() -> Array[StoryField]:
+	return [
+		StoryField.new(&"house_price", StoryField.Kind.NUMBER, "What the house costs").within(
+			1, 1_000_000, 50
+		),
+		StoryField.new(
+			&"owned_name",
+			StoryField.Kind.LINE,
+			"Its name once it’s theirs",
+			"What it’s called then"
+		),
+		StoryField.new(
+			&"owned_greeting",
+			StoryField.Kind.TEXT,
+			"They say once it’s theirs",
+			"What they say on coming in then…"
+		),
+	]
+
+
 ## What can be changed about things on the map, next to the map itself
 static func _map_thing(thing: Resource) -> Array[StoryField]:
 	match class_of(thing):
 		&"PlaceDefinition":
-			return [
-				StoryField.new(&"display_name", StoryField.Kind.LINE, "Name", "What it’s called"),
-				StoryField.new(&"keeper", StoryField.Kind.PERSON, "Who keeps it"),
-				StoryField.new(
-					&"greeting", StoryField.Kind.TEXT, "They say", "What they say on coming in…"
-				),
-				StoryField.new(
-					&"needs_finished", StoryField.Kind.MARK, "Appears", "From the start"
-				),
-				StoryField.new(&"id", StoryField.Kind.ID, "Id", "Saved games know it by this"),
-				StoryField.new(&"position", StoryField.Kind.PLACE, "Where"),
-			]
+			return _place(thing)
 		&"StallSpot":
 			return [
 				StoryField.new(&"display_name", StoryField.Kind.LINE, "Name", "What it’s called"),
+				(
+					StoryField
+					. new(&"backdrop", StoryField.Kind.PICTURE, "Behind the people", "No picture")
+					. with_prefix("stall_")
+				),
 				StoryField.new(&"id", StoryField.Kind.ID, "Id", "Saved games know it by this"),
 				StoryField.new(&"position", StoryField.Kind.PLACE, "Where"),
 				StoryField.new(

@@ -4,23 +4,49 @@ extends StoryPage
 
 ## The map, with the marks to see it before or after on the left and the picked thing under them
 
+signal wants_try(spot: MapSpot)
+
+## Wide enough for what a place sells, with its prices
+const SIDE_WIDTH := 470.0
+const NOBODY_COMES := "Nobody yet. Open somebody under Visitors, and pick it at “Comes to”."
+
 var board: StoryMapBoard
 
+var _side: PanelContainer
 var _hint: Label
 var _marks: HFlowContainer
 var _form: VBoxContainer
 var _title: Label
+## What is wrong with where it is
+var _where: Label
 
 
-func open(thing: Resource, _inner: Resource = null, _property: StringName = &"") -> void:
+func open(thing: Resource, inner: Resource = null, property: StringName = &"") -> void:
+	if thing is TownDefinition:
+		thing = null
+	# The map stays put while only a field of the open thing is looked for
+	var is_moving := thing != shown or property == &""
+	if thing != shown:
+		_scroll.scroll_vertical = 0
 	shown = thing
 	board.is_placing = false
 	board.selected = thing
 	if thing != null:
 		_show_as_when_there(thing)
 	sync()
-	if thing != null:
+	if thing == null:
+		return
+	if is_moving:
 		board.look_at_thing.call_deferred(thing)
+	if property != &"":
+		_find_field.call_deferred(inner if inner != null else thing, property)
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED and _side != null:
+		_side.custom_minimum_size.x = SIDE_WIDTH * StoryLook.scale_of(self)
+		if is_visible_in_tree():
+			sync.call_deferred()
 
 
 ## Waits for a click on the map, and puts the open thing there
@@ -39,6 +65,11 @@ func sync() -> void:
 	board.queue_redraw()
 
 
+func sync_problems() -> void:
+	super()
+	_show_where()
+
+
 func _sign() -> Array:
 	var town := desk.world().town
 	if shown is MapPatch and shown not in town.patches:
@@ -48,13 +79,20 @@ func _sign() -> Array:
 	elif shown is TerrainArea and shown not in town.terrain.areas:
 		shown = null
 	board.selected = shown
-	return [shown]
+	if shown == null:
+		# Such as after undoing something new that was still to be put somewhere
+		board.is_placing = false
+	# What a place sells is laid out to fit the size of the words
+	var scale_now := StoryLook.scale_of(self)
+	var place := shown as PlaceDefinition
+	if place == null:
+		return [scale_now, shown] if shown != null else [scale_now] + desk.world().spots()
+	return [scale_now, place, place.house_price > 0] + place.stock + place.lessons
 
 
 func _build() -> void:
-	var side := StoryLook.panel(self, StoryLook.SIDE_PANEL)
-	side.custom_minimum_size.x = LIST_WIDTH + 50.0
-	_scroll = StoryLook.scroll(side)
+	_side = StoryLook.panel(self, StoryLook.SIDE_PANEL)
+	_scroll = StoryLook.scroll(_side)
 	var box := StoryLook.box(_scroll, 10)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	StoryLook.label(box, "The map once this is done", CandlelitStyles.SOFT_LABEL)
@@ -70,6 +108,10 @@ func _build() -> void:
 	var top := StoryLook.box(bar, 8, true)
 	_hint = StoryLook.short_label(top, "", CandlelitStyles.SOFT_LABEL)
 	_hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var new_place := _ask_for_new.bind("A new place", desk.shop_maker.add_place)
+	StoryLook.button(top, "New place here…", new_place, StoryLook.ROW_BUTTON)
+	var new_stall := _ask_for_new.bind("A new stall", desk.shop_maker.add_stall)
+	StoryLook.button(top, "New stall here…", new_stall, StoryLook.ROW_BUTTON)
 	StoryLook.button(top, "New picture…", _ask_for_picture, StoryLook.ROW_BUTTON)
 	StoryLook.button(top, "Whole map", func() -> void: board.show_all(), StoryLook.ROW_BUTTON)
 	board = StoryMapBoard.new()
@@ -79,6 +121,18 @@ func _build() -> void:
 	middle.add_child(board)
 	board.picked.connect(_on_picked)
 	board.moved.connect(_on_moved)
+	_side.custom_minimum_size.x = SIDE_WIDTH * StoryLook.scale_of(self)
+
+
+func _show_where() -> void:
+	if shown == null:
+		return
+	var problems := desk.problems_of(shown, &"position")
+	var words := problems.map(func(p: StoryProblem) -> String: return p.text)
+	_where.text = "\n".join(words)
+	_where.visible = not problems.is_empty()
+	var is_serious := problems.any(func(p: StoryProblem) -> bool: return p.is_serious())
+	_where.theme_type_variation = (StoryLook.WARNING_LABEL if is_serious else StoryLook.NOTE_LABEL)
 
 
 func _show_hint() -> void:
@@ -110,18 +164,27 @@ func _rebuild() -> void:
 	if shown == null:
 		_list_everything()
 		return
-	StoryLook.label(_form, _kind_of(shown))
+	var top := StoryLook.box(_form, 2, true)
+	StoryLook.label(top, _kind_of(shown)).size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	StoryLook.gap(top)
+	if shown is PlaceDefinition or shown is StallSpot:
+		StoryLook.button(top, "Try it in the game", wants_try.emit.bind(shown))
+		StoryLook.button(top, "Copy", _copy)
+		StoryLook.button(top, "Delete", _delete_spot)
 	_title = CandlelitStyles.add_text(_form, "", CandlelitStyles.INK_HEADING_LABEL)
+	if shown is not TerrainArea:
+		var put := StoryLook.button(
+			_form, "Put it somewhere by clicking", start_placing, StoryLook.CHIP_BUTTON
+		)
+		put.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_where = CandlelitStyles.add_text(_form, "", StoryLook.WARNING_LABEL)
+	_show_where()
 	if shown is QuestDefinition:
 		StoryLook.button(
 			_form, "Write this quest", desk.go_to.bind(shown), CandlelitStyles.INK_BUTTON
 		)
 	else:
 		_add_fields()
-	if shown is not TerrainArea:
-		StoryLook.button(
-			_form, "Put it somewhere by clicking", start_placing, StoryLook.CHIP_BUTTON
-		)
 	if shown is MapPatch:
 		var row := HFlowContainer.new()
 		_form.add_child(row)
@@ -133,16 +196,64 @@ func _rebuild() -> void:
 
 
 func _add_fields() -> void:
-	for field in StoryFields.of(shown):
-		if field.kind != StoryField.Kind.PLACE and field.kind != StoryField.Kind.ID:
-			StoryFieldView.add(_form, desk, shown, field)
+	var fields := StoryFields.of(shown).filter(
+		func(f: StoryField) -> bool: return f.kind != StoryField.Kind.PLACE
+	)
+	StoryForm.add_fields(_form, desk, shown, fields)
+	if shown is PlaceDefinition:
+		_add_house_button(shown)
+	elif shown is StallSpot:
+		_add_who_comes(shown)
 	StoryForm.add_fold(_form, desk, shown)
 
 
-## With nothing picked: everything that isn't always there, which is easy to miss on the map
+func _add_house_button(place: PlaceDefinition) -> void:
+	var is_for_sale := place.house_price > 0
+	var button := StoryLook.button(
+		_form,
+		"Stop selling the house" if is_for_sale else "Sell a house here…",
+		desk.shop_maker.set_house_for_sale.bind(place, not is_for_sale)
+	)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+
+## How many come to a stall, which opens them to go to one
+func _add_who_comes(stall: StallSpot) -> void:
+	StoryLook.label(_form, "Who comes by")
+	if stall.visitors.is_empty():
+		CandlelitStyles.add_text(_form, NOBODY_COMES, StoryLook.SMALL_INK_LABEL)
+		return
+	var count := stall.visitors.size()
+	var button := StoryLook.button(
+		_form,
+		"%d visitor%s…" % [count, "" if count == 1 else "s"],
+		_show_who_comes.bind(stall),
+		StoryLook.CHIP_BUTTON
+	)
+	button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+
+
+func _show_who_comes(stall: StallSpot) -> void:
+	var picker := StoryPicker.new(desk, "Who comes by at “%s”" % StoryWorld.title_of(stall))
+	for visitor in stall.visitors:
+		var name := visitor.person.display_name if visitor.person != null else "Nobody"
+		picker.add_option(name, visitor, visitor.person, StoryWorld.title_of(visitor))
+	picker.picked.connect(func(visitor: VisitorNeed) -> void: desk.go_to(visitor))
+	desk.wants_sheet.emit(picker)
+
+
+## With nothing picked: every place, and what isn't always there, which is easy to miss on the map
 func _list_everything() -> void:
-	StoryLook.label(_form, "Things that come and go", CandlelitStyles.INK_LABEL)
 	var town := desk.world().town
+	StoryLook.label(_form, "Places and stalls", CandlelitStyles.INK_LABEL)
+	var row := HFlowContainer.new()
+	_form.add_child(row)
+	var spots: Array[MapSpot] = []
+	spots.append_array(town.places)
+	spots.append_array(town.stalls)
+	for spot in spots:
+		StoryLook.button(row, StoryWorld.title_of(spot), open.bind(spot), StoryLook.CHIP_BUTTON)
+	StoryLook.label(_form, "Things that come and go", CandlelitStyles.INK_LABEL)
 	var things: Array[Resource] = []
 	things.append_array(town.patches)
 	things.append_array(town.terrain.areas)
@@ -208,6 +319,29 @@ func _on_moved(thing: Resource, property: StringName, value: Variant) -> void:
 	_show_hint()
 	if thing is MapSpot and desk.checker.reach.is_blocked(value, board.finished):
 		desk.told.emit("Nobody can walk there. Find a spot next to it.")
+
+
+## Asks for a name, puts it in the middle of what is shown, and waits for a click to move it
+func _ask_for_new(title: String, make: Callable) -> void:
+	StoryAsk.open(
+		desk,
+		title,
+		"What is it called? Then click on the map where it goes.",
+		"",
+		func(name: String) -> void: desk.wants_map.emit(make.call(name, board.middle()))
+	)
+
+
+func _copy() -> void:
+	var makers := desk.shop_maker
+	var copy: MapSpot = (
+		makers.copy_place(shown) if shown is PlaceDefinition else makers.copy_stall(shown)
+	)
+	desk.wants_map.emit(copy)
+
+
+func _delete_spot() -> void:
+	StoryAsk.delete(desk, shown)
 
 
 func _ask_for_picture() -> void:

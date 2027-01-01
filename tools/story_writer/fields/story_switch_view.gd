@@ -19,6 +19,8 @@ func refresh() -> void:
 	for button in _buttons:
 		button.set_pressed_no_signal(_is_on(_buttons[button]))
 		button.text = ("✓ " if button.button_pressed else "") + String(button.get_meta(&"name"))
+		if field.kind == StoryField.Kind.SWITCH and not button.button_pressed:
+			button.text = "No"
 
 
 func _build() -> void:

@@ -13,11 +13,12 @@ const SHORT: Array[StoryField.Kind] = [
 	StoryField.Kind.PICTURE,
 	StoryField.Kind.PARTS,
 	StoryField.Kind.STALLS,
+	StoryField.Kind.ICON,
 ]
 
 
 static func fill(parent: Node, desk: StoryDesk, thing: Resource) -> void:
-	_add_fields(parent, desk, thing, StoryFields.of(thing))
+	add_fields(parent, desk, thing, StoryFields.of(thing))
 	add_fold(parent, desk, thing)
 
 
@@ -33,11 +34,12 @@ static func fill_columns(parent: Node, desk: StoryDesk, thing: Resource, last: S
 		var column := StoryLook.box(columns, 10)
 		column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		column.custom_minimum_size.x = 100.0
-		_add_fields(column, desk, thing, part)
+		add_fields(column, desk, thing, part)
 	add_fold(parent, desk, thing)
 
 
-static func _add_fields(
+## Some fields, with small ones side by side. Ids are left for the fold.
+static func add_fields(
 	parent: Node, desk: StoryDesk, thing: Resource, fields: Array[StoryField]
 ) -> void:
 	var row: HBoxContainer = null

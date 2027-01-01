@@ -7,6 +7,7 @@ extends StoryFieldView
 const GAP := 10.0
 const FACE_SIZE := Vector2(58, 58)
 const PICTURE_SIZE := Vector2(190, 232)
+const ICON_SIZE := Vector2(96, 96)
 
 var _button: Button
 var _picture: Control
@@ -23,6 +24,10 @@ func refresh() -> void:
 	_shown = now
 	_name.text = _name_of(now)
 	_picture.visible = now != null
+	if field.kind == StoryField.Kind.PICTURE and now != null:
+		# A wide picture, such as what is behind a stall, needs less height
+		var real := (now as Texture2D).get_size()
+		_picture.custom_minimum_size.y = minf(PICTURE_SIZE.x * real.y / real.x, PICTURE_SIZE.y)
 	_make_room()
 	StoryPicker.show_picture(_picture, now)
 
@@ -34,12 +39,15 @@ func take_focus() -> void:
 func _build() -> void:
 	_button = StoryLook.button(self, "", _open, StoryLook.CHIP_BUTTON)
 	_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-	var is_picture := field.kind == StoryField.Kind.PICTURE
+	var is_picture := _is_picture()
 	var row := StoryLook.box(_button, int(GAP), not is_picture)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_picture = Control.new()
 	_picture.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_picture.custom_minimum_size = PICTURE_SIZE if is_picture else FACE_SIZE
+	_picture.custom_minimum_size = FACE_SIZE
+	if is_picture:
+		var is_icon := field.kind == StoryField.Kind.ICON
+		_picture.custom_minimum_size = ICON_SIZE if is_icon else PICTURE_SIZE
 	row.add_child(_picture)
 	_name = StoryLook.label(row, "", CandlelitStyles.INK_LABEL)
 	_name.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -55,7 +63,7 @@ func _build() -> void:
 func _make_room() -> void:
 	var size := _name.get_minimum_size()
 	var picture := _picture.custom_minimum_size if _picture.visible else Vector2.ZERO
-	if field.kind == StoryField.Kind.PICTURE:
+	if _is_picture():
 		size = Vector2(maxf(size.x, picture.x), size.y + picture.y + GAP)
 	elif _picture.visible:
 		size = Vector2(size.x + picture.x + GAP, picture.y)
@@ -80,6 +88,11 @@ func _open() -> void:
 			picker.add_option("Nothing", null, null)
 			for shape in desk.world().shapes:
 				picker.add_option(shape.display_name, shape, shape, shape.summary)
+		StoryField.Kind.ICON:
+			for is_item: bool in [true, false]:
+				picker.heading = "Items" if is_item else "Everything else"
+				for path in StoryPictures.find_icons(is_item):
+					picker.add_option(StoryWorld.file_words(path), path, load(path))
 		_:
 			picker.is_large = true
 			for path in StoryPictures.find(field.prefix):
@@ -91,3 +104,7 @@ func _open() -> void:
 func _on_picked(what: Variant) -> void:
 	var now: Variant = load(what) if what is String else what
 	write(now)
+
+
+func _is_picture() -> bool:
+	return field.kind in [StoryField.Kind.PICTURE, StoryField.Kind.ICON]
