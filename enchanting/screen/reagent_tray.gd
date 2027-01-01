@@ -6,8 +6,6 @@ extends VBoxContainer
 
 signal insert_wanted(reagent: ReagentDefinition)
 signal take_out_wanted(index: int)
-## The mouse is over a reagent, or over none
-signal looked_at(reagent: ReagentDefinition)
 
 const TITLE := "Insert reagents"
 const COLUMNS := 2
@@ -25,7 +23,7 @@ var _buttons: Dictionary[ReagentDefinition, Button] = {}
 var _slots: Array[Button] = []
 var _grid: GridContainer
 var _slot_box: BoxContainer
-## One narrow column that leaves out what each reagent does
+## One narrow column instead of two
 var _slim := false
 
 
@@ -67,10 +65,7 @@ func refresh(board: EnchantingBoard) -> void:
 	for reagent in _buttons:
 		var left: int = _stock[reagent] - inserted.get(reagent, 0)
 		var button := _buttons[reagent]
-		if _slim:
-			button.text = "%s ×%d" % [reagent.display_name, left]
-		else:
-			button.text = "%s, %d left\n%s" % [reagent.display_name, left, reagent.summary]
+		button.text = "%s, %d left\n%s" % [reagent.display_name, left, reagent.summary]
 		# It stays readable and can still be pressed, which then says why nothing goes in
 		button.modulate = Color.WHITE if left > 0 and board.can_insert() else DIM
 	for i in _slots.size():
@@ -126,13 +121,12 @@ func _add_reagent(reagent: ReagentDefinition, number: int) -> Button:
 	var button := CandlelitStyles.add_button(_grid, "", insert_wanted.emit.bind(reagent))
 	button.icon = reagent.icon
 	button.expand_icon = true
-	button.clip_text = true
+	button.clip_text = not _slim
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART if _slim else TextServer.AUTOWRAP_OFF
 	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	button.add_theme_constant_override("icon_max_width", ICON)
-	button.custom_minimum_size = Vector2(0, 60 if _slim else 72)
+	button.custom_minimum_size = Vector2(0, 72)
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	button.mouse_entered.connect(looked_at.emit.bind(reagent))
-	button.mouse_exited.connect(looked_at.emit.bind(null))
 	var key := CandlelitStyles.add_label(button, str(number), CandlelitStyles.SOFT_LABEL)
 	key.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 8)
 	key.grow_horizontal = Control.GROW_DIRECTION_BEGIN

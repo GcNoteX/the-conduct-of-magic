@@ -25,6 +25,18 @@ func has_slim_tray() -> bool:
 	return false
 
 
+## A column that scrolls once it holds more than fits, such as with large text
+static func scrolling_column(parent: Node, separation: int) -> VBoxContainer:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(scroll)
+	var out := column(scroll, separation)
+	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	out.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	return out
+
+
 static func margin(parent: Node, left: int, top: int, right: int, bottom: int) -> MarginContainer:
 	var out := MarginContainer.new()
 	out.add_theme_constant_override("margin_left", left)

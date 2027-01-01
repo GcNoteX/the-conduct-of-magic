@@ -22,22 +22,22 @@ func arrange(root: Control, parts: EnchantingParts) -> void:
 	parts.message.custom_minimum_size.y = 44
 	left.add_child(parts.message)
 	left.add_child(parts.tools)
+	# With larger text the right side is full, and the cards matter more than earlier designs
+	var is_full := Settings.get_text_scale() > Settings.DEFAULT_TEXT_SCALE
 	var right := column(columns, 9)
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var heading := row(right, 16)
 	heading.add_child(parts.title)
 	heading.add_child(parts.time)
 	heading.add_child(parts.help)
-	# With large text or many designs there is more than fits, and the way out stays in reach
-	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(scroll)
-	var middle := column(scroll, 9)
-	middle.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	middle.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	for part: Control in [parts.brief, parts.essence, parts.recipes, parts.tray, parts.shelf]:
+	var middle := scrolling_column(right, 9)
+	for part: Control in [parts.brief, parts.essence, parts.tray, parts.shelf]:
 		middle.add_child(part)
+	if is_full:
+		left.add_child(parts.recipes)
+	else:
+		middle.add_child(parts.recipes)
+		middle.move_child(parts.recipes, parts.tray.get_index())
 	parts.shelf.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(parts.outcome)
 	right.add_child(parts.actions)

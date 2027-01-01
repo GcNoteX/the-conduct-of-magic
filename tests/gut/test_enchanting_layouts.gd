@@ -214,6 +214,73 @@ func test_the_guide_can_be_skipped_and_played_again() -> void:
 	assert_eq(_screen._guide.step(), 4)
 
 
+func test_the_guide_played_again_does_not_say_nothing_fits_when_something_does() -> void:
+	_screen.open("Iron dagger", "", EnchantingBoard.new(_iron, [_flame]), {_ruby: 2}, [])
+	_hand.key(KEY_1)
+	_hand.key(KEY_1)
+	await wait_process_frames(2)
+	assert_true(_screen.states[_flame].fits())
+	_screen._replay_guide()
+	await wait_process_frames(2)
+	assert_string_contains(_screen._guide._words.text, "Click a reagent to insert it")
+
+
+func test_with_large_text_designs_do_not_push_the_cards_away() -> void:
+	var before := Settings.get_text_scale()
+	_hand.key(KEY_1)
+	_draw(_flame)
+	await wait_process_frames(2)
+	var design := _screen.board.to_design()
+	for text_scale: float in [1.15, 1.3]:
+		Settings.set_text_scale(text_scale)
+		_open(_iron, [design])
+		await wait_process_frames(4)
+		var card := _screen.parts.shelf.card_rect(_flame)
+		var scroll := _screen.parts.shelf.get_parent().get_parent() as ScrollContainer
+		assert_true(scroll.get_global_rect().grow(1.0).encloses(card), "at %s" % text_scale)
+		assert_true(_screen.parts.recipes.is_visible_in_tree())
+	Settings.set_text_scale(before)
+
+
+func test_every_layout_says_what_reagents_do_and_can_turn() -> void:
+	for i in EnchantingLayout.NAMES.size():
+		EnchantingOptions.set_layout(i)
+		await wait_process_frames(3)
+		var ruby: Button = _screen.parts.tray._buttons[_ruby]
+		assert_string_contains(ruby.text, _ruby.summary)
+		var texts := _screen.parts.shelf.find_children("*", "Button", true, false).map(
+			func(b: Button) -> String: return b.text
+		)
+		assert_has(texts, "Turn")
+		assert_has(texts, "Flip")
+
+
+func test_the_book_shows_every_enchantment_at_once() -> void:
+	EnchantingOptions.set_layout(2)
+	await wait_process_frames(3)
+	for shape in _screen.board.known:
+		var small: ShapeCard = _screen.parts.shelf._tabs[shape]
+		assert_false(small._status.text.is_empty())
+	# GUT's own output covers this part of the screen, so a click wouldn't reach it
+	var tab: ShapeCard = _screen.parts.shelf._tabs[_mend]
+	tab.picked.emit(_mend)
+	await wait_process_frames(2)
+	assert_true(_screen.parts.shelf._cards.has(_mend))
+
+
+func test_edge_to_edge_keeps_the_binding_in_the_middle_of_the_room() -> void:
+	EnchantingOptions.set_layout(1)
+	await wait_process_frames(3)
+	_hand.key(KEY_1)
+	_open(_iron, [_screen.board.to_design()])
+	await wait_process_frames(3)
+	var parts := _screen.parts
+	var left := parts.tray.get_global_rect().end.x
+	var right := _screen.size.x - parts.shelf.global_position.x
+	assert_between(parts.view.margins.x - left, 0.0, 60.0)
+	assert_between(parts.view.margins.z - right, 0.0, 60.0)
+
+
 func test_preferences_survive_in_the_settings_file() -> void:
 	EnchantingOptions.set_layout(2)
 	EnchantingOptions.set_names_nodes(true)
@@ -230,6 +297,7 @@ func test_text_size_reaches_the_screen() -> void:
 	var button_size := button.get_theme_font_size(&"font_size")
 	Settings.set_text_scale(1.3)
 	await wait_process_frames(2)
+	button = _screen.parts.tray._buttons[_ruby]
 	assert_gt(_screen.theme.default_font_size, size)
 	assert_gt(button.get_theme_font_size(&"font_size"), button_size)
 	Settings.set_text_scale(before)

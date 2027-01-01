@@ -1,7 +1,8 @@
 class_name BookLayout
 extends EnchantingLayout
 
-## An open book: the binding on one page, and one enchantment at a time on the other
+## An open book: the binding on one page, and on the other small cards for every
+## enchantment with a large one for the one being looked at
 
 const MARGIN := 28
 const PAGE_WIDTH := 820
@@ -33,12 +34,10 @@ func arrange(root: Control, parts: EnchantingParts) -> void:
 	under.add_child(parts.tools)
 	var right := _add_page(pages)
 	right.get_parent().get_parent().custom_minimum_size.x = PAGE_WIDTH
-	right.add_child(parts.shelf)
-	right.add_child(parts.recipes)
-	right.add_child(parts.tray)
-	var gap := Control.new()
-	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(gap)
+	var page := scrolling_column(right, 10)
+	page.add_child(parts.shelf)
+	page.add_child(parts.recipes)
+	page.add_child(parts.tray)
 	right.add_child(parts.outcome)
 	right.add_child(parts.actions)
 
