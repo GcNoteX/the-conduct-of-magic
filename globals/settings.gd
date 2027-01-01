@@ -21,6 +21,7 @@ const SECTION_AUDIO := "audio"
 const SECTION_DISPLAY := "display"
 const KEY_TEXT_SCALE := "text_scale"
 const KEY_FULLSCREEN := "fullscreen"
+const SECTION_CHOICES := "choices"
 const DEFAULT_SIZE_KEY := &""
 
 var save_path: String = SAVE_PATH
@@ -28,6 +29,8 @@ var save_path: String = SAVE_PATH
 var _volumes: Dictionary[StringName, float] = {}
 var _text_scale: float = DEFAULT_TEXT_SCALE
 var _fullscreen: bool = false
+## Small preferences that belong to one screen, by name
+var _choices: Dictionary[String, Variant] = {}
 ## Each scaled theme's own font sizes, keyed by "type/name" (DEFAULT_SIZE_KEY for its default)
 var _base_sizes: Dictionary[Theme, Dictionary] = {}
 var _base_fallback_size: int = 0
@@ -81,6 +84,16 @@ func is_fullscreen() -> bool:
 func set_fullscreen(fullscreen: bool) -> void:
 	_fullscreen = fullscreen
 	_apply_fullscreen()
+	_save_and_notify()
+
+
+## A small preference that one screen keeps for itself, such as which layout it uses
+func get_choice(choice: String, default: Variant) -> Variant:
+	return _choices.get(choice, default)
+
+
+func set_choice(choice: String, value: Variant) -> void:
+	_choices[choice] = value
 	_save_and_notify()
 
 
@@ -142,6 +155,10 @@ func load_settings() -> void:
 		TEXT_SCALES.back()
 	)
 	_fullscreen = bool(config.get_value(SECTION_DISPLAY, KEY_FULLSCREEN, false))
+	_choices.clear()
+	if config.has_section(SECTION_CHOICES):
+		for choice in config.get_section_keys(SECTION_CHOICES):
+			_choices[choice] = config.get_value(SECTION_CHOICES, choice)
 	for bus in BUSES:
 		_apply_volume(bus)
 	_apply_text_scale()
@@ -155,6 +172,8 @@ func save_settings() -> void:
 		config.set_value(SECTION_AUDIO, bus, get_volume(bus))
 	config.set_value(SECTION_DISPLAY, KEY_TEXT_SCALE, _text_scale)
 	config.set_value(SECTION_DISPLAY, KEY_FULLSCREEN, _fullscreen)
+	for choice in _choices:
+		config.set_value(SECTION_CHOICES, choice, _choices[choice])
 	var err := config.save(save_path)
 	if err != OK:
 		push_warning("Couldn't save settings to %s: %s" % [save_path, error_string(err)])
