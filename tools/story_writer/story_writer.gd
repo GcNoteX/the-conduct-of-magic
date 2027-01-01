@@ -71,7 +71,7 @@ func _ready() -> void:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN and desk != null and is_visible_in_tree():
 		look_outside()
-	elif what == NOTIFICATION_WM_CLOSE_REQUEST and desk != null and not is_in_editor:
+	elif what == NOTIFICATION_WM_CLOSE_REQUEST and desk != null and _has_own_window():
 		_on_close_wanted()
 
 
@@ -168,6 +168,11 @@ func try_in_game(thing: Resource) -> void:
 	else:
 		OS.create_instance(["--path", ProjectSettings.globalize_path("res://"), TRY_SCENE])
 	_tell("Starting the town. Nothing you do there is saved.")
+
+
+## When it's run on its own. Inside the editor or a test, the window isn't its to change.
+func _has_own_window() -> bool:
+	return not is_in_editor and get_tree().current_scene == self
 
 
 func _save_now() -> bool:
@@ -350,7 +355,7 @@ func _build() -> void:
 	desk.wants_map.connect(_show_on_map)
 	desk.wants_sheet.connect(_show_sheet)
 	desk.told.connect(_tell)
-	if not is_in_editor:
+	if _has_own_window():
 		get_tree().auto_accept_quit = false
 		# As in the editor, a smaller window shows less instead of smaller words
 		get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
