@@ -1,5 +1,5 @@
 extends Node
-## Settings: owns the player's preferences (volume per audio bus, text size and fullscreen),
+## Settings: owns the player's preferences (volume per audio bus, music, text size and fullscreen),
 ## applies them to the engine and keeps them in user://settings.cfg. They are not part of a run's
 ## save data, so they carry across every run.
 
@@ -9,7 +9,13 @@ const SAVE_PATH := "user://settings.cfg"
 const BUS_MASTER := AudioBuses.MASTER
 const BUS_MUSIC := AudioBuses.MUSIC
 const BUS_SFX := AudioBuses.SFX
-const BUSES: Array[StringName] = [BUS_MASTER, BUS_MUSIC, BUS_SFX]
+const BUS_INTERFACE := AudioBuses.INTERFACE
+const BUS_AMBIENCE := AudioBuses.AMBIENCE
+const BUSES: Array[StringName] = [BUS_MASTER, BUS_MUSIC, BUS_SFX, BUS_INTERFACE, BUS_AMBIENCE]
+## Settings files from before these buses had one volume for all sounds, which they start with
+const SPLIT_FROM_SFX: Array[StringName] = [BUS_INTERFACE, BUS_AMBIENCE]
+## How long the sound takes to go and come back with the window (see mutes_when_unfocused)
+const UNFOCUS_SECONDS := 0.3
 const DEFAULT_VOLUME := 1.0
 ## The text sizes the menu offers, as a multiple of each theme's own font sizes
 const TEXT_SCALES: Array[float] = [0.85, 1.0, 1.15, 1.3]
@@ -19,12 +25,27 @@ const MENU_LAYER := 100
 const ACTION_TOGGLE_MENU := &"toggle_settings"
 const SECTION_AUDIO := "audio"
 const SECTION_DISPLAY := "display"
+const KEY_MUSIC_ON := "music_on"
+const KEY_MUTES_UNFOCUSED := "mutes_when_unfocused"
 const KEY_TEXT_SCALE := "text_scale"
 const KEY_FULLSCREEN := "fullscreen"
 const SECTION_CHOICES := "choices"
 const DEFAULT_SIZE_KEY := &""
 
 var save_path: String = SAVE_PATH
+## Whether background music plays where there is a switch for it, such as on the town map
+var music_on := true:
+	set(value):
+		music_on = value
+		if not _is_loading:
+			_save_and_notify()
+## Whether everything goes quiet while another window is in front
+var mutes_when_unfocused := false:
+	set(value):
+		mutes_when_unfocused = value
+		_fade_focus(1.0 if _has_focus or not value else 0.0)
+		if not _is_loading:
+			_save_and_notify()
 
 var _volumes: Dictionary[StringName, float] = {}
 var _text_scale: float = DEFAULT_TEXT_SCALE
@@ -36,6 +57,14 @@ var _base_sizes: Dictionary[Theme, Dictionary] = {}
 var _base_fallback_size: int = 0
 var _menu_layer: CanvasLayer = null
 var _was_paused: bool = false
+var _is_loading := false
+var _has_focus := true
+## How much of the sound is let through while the window has or loses focus, from 0 to 1
+var _focus_level := 1.0:
+	set(value):
+		_focus_level = value
+		_apply_volume(BUS_MASTER)
+var _focus_fade: Tween
 
 
 func _ready() -> void:
@@ -44,6 +73,13 @@ func _ready() -> void:
 	register_theme(ThemeDB.get_default_theme())
 	register_theme(ThemeDB.get_project_theme())
 	load_settings()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_has_focus = what == NOTIFICATION_APPLICATION_FOCUS_IN
+		if mutes_when_unfocused:
+			_fade_focus(1.0 if _has_focus else 0.0)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -145,10 +181,15 @@ func is_menu_open() -> bool:
 func load_settings() -> void:
 	var config := ConfigFile.new()
 	config.load(save_path)
+	_is_loading = true
 	for bus in BUSES:
-		_volumes[bus] = clampf(
-			float(config.get_value(SECTION_AUDIO, bus, DEFAULT_VOLUME)), 0.0, 1.0
-		)
+		var fallback := DEFAULT_VOLUME
+		if bus in SPLIT_FROM_SFX:
+			fallback = _volumes[BUS_SFX]
+		_volumes[bus] = clampf(float(config.get_value(SECTION_AUDIO, bus, fallback)), 0.0, 1.0)
+	music_on = bool(config.get_value(SECTION_AUDIO, KEY_MUSIC_ON, true))
+	mutes_when_unfocused = bool(config.get_value(SECTION_AUDIO, KEY_MUTES_UNFOCUSED, false))
+	_is_loading = false
 	_text_scale = clampf(
 		float(config.get_value(SECTION_DISPLAY, KEY_TEXT_SCALE, DEFAULT_TEXT_SCALE)),
 		TEXT_SCALES.front(),
@@ -170,6 +211,8 @@ func save_settings() -> void:
 	var config := ConfigFile.new()
 	for bus in BUSES:
 		config.set_value(SECTION_AUDIO, bus, get_volume(bus))
+	config.set_value(SECTION_AUDIO, KEY_MUSIC_ON, music_on)
+	config.set_value(SECTION_AUDIO, KEY_MUTES_UNFOCUSED, mutes_when_unfocused)
 	config.set_value(SECTION_DISPLAY, KEY_TEXT_SCALE, _text_scale)
 	config.set_value(SECTION_DISPLAY, KEY_FULLSCREEN, _fullscreen)
 	for choice in _choices:
@@ -190,8 +233,18 @@ func _apply_volume(bus: StringName) -> void:
 		push_warning("No audio bus named %s" % bus)
 		return
 	var volume := get_volume(bus)
+	if bus == BUS_MASTER:
+		volume *= _focus_level
 	AudioServer.set_bus_mute(index, is_zero_approx(volume))
 	AudioServer.set_bus_volume_db(index, linear_to_db(maxf(volume, 0.0001)))
+
+
+func _fade_focus(level: float) -> void:
+	if _focus_fade != null:
+		_focus_fade.kill()
+	if is_inside_tree() and not is_equal_approx(level, _focus_level):
+		_focus_fade = create_tween()
+		_focus_fade.tween_property(self, "_focus_level", level, UNFOCUS_SECONDS)
 
 
 func _apply_text_scale() -> void:

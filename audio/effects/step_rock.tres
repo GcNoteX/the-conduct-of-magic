@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/step_rock_1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/effects/step_rock_2.wav" id="3"]
+[ext_resource type="AudioStream" path="res://audio/effects/step_rock_3.wav" id="4"]
+[ext_resource type="AudioStream" path="res://audio/effects/step_rock_4.wav" id="5"]
+
+[resource]
+script = ExtResource("1")
+takes = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5")])
+volume_db = -22.5
+volume_variation_db = 1.5
+pitch_variation = 0.8
+cooldown = 0.1
+most_at_once = 3

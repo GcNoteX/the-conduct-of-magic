@@ -36,6 +36,7 @@ var _refresh_queued := false
 ## Set while the picked enchantment should be shown a certain way round
 var _wanted_turn := -1
 var _news_left := 0.0
+var _sounds := EnchantingSounds.new()
 
 
 func _ready() -> void:
@@ -44,6 +45,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
 	Settings.changed.connect(_on_settings_changed)
+	add_child(_sounds)
+	enchanted.connect(_sounds.play_enchanted.unbind(1))
 
 
 ## Starts on an item, or goes back to it: `new_board` may already have things drawn on it.
@@ -79,6 +82,7 @@ func open(
 	history.watch(board)
 	_open_lists()
 	_news_left = 0.0
+	_sounds.watch(board)
 	_refresh()
 	_options.hide()
 	_guide.stop()

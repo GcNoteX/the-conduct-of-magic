@@ -20,6 +20,8 @@ const VOLUME_LABELS: Dictionary[StringName, String] = {
 	Settings.BUS_MASTER: "Master volume",
 	Settings.BUS_MUSIC: "Music",
 	Settings.BUS_SFX: "Sound effects",
+	Settings.BUS_INTERFACE: "Buttons and panels",
+	Settings.BUS_AMBIENCE: "Birds, river and market",
 }
 const TEXT_SIZE_LABELS: Array[String] = ["Small", "Normal", "Large", "Larger"]
 
@@ -27,6 +29,7 @@ var _sliders: Dictionary[StringName, HSlider] = {}
 var _percent_labels: Dictionary[StringName, Label] = {}
 var _text_size: OptionButton
 var _fullscreen: CheckButton
+var _mutes_unfocused: CheckButton
 var _close_button: Button
 
 
@@ -90,6 +93,15 @@ func _build_ui() -> void:
 	for bus in Settings.BUSES:
 		_add_volume_row(grid, bus)
 
+	_add_label(grid, "Quiet in the background")
+	_mutes_unfocused = CheckButton.new()
+	_mutes_unfocused.tooltip_text = "No sound while another window is in front"
+	_mutes_unfocused.toggled.connect(
+		func(is_on: bool) -> void: Settings.mutes_when_unfocused = is_on
+	)
+	grid.add_child(_mutes_unfocused)
+	grid.add_child(Control.new())
+
 	_add_label(grid, "Text size")
 	_text_size = OptionButton.new()
 	for label in TEXT_SIZE_LABELS:
@@ -138,6 +150,7 @@ func _add_volume_row(grid: GridContainer, bus: StringName) -> void:
 	slider.custom_minimum_size.x = SLIDER_WIDTH
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	slider.value_changed.connect(_on_volume_changed.bind(bus))
+	slider.drag_ended.connect(_on_volume_picked.bind(bus))
 	grid.add_child(slider)
 	_sliders[bus] = slider
 	var percent := Label.new()
@@ -159,6 +172,7 @@ func _refresh() -> void:
 		_show_percent(bus, volume)
 	_text_size.select(_nearest_text_scale_index(Settings.get_text_scale()))
 	_fullscreen.set_pressed_no_signal(Settings.is_fullscreen())
+	_mutes_unfocused.set_pressed_no_signal(Settings.mutes_when_unfocused)
 
 
 func _show_percent(bus: StringName, volume: float) -> void:
@@ -179,6 +193,14 @@ func _nearest_text_scale_index(text_scale: float) -> int:
 func _on_volume_changed(volume: float, bus: StringName) -> void:
 	Settings.set_volume(bus, volume)
 	_show_percent(bus, volume)
+
+
+## Lets the player hear how loud it is now. Music and places can be heard already.
+func _on_volume_picked(has_changed: bool, bus: StringName) -> void:
+	if has_changed and bus == Settings.BUS_SFX:
+		SoundPlayer.play(Sounds.COINS_PAID)
+	elif has_changed and bus in [Settings.BUS_MASTER, Settings.BUS_INTERFACE]:
+		SoundPlayer.play(Sounds.BUTTON_PRESS)
 
 
 func _on_text_size_selected(index: int) -> void:

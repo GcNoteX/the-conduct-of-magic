@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="AmbienceLayer" format=3]
+
+[ext_resource type="Script" path="res://audio/ambience_layer.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/ambience/river.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = -19.0
+line = PackedVector2Array(2200, 330, 1960, 420, 1760, 560, 1560, 800, 1390, 980, 1180, 1130, 1090, 1300, 1120, 1500, 1040, 1680, 1010, 1900)
+near = 70.0
+far = 330.0

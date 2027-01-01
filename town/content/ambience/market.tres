@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="AmbienceLayer" format=3]
+
+[ext_resource type="Script" path="res://audio/ambience_layer.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/ambience/market.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+stream = ExtResource("2")
+volume_db = -19.0
+hours = 1
+line = PackedVector2Array(705, 715, 702, 808, 790, 866, 850, 850)
+near = 90.0
+far = 420.0

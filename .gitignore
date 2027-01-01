@@ -18,3 +18,4 @@ mono_crash.*.json
 # Editor backups and temporary saves (Krita *.kra~, Godot *.tmp)
 *~
 *.tmp
+__pycache__/
