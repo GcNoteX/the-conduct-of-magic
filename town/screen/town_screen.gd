@@ -87,6 +87,12 @@ func start(run: TownRun) -> void:
 	_status.show_session(session)
 
 
+## Goes straight to the map with a run made for trying something, without the opening words
+func start_with(run: TownRun) -> void:
+	start(run)
+	_close_panel()
+
+
 func _process(delta: float) -> void:
 	if _enchanting.visible:
 		session.advance(delta * ENCHANTING_SPEED)
