@@ -64,6 +64,14 @@ func as_text() -> String:
 	return JSON.stringify(JSON.from_native(data), "\t", false, true)
 
 
+## A number that changes when anything in the run does, apart from some fields
+func fingerprint(without: Array[String]) -> int:
+	var data := _run.duplicate()
+	for field in without:
+		data.erase(field)
+	return var_to_str(data).hash()
+
+
 func can_be_opened() -> bool:
 	return version <= TownSaveSteps.VERSION
 

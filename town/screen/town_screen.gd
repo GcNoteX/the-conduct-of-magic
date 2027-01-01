@@ -2,8 +2,8 @@ class_name TownScreen
 extends Control
 
 ## The town prototype: walk the map, follow quests, sell at a stall, and buy the house. It passes
-## time, opens the right panel for what the player does, and saves each morning, after a rest
-## and on leaving. The rules are in TownSession.
+## time, opens the right panel for what the player does, and says when it's a good moment to save
+## (see TownKeeper). The rules are in TownSession.
 
 const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 ## Game minutes that pass each second
@@ -28,7 +28,10 @@ const ALREADY_ENCHANTED := "It already has %s. You can add to it or change it"
 var session: TownSession
 ## Off in tests, so they don't touch the player's save
 var saves_progress := true
+## Where the player's runs are, or null for the usual folder
+var slots: TownSlots
 
+var _keeper: TownKeeper
 var _map: TownMap
 var _cursor: TownCursor
 var _sidebar: TownSidebar
@@ -63,15 +66,19 @@ var _refresh_queued := false
 func _ready() -> void:
 	theme = CandlelitStyles.THEME
 	_build_ui()
-	var saved := TownSaves.read() if saves_progress else null
+	_build_saving()
+	var saved := _keeper.take_run(town) if saves_progress else null
 	start(saved)
+	if saved != null and _keeper.was_picked and _keeper.notes.is_empty():
+		_close_panel()
+		return
 	var choices: Dictionary[String, Callable] = {"Begin": _close_panel}
 	var words := INTRO
 	if saved != null:
 		words = "You left off on %s." % saved.summary().to_lower()
-		choices = {"Carry on": _close_panel, "Start again from day 1": _start_again}
+		choices = {"Carry on": _close_panel, "Start a new run": _start_again}
 	_open(_notice)
-	_notice.open("Hollowmere", words, choices)
+	_notice.open("Hollowmere", "\n\n".join(_keeper.notes + PackedStringArray([words])), choices)
 
 
 func start(run: TownRun) -> void:
@@ -85,6 +92,7 @@ func start(run: TownRun) -> void:
 	_map.show_session(session)
 	_sidebar.show_session(session)
 	_status.show_session(session)
+	_keeper.follow(session)
 
 
 func _process(delta: float) -> void:
@@ -96,6 +104,9 @@ func _process(delta: float) -> void:
 
 
 func _start_again() -> void:
+	if _keeper.begin_new() != OK:
+		_toast.tell(TownKeeper.FAILED)
+		return
 	start(null)
 	_close_panel()
 
@@ -134,8 +145,7 @@ func _on_announced(text: String) -> void:
 
 
 func _save() -> void:
-	if saves_progress:
-		TownSaves.write(session.run)
+	_keeper.ask_to_save()
 
 
 # The sidebar
@@ -330,6 +340,7 @@ func _on_enchanted(design: EnchantingDesign) -> void:
 	_close_enchanting()
 	session.enchant(_enchanted_item, design)
 	_toast.tell("You made this: %s." % _enchanted_item.describe().to_lower())
+	_save()
 
 
 func _close_enchanting() -> void:
@@ -356,14 +367,16 @@ func _show_win() -> void:
 					CandlelitStyles.number(run.earned)
 				]
 			),
-			{"Keep playing": _close_panel, "Start again from day 1": _start_again}
+			{"Keep playing": _close_panel, "Start a new run": _start_again}
 		)
 	)
 	_save()
 
 
 func _leave() -> void:
-	_save()
+	if _keeper.save(TownSlot.Kind.AUTO) != OK:
+		_toast.tell(TownKeeper.FAILED)
+		return
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
 
@@ -435,6 +448,20 @@ func _build_ui() -> void:
 	_enchanting.enchanted.connect(_on_enchanted)
 	_enchanting.put_away.connect(_close_enchanting)
 	_lay_out()
+
+
+func _build_saving() -> void:
+	_keeper = TownKeeper.new(slots)
+	_keeper.is_on = saves_progress
+	add_child(_keeper)
+	var saved_sign := SavedSign.new()
+	saved_sign.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 20
+	)
+	saved_sign.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(saved_sign)
+	_keeper.autosaved.connect(saved_sign.tell)
+	add_child(TownPause.new(_keeper))
 
 
 func _build_corner() -> void:

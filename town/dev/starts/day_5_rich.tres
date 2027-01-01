@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="TownStart" format=3]
+
+[ext_resource type="Script" path="res://town/dev/town_start.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+title = "500 gold on day 5"
+day = 5
+gold = 500

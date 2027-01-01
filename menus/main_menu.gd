@@ -84,6 +84,7 @@ func _build_ui() -> void:
 	box.add_child(_save_label)
 	_button(box, "New game", _on_new_game)
 	_button(box, "Town map prototype", get_tree().change_scene_to_file.bind(TOWN_SCENE))
+	_button(box, "Your town runs", func() -> void: add_child(RunsMenu.new(TownSlots.new())))
 	_button(box, "Enchanting practice", get_tree().change_scene_to_file.bind(PRACTICE_SCENE))
 	_settings_button = _button(box, "Settings", func() -> void: SettingsOverlay.open(self))
 	_button(box, "Quit", get_tree().quit)

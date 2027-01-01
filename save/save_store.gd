@@ -53,9 +53,7 @@ static func write(path: String, make: Callable, is_good: Callable, kept: int = K
 	return err
 
 
-static func write_text(
-	path: String, text: String, is_good: Callable, kept: int = KEPT
-) -> Error:
+static func write_text(path: String, text: String, is_good: Callable, kept: int = KEPT) -> Error:
 	var make := func(at: String) -> Error:
 		var file := FileAccess.open(at, FileAccess.WRITE)
 		if file == null:

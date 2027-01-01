@@ -1,8 +1,8 @@
 extends GutTest
 
 ## Saving the town prototype: everything in a run comes back, older versions are brought up to
-## date, things that left the game are dropped without losing the rest, and runs in slots can be
-## copied, renamed and deleted.
+## date, and things that left the game are dropped without losing the rest. Runs in slots are in
+## test_town_slots.gd.
 
 const TOWN := preload("res://town/content/town.tres")
 const FLAME := preload("res://enchanting/content/enchantments/flaming_blade.tres")
@@ -43,7 +43,7 @@ func test_every_field_is_saved() -> void:
 func test_everything_comes_back() -> void:
 	var run := _full_run()
 	var slot := slots.make_new()
-	assert_eq(slot.write(run, HAND), OK)
+	assert_eq(slot.write(TownSaveFile.for_run(run), HAND), OK)
 	var file := slots.find(slot.id).files[HAND]
 	var loaded := file.to_run(TOWN)
 	assert_eq(file.notes, PackedStringArray())
@@ -62,7 +62,6 @@ func test_half_drawn_work_comes_back() -> void:
 	for i in 2:
 		var ends := Binding.thread_ends(threads[i])
 		board.draw_thread(ends[0], ends[1])
-	session.note_drafts()
 	var again := TownSession.new(TOWN, _reloaded(session.run))
 	var back := again.board_for(again.run.bag.contents[0])
 	assert_eq(back.reagents, board.reagents)
@@ -181,9 +180,7 @@ func test_missing_things_are_dropped_and_the_rest_is_kept() -> void:
 
 func test_an_enchantment_that_is_gone_leaves_a_plain_item() -> void:
 	var at := "res://enchanting/content/enchantments/%s.tres"
-	var file := _edited(
-		_full_run(), at % "flaming_blade", at % "gone", &"flaming_blade", &"gone"
-	)
+	var file := _edited(_full_run(), at % "flaming_blade", at % "gone", &"flaming_blade", &"gone")
 	var loaded := file.to_run(TOWN)
 	assert_eq(loaded.bag.contents[0].goods, STEEL_DAGGER)
 	assert_null(loaded.bag.contents[0].design)
@@ -242,73 +239,6 @@ func test_a_save_cannot_bring_its_own_things() -> void:
 		assert_null(codec._decode(bad, &"GoodsDefinition"))
 	var evil := FileAccess.get_file_as_string(FIXTURES % "2.tres")
 	assert_eq(OldTownSave.read(evil + '\n[sub_resource type="GDScript" id="x"]\n'), {})
-
-
-# Slots
-
-
-func test_hand_saves_and_autosaves_are_apart() -> void:
-	var slot := _saved_slot(50)
-	var run := _full_run()
-	run.gold = 60
-	slot.write(run, AUTO)
-	slot = slots.find(slot.id)
-	assert_eq(slot.files[HAND].gold(), 50)
-	assert_eq(slot.files[AUTO].gold(), 60)
-	assert_eq(slot.newest().gold(), 60)
-
-
-func test_earlier_saves_can_still_be_opened() -> void:
-	var slot := _saved_slot(1)
-	for gold in range(2, 7):
-		_save(slot, gold, AUTO)
-	_save(slot, 7, HAND)
-	slot = slots.find(slot.id)
-	var golds := slot.earlier().map(func(f: TownSaveFile) -> int: return f.gold())
-	assert_eq(golds, [5, 4, 3, 2, 1])
-
-
-func test_a_damaged_save_falls_back_to_the_one_before() -> void:
-	var slot := _saved_slot(1)
-	_save(slot, 2, HAND)
-	var path := slot.path_of(HAND)
-	var whole := FileAccess.get_file_as_string(path)
-	for broken: String in ["", "{", "\u0000\u0000\u0000", whole.left(whole.length() / 2)]:
-		_write(path, broken)
-		slot = slots.find(slot.id)
-		assert_eq(slot.files[HAND].gold(), 1)
-		assert_true(slot.is_recovered)
-	_save(slot, 3, HAND)
-	slot = slots.find(slot.id)
-	assert_eq(slot.files[HAND].gold(), 3)
-	assert_false(slot.is_recovered)
-	assert_eq(slot.earlier()[0].gold(), 1, "the damaged file didn't push out the good one")
-
-
-func test_copy_rename_and_delete() -> void:
-	var slot := _saved_slot(50)
-	slot.rename("  Bram’s apprentice  ")
-	assert_eq(slots.find(slot.id).name, "Bram’s apprentice")
-	var copy := slots.copy(slots.find(slot.id))
-	assert_eq(copy.name, "Bram’s apprentice, copy")
-	_save(copy, 70, HAND)
-	assert_eq(slots.find(slot.id).files[HAND].gold(), 50, "the two go their own ways")
-	assert_eq(slots.all().size(), 2)
-	slots.remove(copy)
-	assert_eq(slots.all().size(), 1)
-	assert_false(DirAccess.dir_exists_absolute(copy.folder))
-	slot.rename("   ")
-	assert_eq(slots.find(slot.id).name, "Run 1", "a run always has some name")
-	slot.rename("x".repeat(200))
-	assert_eq(slots.find(slot.id).name.length(), TownSlot.LONGEST_NAME)
-
-
-func test_a_new_run_never_takes_a_used_place() -> void:
-	var first := _saved_slot(1)
-	var second := _saved_slot(2)
-	slots.remove(first)
-	assert_eq(slots.make_new().id, first.id)
-	assert_ne(slots.make_new().id, second.id)
 
 
 func _full_run() -> TownRun:
@@ -401,7 +331,7 @@ func _plain(run: TownRun) -> Dictionary:
 
 func _reloaded(run: TownRun) -> TownRun:
 	var slot := slots.make_new()
-	slot.write(run, HAND)
+	slot.write(TownSaveFile.for_run(run), HAND)
 	return slots.find(slot.id).files[HAND].to_run(TOWN)
 
 
@@ -410,7 +340,7 @@ func _edited(
 	run: TownRun, path: String, new_path: String, id: StringName, new_id: StringName
 ) -> TownSaveFile:
 	var slot := slots.make_new()
-	slot.write(run, HAND)
+	slot.write(TownSaveFile.for_run(run), HAND)
 	var text := FileAccess.get_file_as_string(slot.path_of(HAND))
 	assert_true(text.contains(path))
 	text = text.replace(path, new_path)
@@ -436,7 +366,7 @@ func _saved_slot(gold: int) -> TownSlot:
 func _save(slot: TownSlot, gold: int, kind: TownSlot.Kind) -> void:
 	var run := _full_run()
 	run.gold = gold
-	assert_eq(slot.write(run, kind), OK)
+	assert_eq(slot.write(TownSaveFile.for_run(run), kind), OK)
 
 
 func _write(path: String, text: String) -> void:

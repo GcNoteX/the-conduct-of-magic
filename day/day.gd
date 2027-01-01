@@ -56,6 +56,11 @@ func _ready() -> void:
 	SaveManager.autosave(to_save())
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		SaveManager.autosave(to_save())
+
+
 func _process(delta: float) -> void:
 	advance(delta)
 

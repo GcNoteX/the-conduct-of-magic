@@ -55,6 +55,12 @@ func show_status(text: String) -> void:
 	_status_label.text = text
 
 
+## Adds a button above Settings
+func add_choice(label: String, action: Callable) -> void:
+	var button := _button(_settings_button.get_parent(), label, action)
+	_settings_button.get_parent().move_child(button, _settings_button.get_index())
+
+
 func _open_settings() -> void:
 	SettingsOverlay.open(self)
 

@@ -126,7 +126,9 @@ func _fill(thing: Resource, field: Dictionary, data: Variant) -> void:
 		_:
 			if typeof(data) == field.type:
 				thing.set(field.name, data)
-			elif data is int and field.type == TYPE_FLOAT or data is float and field.type == TYPE_INT:
+			elif (
+				data is int and field.type == TYPE_FLOAT or data is float and field.type == TYPE_INT
+			):
 				thing.set(field.name, type_convert(data, field.type))
 
 

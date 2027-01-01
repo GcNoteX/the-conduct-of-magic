@@ -7,7 +7,7 @@ extends Resource
 @export var count: int = 1
 ## How it was enchanted, or null if it's plain
 @export var design: EnchantingDesign
-## What was started on it and put away, or null. TownSession keeps it up to date for saving.
+## What was started on it and put away, or null. TownSession keeps it up to date.
 @export var draft: EnchantingDraft
 
 

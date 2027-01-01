@@ -59,26 +59,31 @@ func newest() -> TownSaveFile:
 
 ## Whether there are files here although none of them can be read
 func has_damaged_files() -> bool:
-	return files.is_empty() and FILES.keys().any(
-		func(kind: Kind) -> bool: return SaveStore.exists(path_of(kind))
+	return (
+		files.is_empty()
+		and FILES.keys().any(func(kind: Kind) -> bool: return SaveStore.exists(path_of(kind)))
 	)
 
 
 ## The saves that were replaced but are still kept, newest first
 func earlier() -> Array[TownSaveFile]:
-	var out: Array[TownSaveFile] = []
+	var paths: PackedStringArray = []
 	for kind: Kind in FILES:
-		for path in SaveStore.older(path_of(kind)):
-			var file := TownSaveFile.open(path)
-			if file != null and (not files.has(kind) or path != files[kind].path):
-				out.append(file)
-	for path in DirAccess.get_files_at(folder):
-		if path.match(BEFORE.replace("%d", "*")):
-			out.append(TownSaveFile.open(folder.path_join(path)))
-	out = out.filter(func(file: TownSaveFile) -> bool: return file != null)
-	out.sort_custom(
-		func(a: TownSaveFile, b: TownSaveFile) -> bool: return a.saved_at > b.saved_at
-	)
+		paths.append_array(SaveStore.older(path_of(kind)))
+	for file in DirAccess.get_files_at(folder):
+		if file.match(BEFORE.replace("%d", "*")):
+			paths.append(folder.path_join(file))
+	var out: Array[TownSaveFile] = []
+	# The same save can be here twice, as a replaced one and as one kept for good
+	var seen: Dictionary[float, bool] = {}
+	for file: TownSaveFile in files.values():
+		seen[file.saved_at] = true
+	for path in paths:
+		var file := TownSaveFile.open(path)
+		if file != null and not seen.has(file.saved_at):
+			seen[file.saved_at] = true
+			out.append(file)
+	out.sort_custom(func(a: TownSaveFile, b: TownSaveFile) -> bool: return a.saved_at > b.saved_at)
 	return out
 
 
@@ -88,14 +93,15 @@ func is_auto(file: TownSaveFile) -> bool:
 
 ## Keeps a copy of a file that had to be changed to open it
 func keep_as_it_was(file: TownSaveFile) -> void:
-	var copy := folder.path_join(BEFORE % int(file.saved_at))
+	var copy := folder.path_join(BEFORE % int(file.saved_at * 1000.0))
 	if not FileAccess.file_exists(copy):
-		DirAccess.copy_absolute(file.path, copy)
+		SaveStore.write_text(copy, file.as_text(), TownSaveFile.is_whole)
 
 
-func write(run: TownRun, kind: Kind) -> Error:
-	var text := TownSaveFile.for_run(run).as_text()
-	return SaveStore.write_text(path_of(kind), text, TownSaveFile.is_whole, KEPT[kind])
+func write(file: TownSaveFile, kind: Kind) -> Error:
+	if not FileAccess.file_exists(folder.path_join(NAME_FILE)):
+		rename(name)
+	return SaveStore.write_text(path_of(kind), file.as_text(), TownSaveFile.is_whole, KEPT[kind])
 
 
 func rename(new_name: String) -> Error:

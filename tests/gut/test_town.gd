@@ -6,7 +6,7 @@ extends GutTest
 const TOWN := preload("res://town/content/town.tres")
 const FLAME := preload("res://enchanting/content/enchantments/flaming_blade.tres")
 const MENDING := preload("res://enchanting/content/enchantments/mending.tres")
-const SAVE := "user://test_town_run.tres"
+const SAVE := "user://test_town_run.json"
 const DAYS_TO_WIN := 8
 
 var session: TownSession
@@ -17,7 +17,7 @@ func before_each() -> void:
 
 
 func after_all() -> void:
-	DirAccess.remove_absolute(SAVE)
+	SaveStore.remove(SAVE)
 
 
 func test_only_walking_uses_energy() -> void:
@@ -105,8 +105,9 @@ func test_goods_come_back_in_the_morning() -> void:
 
 func test_saving_keeps_everything() -> void:
 	TownBot.new(session).play(2)
-	assert_eq(TownSaves.write(session.run, SAVE), OK)
-	var loaded := TownSaves.read(SAVE)
+	var text := TownSaveFile.for_run(session.run).as_text()
+	assert_eq(SaveStore.write_text(SAVE, text, TownSaveFile.is_whole), OK)
+	var loaded := TownSaveFile.open(SAVE).to_run(TOWN)
 	assert_not_null(loaded)
 	var again := TownSession.new(TOWN, loaded)
 	assert_eq(loaded.summary(), session.run.summary())
@@ -114,7 +115,9 @@ func test_saving_keeps_everything() -> void:
 	assert_eq(loaded.shapes, session.run.shapes, "shapes are still the game's own")
 	assert_eq(loaded.finished, session.run.finished)
 	assert_eq(loaded.quest_answers, session.run.quest_answers)
-	assert_eq(loaded.last_seen, session.run.last_seen)
+	assert_eq(loaded.last_seen.keys(), session.run.last_seen.keys())
+	for person in loaded.last_seen:
+		assert_almost_eq(loaded.last_seen[person], session.run.last_seen[person], 0.001)
 	assert_gt(loaded.requests.size(), 0)
 	assert_eq(loaded.requests.size(), session.run.requests.size())
 	assert_has(TOWN.stalls, loaded.requests[0].spot, "stalls are still the game's own")
