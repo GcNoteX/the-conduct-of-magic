@@ -42,3 +42,14 @@ static func span_text(minutes: float) -> String:
 static func darkness(now: float) -> float:
 	var hour := fposmod(now, DAY) / HOUR
 	return maxf(smoothstep(18.5, 21.5, hour), 1.0 - smoothstep(5.0, 7.0, hour))
+
+
+## How wide the clock can get in a font, so it can be given that room from the start
+static func widest_text(font: Font, font_size: int) -> float:
+	var out := 0.0
+	for hour in 24:
+		for minute in range(0, 60, int(TICK)):
+			var text := "%d:%02d" % [hour, minute]
+			var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			out = maxf(out, width)
+	return ceilf(out)

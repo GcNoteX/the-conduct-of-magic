@@ -21,6 +21,7 @@ var _calling: Label
 func _ready() -> void:
 	theme_type_variation = CandlelitStyles.PARCHMENT_PANEL
 	custom_minimum_size.x = WIDTH
+	mouse_force_pass_scroll_events = false
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 30)
 	add_child(columns)
@@ -48,6 +49,6 @@ func add_leave_button(text: String) -> void:
 	gap.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	content.add_child(gap)
 	var leave := CandlelitStyles.add_button(
-		content, text, closed.emit, CandlelitStyles.LEAVE_BUTTON
+		content, text, PressGuard.wrap(closed.emit), CandlelitStyles.LEAVE_BUTTON
 	)
 	leave.custom_minimum_size.y = 54

@@ -49,6 +49,13 @@ func route(from: Vector2, to: Vector2) -> TownRoute:
 	return _measured(_straightened(path))
 
 
+## Straight from one point to another, or null if something is in the way
+func straight(from: Vector2, to: Vector2) -> TownRoute:
+	if not can_stand(to) or _minutes_between(from, to) == INF:
+		return null
+	return _measured([from, to])
+
+
 func _cell_of(point: Vector2) -> Vector2i:
 	return Vector2i((point / _terrain.cell).floor())
 

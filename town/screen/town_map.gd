@@ -14,6 +14,12 @@ const SMALL_PLAYER_RADIUS := 22.0
 const CLOSE_ZOOM := 2.2
 ## How long it takes to go between up close and the whole town
 const ZOOM_SECONDS := 0.4
+## Steps of the mouse wheel from up close to the whole town, and how long each takes
+const ZOOM_STEPS := 4
+const STEP_SECONDS := 0.2
+## People fold away into the ground over the last part of the way out
+const PEOPLE_FOLD := 0.78
+const SMALLEST_PERSON := 2.0
 ## Room left around the whole town
 const WHOLE_MARGIN := 24.0
 ## Squares of the grid, as minutes of walking on a road
@@ -45,6 +51,8 @@ var shows_whole := false:
 	set(value):
 		shows_whole = value
 		_start_zooming()
+## Left out while the player walks with the keys, which has no end to show the way to
+var shows_route := true
 
 ## The labels on the screen, which can be clicked too: what each is for, and where it is
 var _labels: Array[Array] = []
@@ -56,6 +64,10 @@ var _is_following := true
 var _player_at := Vector2.ZERO
 ## How far out the view is, from 0 up close to 1 for the whole town
 var _out := 0.0
+## How far out it was before the whole town was shown, to go back to
+var _out_before := 0.0
+## The place on the screen that stays over the same spot while zooming, or INF
+var _zoom_at := Vector2.INF
 var _zooming: Tween
 var _hint: PanelContainer
 var _hint_text: Label
@@ -109,6 +121,38 @@ func map_point(screen_position: Vector2) -> Vector2:
 	return (here - size / 2.0) / zoom() + _view_middle()
 
 
+## Goes some steps of the wheel further out, or closer if `steps` is negative. Whatever is under
+## `at`, a position on the whole screen, stays there. During a walk the player does instead.
+func zoom_by(steps: int, at: Vector2) -> void:
+	var from := 1.0 if shows_whole else _out_before
+	var to := clampf((roundf(from * ZOOM_STEPS) + steps) / ZOOM_STEPS, 0.0, 1.0)
+	if is_equal_approx(from, to):
+		return
+	if to >= 1.0:
+		shows_whole = true
+		return
+	_out_before = to
+	if shows_whole:
+		shows_whole = false
+	if not session.travel.is_walking():
+		_zoom_at = get_global_transform().affine_inverse() * at
+		_is_following = false
+	_zoom_to(to, STEP_SECONDS)
+
+
+## How far out the view is or is going, from 0 up close to just under 1. The whole town doesn't
+## count.
+func zoomed_out() -> float:
+	return _out_before
+
+
+## Starts at a distance, such as the one the player left the map at
+func set_zoomed_out(out: float) -> void:
+	_out_before = clampf(out, 0.0, 1.0 - 1.0 / ZOOM_STEPS)
+	if not shows_whole:
+		_out = _out_before
+
+
 ## Moves the view by a distance on the screen
 func pan(by: Vector2) -> void:
 	_is_following = false
@@ -133,7 +177,7 @@ func thing_at(point: Vector2) -> MapSpot:
 	var best: MapSpot = null
 	var nearest := POINTING / zoom()
 	for quest in _people():
-		var face := quest.position - Vector2(0, PERSON_RADIUS * 1.5 / zoom())
+		var face := quest.position - Vector2(0, _person_radius() * 1.5 / zoom())
 		var gap := point.distance_to(face)
 		if gap < nearest:
 			nearest = gap
@@ -198,17 +242,40 @@ func _labelled() -> Array[MapSpot]:
 	return out
 
 
+## How big the circle around a face is drawn: smaller further out, and nothing for the whole town
+func _person_radius() -> float:
+	var size_now := lerpf(PERSON_RADIUS, SMALL_PLAYER_RADIUS, _out)
+	return size_now * (1.0 - smoothstep(PEOPLE_FOLD, 1.0, _out))
+
+
 func _start_zooming() -> void:
 	point_at(null, "")
+	_zoom_at = Vector2.INF
 	if _out >= 1.0:
 		# The whole town fills the view, so nobody can see it move
 		_looking_at = session.run.position
 	if not shows_whole:
 		follow_player()
+	_zoom_to(1.0 if shows_whole else _out_before, ZOOM_SECONDS)
+
+
+func _zoom_to(out: float, seconds: float) -> void:
 	if _zooming != null:
 		_zooming.kill()
-	_zooming = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-	_zooming.tween_property(self, "_out", 1.0 if shows_whole else 0.0, ZOOM_SECONDS)
+	_zooming = create_tween().set_trans(Tween.TRANS_CUBIC)
+	# A step of the wheel answers at once, and the long way gathers speed first
+	_zooming.set_ease(Tween.EASE_IN_OUT if seconds > STEP_SECONDS else Tween.EASE_OUT)
+	_zooming.tween_method(_set_out, _out, out, seconds)
+
+
+func _set_out(out: float) -> void:
+	if not _zoom_at.is_finite() or _is_following:
+		_out = out
+		return
+	var middle := _zoom_at - size / 2.0
+	var under := middle / zoom() + _view_middle()
+	_out = out
+	_looking_at = under - middle / zoom()
 
 
 func _map_rect() -> Rect2:
@@ -248,7 +315,7 @@ func _draw() -> void:
 			_draw_label(
 				spot, at + Vector2(0, LABEL_DROP * 2.1), SET_UP if is_stall else GO_IN, true
 			)
-	if session.travel.is_walking():
+	if session.travel.is_walking() and shows_route:
 		_draw_route(
 			session.travel.route.ahead(session.travel.walked),
 			session.travel.route,
@@ -259,7 +326,10 @@ func _draw() -> void:
 
 func _draw_people() -> void:
 	# Further down the map is nearer, so it goes on top
-	var people := _people()
+	var person_radius := _person_radius()
+	var people: Array[QuestDefinition] = []
+	if person_radius > SMALLEST_PERSON:
+		people = session.quest_people()
 	people.sort_custom(
 		func(a: QuestDefinition, b: QuestDefinition) -> bool: return a.position.y < b.position.y
 	)
@@ -269,11 +339,11 @@ func _draw_people() -> void:
 		if hovered == quest:
 			edge = CandlelitStyles.BRIGHT_GOLD
 		var tip := to_screen(quest.position)
-		var centre := MapPainter.pin(self, tip, PERSON_RADIUS, quest.person.face, edge)
+		var centre := MapPainter.pin(self, tip, person_radius, quest.person.face, edge)
 		if _shows_prompt(quest):
 			_draw_label(quest, tip + Vector2(0, PROMPT_DROP), TALK, true)
-		if not is_done:
-			_draw_badge(quest, centre + Vector2(PERSON_RADIUS, -PERSON_RADIUS) * 0.8)
+		if not is_done and not shows_whole:
+			_draw_badge(quest, centre + Vector2(person_radius, -person_radius) * 0.8)
 	var radius := lerpf(PLAYER_RADIUS, SMALL_PLAYER_RADIUS, _out)
 	MapPainter.pin(
 		self, to_screen(_player_at), radius, session.town.player_face, CandlelitStyles.GOLD

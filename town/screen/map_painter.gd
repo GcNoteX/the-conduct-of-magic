@@ -59,17 +59,19 @@ static func badge(canvas: CanvasItem, at: Vector2, mark: String, colour: Color) 
 ## A name on a slip of parchment, centred on `at`. Returns the space it takes.
 static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> Rect2:
 	var font := CandlelitStyles.THEME.default_font
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, LABEL_FONT_SIZE)
-	var box := Rect2(at - Vector2(size.x / 2.0 + 10.0, 16.0), Vector2(size.x + 20.0, 32.0))
+	var font_size := roundi(LABEL_FONT_SIZE * Settings.get_text_scale())
+	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
+	var tall := 32.0 * Settings.get_text_scale()
+	var box := Rect2(at - Vector2(size.x / 2.0 + 10.0, 16.0), Vector2(size.x + 20.0, tall))
 	canvas.draw_rect(box.grow(2.0), CandlelitStyles.INK)
 	canvas.draw_rect(box, CandlelitStyles.BRIGHT_GOLD if lit else CandlelitStyles.PARCHMENT)
 	canvas.draw_string(
 		font,
-		Vector2(box.position.x + 10.0, at.y + 7.0),
+		Vector2(box.position.x + 10.0, box.get_center().y + font_size / 3.0),
 		text,
 		HORIZONTAL_ALIGNMENT_LEFT,
 		-1,
-		LABEL_FONT_SIZE,
+		font_size,
 		CandlelitStyles.INK
 	)
 	return box.grow(2.0)

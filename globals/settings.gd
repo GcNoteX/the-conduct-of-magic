@@ -24,6 +24,8 @@ const KEY_FULLSCREEN := "fullscreen"
 const DEFAULT_SIZE_KEY := &""
 
 var save_path: String = SAVE_PATH
+## How the town's screen is laid out and controlled
+var interface := InterfacePreferences.new()
 
 var _volumes: Dictionary[StringName, float] = {}
 var _text_scale: float = DEFAULT_TEXT_SCALE
@@ -41,6 +43,7 @@ func _ready() -> void:
 	register_theme(ThemeDB.get_default_theme())
 	register_theme(ThemeDB.get_project_theme())
 	load_settings()
+	interface.changed.connect(_save_and_notify)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -142,6 +145,7 @@ func load_settings() -> void:
 		TEXT_SCALES.back()
 	)
 	_fullscreen = bool(config.get_value(SECTION_DISPLAY, KEY_FULLSCREEN, false))
+	interface.read(config)
 	for bus in BUSES:
 		_apply_volume(bus)
 	_apply_text_scale()
@@ -155,6 +159,7 @@ func save_settings() -> void:
 		config.set_value(SECTION_AUDIO, bus, get_volume(bus))
 	config.set_value(SECTION_DISPLAY, KEY_TEXT_SCALE, _text_scale)
 	config.set_value(SECTION_DISPLAY, KEY_FULLSCREEN, _fullscreen)
+	interface.write(config)
 	var err := config.save(save_path)
 	if err != OK:
 		push_warning("Couldn't save settings to %s: %s" % [save_path, error_string(err)])

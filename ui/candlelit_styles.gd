@@ -26,6 +26,10 @@ const GOLD_BUTTON := &"GoldButton"
 const LEAVE_BUTTON := &"LeaveButton"
 ## A dark button on parchment
 const INK_BUTTON := &"InkButton"
+## A small switch or sorting button
+const SMALL_BUTTON := &"SmallButton"
+## A button that looks like a slip of paper, for parchment
+const SLIP_BUTTON := &"SlipButton"
 
 const NIGHT := Color("0b0711")
 const DUSK := Color("1d1230")

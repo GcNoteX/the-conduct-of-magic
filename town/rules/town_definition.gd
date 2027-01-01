@@ -19,6 +19,14 @@ extends Resource
 @export var player_face: Texture2D
 
 
+## What the house that wins the game costs, or 0 if there is none
+func house_price() -> int:
+	var out := 0
+	for place in places:
+		out = maxi(out, place.house_price)
+	return out
+
+
 ## What an item usually sells for at a stall
 func worth_of(carried: CarriedGoods) -> int:
 	var out := carried.goods.worth
