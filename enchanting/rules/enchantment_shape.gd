@@ -1,3 +1,4 @@
+@tool
 class_name EnchantmentShape
 extends Resource
 
@@ -10,7 +11,7 @@ const TURNS := 12
 ## What it does to an item, in a few words
 @export var summary: String = ""
 @export var cells: Array[Vector2i] = []
-## The type each cell needs, in the same order
+## The type each cell needs, in the same order. An empty one takes any type.
 @export var types: Array[NodeType] = []
 ## Pairs of cells, by their place in `cells`
 @export var links: Array[Vector2i] = []
@@ -36,3 +37,8 @@ func turned(turn: int) -> Array[Vector2i]:
 	for cell in cells:
 		out.append(Hex.rotate(Vector2i(cell.y, cell.x) if turn >= 6 else cell, turn % 6))
 	return out
+
+
+## Whether a node of `type` will do for the cell at `index`
+func accepts(index: int, type: NodeType) -> bool:
+	return type != null and (types[index] == null or types[index] == type)

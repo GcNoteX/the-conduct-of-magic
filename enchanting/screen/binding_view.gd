@@ -90,7 +90,7 @@ func _draw() -> void:
 	var taken := board.claimed()
 	taken.merge(board.threads)
 	for p in board.placed:
-		painter.enchantment(p, _ease_out(_growing.get(p, 1.0)), taken)
+		painter.enchantment(p, _ease_out(_growing.get(p, 1.0)), taken, board.binding.nodes)
 	for cell in board.wrong_nodes:
 		draw_arc(
 			painter.place(Binding.to_point(cell)),

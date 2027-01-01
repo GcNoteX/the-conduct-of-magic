@@ -1,3 +1,4 @@
+@tool
 class_name EnchantmentPainter
 extends RefCounted
 
@@ -8,6 +9,15 @@ extends RefCounted
 const ENDING_TURNS: Array[int] = [0, 60, -60, 120, -120]
 ## The room left for the node in the middle of the ending's art
 const ENDING_START := 0.13
+## Stands in for the tile of a node that can be any type, until it lies on a real one
+const ANY_TILE: PackedVector2Array = [
+	Vector2(0.16, 0),
+	Vector2(0.08, 0.139),
+	Vector2(-0.08, 0.139),
+	Vector2(-0.16, 0),
+	Vector2(-0.08, -0.139),
+	Vector2(0.08, -0.139),
+]
 
 var canvas: CanvasItem
 var middle := Vector2.ZERO
@@ -75,12 +85,19 @@ func well(cells: PackedVector2Array, colour: Color) -> void:
 
 
 ## Draws a finished enchantment. `grown` runs from 0 to 1 as it wakes up. `taken` holds threads
-## that endings should turn away from.
+## that endings should turn away from. `nodes` is the binding it lies on, which settles the cells
+## that take any type.
 func enchantment(
-	p: PlacedEnchantment, grown: float = 1.0, taken: Dictionary[Vector4i, bool] = {}
+	p: PlacedEnchantment,
+	grown: float = 1.0,
+	taken: Dictionary[Vector4i, bool] = {},
+	nodes: Dictionary[Vector2i, NodeType] = {}
 ) -> void:
 	var shape := p.shape
 	var cells := p.cells()
+	var types: Array[NodeType] = []
+	for i in cells.size():
+		types.append(nodes.get(cells[i]) if shape.types[i] == null else shape.types[i])
 	var late := maxf(0.001, (grown - 0.35) / 0.65)
 	var lines: Array[Dictionary] = []
 	for link in shape.links:
@@ -100,9 +117,7 @@ func enchantment(
 	var frames: Array[Dictionary] = []
 	for i in cells.size():
 		var at := Transform2D(0.0, Vector2.ONE * grown, 0.0, Binding.to_point(cells[i]))
-		frames.append(
-			{art = shape.frame_art[shape.types[i]], at = at, squash = Vector2.ONE, w = grown}
-		)
+		frames.append({art = _frame(shape, types[i]), at = at, squash = Vector2.ONE, w = grown})
 	# A soft glow first, then the coloured lines, then their bright middles
 	_pass(lines + frames, 4.5, Color(shape.colour, 0.10 * grown))
 	_pass(lines + frames, 2.6, Color(shape.colour, 0.16 * grown))
@@ -110,13 +125,32 @@ func enchantment(
 	_pass(lines, 0.5, shape.glow)
 	for i in cells.size():
 		var at := Transform2D(0.0, Vector2.ONE * minf(1.0, grown), 0.0, Binding.to_point(cells[i]))
-		_fill(shape.types[i].backing, at, CandlelitStyles.NIGHT)
+		_fill(types[i].backing if types[i] else ANY_TILE, at, CandlelitStyles.NIGHT)
 	_pass(frames, 1.1, shape.colour)
 	_pass(frames, 0.5, shape.glow)
 	for i in cells.size():
 		var at := Transform2D(0.0, Binding.to_point(cells[i]))
-		_art(shape.types[i].rune, at, 1.0, 0.05, shape.types[i].colour)
-		_art(shape.types[i].rune, at, 1.0, 0.022, shape.types[i].glow)
+		if types[i] == null:
+			any_mark(cells[i], shape.glow)
+			continue
+		_art(types[i].rune, at, 1.0, 0.05, types[i].colour)
+		_art(types[i].rune, at, 1.0, 0.022, types[i].glow)
+
+
+## The mark of a node that can be any type: a small open ring
+func any_mark(cell: Vector2i, colour: Color) -> void:
+	var at := place(Binding.to_point(cell))
+	canvas.draw_arc(at, 0.055 * unit, 0.0, TAU, 24, colour, maxf(0.022 * unit, 1.0), true)
+
+
+## The ornament around a node, or the nearest thing if it has none for that type
+func _frame(shape: EnchantmentShape, type: NodeType) -> StrokeArt:
+	if shape.frame_art.has(type):
+		return shape.frame_art[type]
+	for other in shape.frame_art:
+		if other.id == &"plain":
+			return shape.frame_art[other]
+	return StrokeArt.new() if shape.frame_art.is_empty() else shape.frame_art.values()[0]
 
 
 func _pass(parts: Array[Dictionary], thickness: float, colour: Color) -> void:
