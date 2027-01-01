@@ -1,7 +1,9 @@
+@tool
 extends Node
 ## Settings: owns the player's preferences (volume per audio bus, music, text size and fullscreen),
 ## applies them to the engine and keeps them in user://settings.cfg. They are not part of a run's
-## save data, so they carry across every run.
+## save data, so they carry across every run. It also runs in the editor, for the tools that show
+## parts of the game there, but then it only has the defaults and changes nothing.
 
 signal changed
 
@@ -70,6 +72,9 @@ var _focus_fade: Tween
 
 
 func _ready() -> void:
+	if Engine.is_editor_hint():
+		set_process_unhandled_input(false)
+		return
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_base_fallback_size = ThemeDB.fallback_font_size
 	register_theme(ThemeDB.get_default_theme())
@@ -139,7 +144,7 @@ func set_choice(choice: String, value: Variant) -> void:
 ## Lets the text size setting scale a theme that isn't the project theme, such as a scene's own.
 ## The theme's font sizes as they are now are taken as its normal size.
 func register_theme(theme: Theme) -> void:
-	if theme == null or theme in _base_sizes:
+	if theme == null or theme in _base_sizes or Engine.is_editor_hint():
 		return
 	var sizes: Dictionary[StringName, int] = {}
 	if theme.has_default_font_size():
@@ -212,6 +217,8 @@ func load_settings() -> void:
 
 
 func save_settings() -> void:
+	if Engine.is_editor_hint():
+		return
 	var config := ConfigFile.new()
 	for bus in BUSES:
 		config.set_value(SECTION_AUDIO, bus, get_volume(bus))
