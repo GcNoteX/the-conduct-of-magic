@@ -30,12 +30,15 @@ var _design_box: VBoxContainer
 var _enchant_button: Button
 var _outcome: Label
 var _refresh_queued := false
+var _sounds := EnchantingSounds.new()
 
 
 func _ready() -> void:
 	theme = CandlelitStyles.THEME
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
+	add_child(_sounds)
+	enchanted.connect(_sounds.play_enchanted.unbind(1))
 
 
 ## Starts on an item, or goes back to it: `new_board` may already have things drawn on it.
@@ -55,6 +58,7 @@ func open(
 	_designs = designs.filter(func(d: EnchantingDesign) -> bool: return d.essence == board.essence)
 	board.changed.connect(_queue_refresh)
 	board.announced.connect(_say)
+	_sounds.watch(board)
 	_title.text = title
 	_brief.text = brief
 	_brief.visible = not brief.is_empty()

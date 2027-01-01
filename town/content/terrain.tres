@@ -2,24 +2,34 @@
 
 [ext_resource type="Script" path="res://town/rules/terrain_area.gd" id="1_p6bi7"]
 [ext_resource type="Script" path="res://town/rules/map_terrain.gd" id="2_sesny"]
+[ext_resource type="Resource" path="res://audio/effects/step_grass.tres" id="step_grass"]
+[ext_resource type="Resource" path="res://audio/effects/step_dirt.tres" id="step_dirt"]
+[ext_resource type="Resource" path="res://audio/effects/step_stone.tres" id="step_stone"]
+[ext_resource type="Resource" path="res://audio/effects/step_leaves.tres" id="step_leaves"]
+[ext_resource type="Resource" path="res://audio/effects/step_rock.tres" id="step_rock"]
+[ext_resource type="Resource" path="res://audio/effects/step_wood.tres" id="step_wood"]
+[ext_resource type="Resource" path="res://audio/effects/step_water.tres" id="step_water"]
 
 [sub_resource type="Resource" id="Resource_61lyj"]
 script = ExtResource("1_p6bi7")
 display_name = "Town"
 points = PackedVector2Array(440, 860, 520, 640, 720, 520, 960, 500, 1190, 600, 1290, 790, 1250, 960, 1090, 1100, 850, 1160, 620, 1110, 480, 1000)
 slowness = 1.15
+footsteps = ExtResource("step_stone")
 
 [sub_resource type="Resource" id="Resource_cd3i3"]
 script = ExtResource("1_p6bi7")
 display_name = "Forest"
 points = PackedVector2Array(1430, 1240, 1620, 1130, 1850, 1120, 2010, 1260, 2020, 1480, 1900, 1610, 1680, 1650, 1480, 1580, 1390, 1420)
 slowness = 2.5
+footsteps = ExtResource("step_leaves")
 
 [sub_resource type="Resource" id="Resource_uox62"]
 script = ExtResource("1_p6bi7")
 display_name = "Mountains"
 points = PackedVector2Array(1560, 60, 2080, 60, 2080, 420, 1900, 440, 1600, 330)
 slowness = 3.5
+footsteps = ExtResource("step_rock")
 
 [sub_resource type="Resource" id="Resource_ttv7o"]
 script = ExtResource("1_p6bi7")
@@ -44,6 +54,7 @@ shape = 1
 points = PackedVector2Array(1010, 1320, 1210, 1345)
 width = 44.0
 slowness = 6.0
+footsteps = ExtResource("step_water")
 
 [sub_resource type="Resource" id="Resource_nvfs1"]
 script = ExtResource("1_p6bi7")
@@ -51,6 +62,7 @@ display_name = "North-west road"
 shape = 1
 points = PackedVector2Array(-40, 250, 260, 360, 520, 560, 700, 700, 850, 850)
 width = 46.0
+footsteps = ExtResource("step_dirt")
 
 [sub_resource type="Resource" id="Resource_3dm3j"]
 script = ExtResource("1_p6bi7")
@@ -58,6 +70,7 @@ display_name = "North-east road"
 shape = 1
 points = PackedVector2Array(850, 850, 1050, 640, 1270, 480, 1500, 250, 1560, -40)
 width = 46.0
+footsteps = ExtResource("step_dirt")
 
 [sub_resource type="Resource" id="Resource_5x55b"]
 script = ExtResource("1_p6bi7")
@@ -65,6 +78,7 @@ display_name = "South-west road"
 shape = 1
 points = PackedVector2Array(850, 850, 700, 1040, 560, 1240, 380, 1480, 300, 1840)
 width = 46.0
+footsteps = ExtResource("step_dirt")
 
 [sub_resource type="Resource" id="Resource_idnxk"]
 script = ExtResource("1_p6bi7")
@@ -72,6 +86,7 @@ display_name = "Road to the bridge"
 shape = 1
 points = PackedVector2Array(850, 850, 1050, 960, 1215, 1025)
 width = 46.0
+footsteps = ExtResource("step_dirt")
 
 [sub_resource type="Resource" id="Resource_e707b"]
 script = ExtResource("1_p6bi7")
@@ -79,6 +94,7 @@ display_name = "Forest road"
 shape = 1
 points = PackedVector2Array(1380, 1130, 1480, 1230, 1600, 1330)
 width = 46.0
+footsteps = ExtResource("step_dirt")
 
 [sub_resource type="Resource" id="Resource_nvy3r"]
 script = ExtResource("1_p6bi7")
@@ -87,7 +103,9 @@ shape = 1
 points = PackedVector2Array(1215, 1025, 1380, 1130)
 width = 50.0
 needs_finished = &"bridge"
+footsteps = ExtResource("step_wood")
 
 [resource]
 script = ExtResource("2_sesny")
+open_footsteps = ExtResource("step_grass")
 areas = Array[ExtResource("1_p6bi7")]([SubResource("Resource_61lyj"), SubResource("Resource_cd3i3"), SubResource("Resource_uox62"), SubResource("Resource_ttv7o"), SubResource("Resource_mlw1s"), SubResource("Resource_n4t1k"), SubResource("Resource_nvfs1"), SubResource("Resource_3dm3j"), SubResource("Resource_5x55b"), SubResource("Resource_idnxk"), SubResource("Resource_e707b"), SubResource("Resource_nvy3r")])

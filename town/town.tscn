@@ -11,6 +11,13 @@
 [ext_resource type="Resource" path="res://audio/music/the_bards_tale.tres" id="9_3sdvu"]
 
 [ext_resource type="Texture2D" path="res://town/art/stall_table.webp" id="10_table"]
+[ext_resource type="Script" path="res://town/screen/town_sounds.gd" id="11_sounds"]
+[ext_resource type="Script" path="res://audio/ambience_layer.gd" id="12_layer"]
+[ext_resource type="Resource" path="res://town/content/ambience/birds.tres" id="13_birds"]
+[ext_resource type="Resource" path="res://town/content/ambience/crickets.tres" id="14_crickets"]
+[ext_resource type="Resource" path="res://town/content/ambience/market.tres" id="15_market"]
+[ext_resource type="Resource" path="res://town/content/ambience/river.tres" id="16_river"]
+[ext_resource type="Resource" path="res://town/content/ambience/forest.tres" id="17_forest"]
 
 [node name="Town" type="Control" unique_id=517544662]
 layout_mode = 3
@@ -26,3 +33,7 @@ stall_table = ExtResource("10_table")
 [node name="Music" type="Node" parent="." unique_id=1239070230]
 script = ExtResource("3_t2wja")
 tracks = Array[ExtResource("4_vks3s")]([ExtResource("5_homyl"), ExtResource("6_xhqul"), ExtResource("7_3ebf0"), ExtResource("8_4tqqc"), ExtResource("9_3sdvu")])
+
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("11_sounds")
+places = Array[ExtResource("12_layer")]([ExtResource("13_birds"), ExtResource("14_crickets"), ExtResource("15_market"), ExtResource("16_river"), ExtResource("17_forest")])

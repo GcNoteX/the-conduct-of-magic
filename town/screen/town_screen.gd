@@ -58,6 +58,7 @@ var _enchanted_item: CarriedGoods
 var _refresh_queued := false
 
 @onready var _music: MusicPlaylist = $Music
+@onready var _sounds: TownSounds = $Sounds
 
 
 func _ready() -> void:
@@ -85,6 +86,7 @@ func start(run: TownRun) -> void:
 	_map.show_session(session)
 	_sidebar.show_session(session)
 	_status.show_session(session)
+	_sounds.show_session(session)
 
 
 func _process(delta: float) -> void:
@@ -434,6 +436,12 @@ func _build_ui() -> void:
 	_rest_panel.closed.connect(_on_rest_closed)
 	_enchanting.enchanted.connect(_on_enchanted)
 	_enchanting.put_away.connect(_close_enchanting)
+	_sounds.watch(
+		[_place_panel, _quest_panel, _rest_panel, _notice, _sidebar],
+		_rest_panel,
+		_stall,
+		_enchanting
+	)
 	_lay_out()
 
 
@@ -464,11 +472,9 @@ func _build_switches() -> void:
 	_song_button = CandlelitStyles.add_button(row, "Next song", _music.skip)
 	_music.track_changed.connect(_on_track_changed)
 	_on_track_changed(_music.current())
-	var music_button := CandlelitStyles.add_button(
-		row, "Music", func() -> void: _music.set_on(not _music.is_on())
-	)
+	var music_button := CandlelitStyles.add_button(row, "Music", _music.toggle)
 	music_button.toggle_mode = true
-	music_button.set_pressed_no_signal(true)
+	music_button.set_pressed_no_signal(_music.is_on())
 	_whole_button = CandlelitStyles.add_button(
 		row, "Whole map", func() -> void: _show_whole(not _map.shows_whole)
 	)

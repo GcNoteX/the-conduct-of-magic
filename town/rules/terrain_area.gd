@@ -15,6 +15,8 @@ enum Shape { PATCH, STRIP }
 @export var slowness: float = 1.0
 ## Only walkable once this is finished (see QuestChoice.marks); empty means always
 @export var needs_finished: StringName = &""
+## What walking here sounds like; empty means the same as on open ground
+@export var footsteps: SoundEffect
 
 
 func covers(point: Vector2) -> bool:

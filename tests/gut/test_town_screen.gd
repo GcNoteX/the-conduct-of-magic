@@ -141,6 +141,7 @@ func test_the_grid_stays_as_it_was_set() -> void:
 func test_music_goes_on_to_the_next_song() -> void:
 	var screen := _open_screen()
 	var music := screen._music
+	music.set_on(true)
 	assert_eq(music.tracks.size(), 5)
 	for track in music.tracks:
 		assert_not_null(track.stream, track.title)
