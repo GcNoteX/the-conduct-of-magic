@@ -50,6 +50,17 @@ func start(order: EnchantingWish) -> void:
 	)
 
 
+## Esc leaves the list. While an item is open, the enchanting screen hears it first.
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event.is_action_pressed(&"ui_cancel") and not _screen.visible:
+		get_viewport().set_input_as_handled()
+		_leave()
+
+
+func _leave() -> void:
+	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
 func _on_enchanted(design: EnchantingDesign) -> void:
 	if not _designs.any(func(d: EnchantingDesign) -> bool: return d.same_result(design)):
 		_designs.append(design)
@@ -74,9 +85,7 @@ func _show_list(news: String) -> void:
 	_list.add_child(_result)
 	for order in orders:
 		_add_button(_title_of(order) + ("  (done)" if _done.has(order) else ""), start.bind(order))
-	var back := _add_button(
-		"Back to the main menu", get_tree().change_scene_to_file.bind(MAIN_MENU_SCENE)
-	)
+	var back := _add_button("Back to the main menu", _leave)
 	back.theme_type_variation = CandlelitStyles.LEAVE_BUTTON
 
 
