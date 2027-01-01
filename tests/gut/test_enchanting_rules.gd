@@ -38,10 +38,11 @@ func _rows_that_work(
 ) -> Array[String]:
 	var out: Array[String] = []
 	var bench: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(BENCH))
+	var wish := _wish(wanted)
 	for letters: String in bench:
 		if letters.length() > length:
 			continue
-		if DesignSolver.solve_row(essence, wanted, _row(letters)) != null:
+		if DesignSolver.solve_row(essence, wish, _row(letters)) != null:
 			out.append(letters)
 	out.sort()
 	return out
@@ -156,7 +157,7 @@ func test_a_solved_design_fits_its_own_binding() -> void:
 	var stock: Dictionary[ReagentDefinition, int] = {
 		_reagents["R"]: 2, _reagents["S"]: 1, _reagents["A"]: 1
 	}
-	var design := DesignSolver.solve(_steel, [_temper, _ward], stock)
+	var design := DesignSolver.solve(_steel, _wish([_temper, _ward]), stock)
 	assert_not_null(design)
 	assert_eq(design.shapes().size(), 2)
 	var nodes := Binding.grown(_steel, design.reagents).nodes
@@ -165,3 +166,9 @@ func test_a_solved_design_fits_its_own_binding() -> void:
 	var cost := design.cost()
 	for reagent in cost:
 		assert_lte(cost[reagent], stock.get(reagent, 0))
+
+
+func _wish(wanted: Array[EnchantmentShape]) -> EnchantingWish:
+	var out := EnchantingWish.new()
+	out.wanted = wanted
+	return out

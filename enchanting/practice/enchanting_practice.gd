@@ -7,15 +7,15 @@ extends Control
 const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 const PLENTY := 20
 
-@export var orders: Array[PracticeOrder] = []
+@export var orders: Array[EnchantingWish] = []
 @export var reagents: Array[ReagentDefinition] = []
 
 var _screen: EnchantingScreen
 var _list: VBoxContainer
 var _result: Label
-var _current: PracticeOrder
+var _current: EnchantingWish
 var _designs: Array[EnchantingDesign] = []
-var _done: Dictionary[PracticeOrder, bool] = {}
+var _done: Dictionary[EnchantingWish, bool] = {}
 
 
 func _ready() -> void:
@@ -38,7 +38,7 @@ func _ready() -> void:
 	_show_list("")
 
 
-func start(order: PracticeOrder) -> void:
+func start(order: EnchantingWish) -> void:
 	_current = order
 	var stock: Dictionary[ReagentDefinition, int] = {}
 	for reagent in reagents:
@@ -46,7 +46,7 @@ func start(order: PracticeOrder) -> void:
 	var board := EnchantingBoard.new(order.essence, order.wanted)
 	_screen.show()
 	_screen.open(
-		order.essence.display_name, "To make: %s." % order.describe_wanted(), board, stock, _designs
+		order.essence.display_name, "To make: %s." % order.describe(), board, stock, _designs
 	)
 
 
@@ -73,7 +73,7 @@ func _show_list(news: String) -> void:
 	_result.text = news if news else "Reagents are free here. Pick something to make."
 	_list.add_child(_result)
 	for order in orders:
-		_add_button(order.describe() + ("  (done)" if _done.has(order) else ""), start.bind(order))
+		_add_button(_title_of(order) + ("  (done)" if _done.has(order) else ""), start.bind(order))
 	var back := _add_button(
 		"Back to the main menu", get_tree().change_scene_to_file.bind(MAIN_MENU_SCENE)
 	)
@@ -88,3 +88,7 @@ func _add_button(text: String, action: Callable) -> Button:
 	button.pressed.connect(action)
 	_list.add_child(button)
 	return button
+
+
+func _title_of(order: EnchantingWish) -> String:
+	return "%s: %s" % [order.essence.display_name, order.describe()]

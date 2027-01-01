@@ -1,11 +1,11 @@
-class_name PracticeOrder
+class_name EnchantingWish
 extends Resource
 
-## One thing to try on the practice screen: an essence, what to put on it, and whether it has to
-## come out Heated
+## What somebody wants done to an item: enchantments, and whether it has to come out Heated
 
 enum Heat { ANY, HEATED, NOT_HEATED }
 
+## What the item has to be made of, or null if the item is already settled
 @export var essence: EssenceDefinition
 @export var wanted: Array[EnchantmentShape] = []
 @export var heat: Heat = Heat.ANY
@@ -13,6 +13,10 @@ enum Heat { ANY, HEATED, NOT_HEATED }
 
 ## What's wrong with a design, or "" if it is what was asked for
 func problem_with(design: EnchantingDesign) -> String:
+	if design == null:
+		return "It isn’t enchanted."
+	if essence != null and design.essence != essence:
+		return "It isn’t %s." % essence.display_name.to_lower()
 	var have := design.shapes()
 	for shape in wanted:
 		if shape not in have:
@@ -25,10 +29,6 @@ func problem_with(design: EnchantingDesign) -> String:
 
 
 func describe() -> String:
-	return "%s: %s" % [essence.display_name, describe_wanted()]
-
-
-func describe_wanted() -> String:
 	var names: PackedStringArray = []
 	for shape in wanted:
 		names.append(shape.display_name)

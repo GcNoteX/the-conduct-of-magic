@@ -12,14 +12,12 @@ func before_each() -> void:
 	add_child_autofree(practice)
 
 
-func test_every_order_without_a_heat_rule_can_be_solved() -> void:
+func test_every_order_can_be_made() -> void:
 	for order in practice.orders:
-		if order.heat != PracticeOrder.Heat.ANY:
-			continue
 		var stock: Dictionary[ReagentDefinition, int] = {}
 		for reagent in practice.reagents:
 			stock[reagent] = 3
-		var design := DesignSolver.solve(order.essence, order.wanted, stock)
+		var design := DesignSolver.solve(order.essence, order, stock)
 		assert_not_null(design, order.describe())
 		if design != null:
 			assert_eq(order.problem_with(design), "", order.describe())
@@ -28,6 +26,7 @@ func test_every_order_without_a_heat_rule_can_be_solved() -> void:
 func test_says_what_is_missing() -> void:
 	var order := practice.orders[1]
 	var design := EnchantingDesign.new()
+	design.essence = order.essence
 	assert_string_contains(order.problem_with(design), "missing")
 
 
