@@ -29,6 +29,8 @@ static func use_default_settings() -> void:
 	Settings.interface.read(ConfigFile.new())
 	Settings.interface.changed.emit()
 	Settings.set_text_scale(1.0)
+	# The first-time guide would be over whatever is being looked at
+	EnchantingOptions.set_guide_seen(true)
 
 
 ## Puts the settings back as the player has them
