@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ReagentDefinition" format=3]
+
+[ext_resource type="Resource" path="res://enchanting/content/node_types/plain.tres" id="1_qrdh2"]
+[ext_resource type="Script" path="res://enchanting/rules/stretch_growth.gd" id="2_2y7an"]
+[ext_resource type="Texture2D" path="res://enchanting/art/amber.png" id="3_csx1h"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="4_homs7"]
+
+[sub_resource type="Resource" id="Resource_c1q1i"]
+script = ExtResource("2_2y7an")
+plain = ExtResource("1_qrdh2")
+
+[resource]
+script = ExtResource("4_homs7")
+id = &"amber"
+display_name = "Amber"
+summary = "Stretches left and right"
+icon = ExtResource("3_csx1h")
+colour = Color(1, 0.7058824, 0.23921569, 1)
+growth = SubResource("Resource_c1q1i")

@@ -7,6 +7,7 @@ extends Control
 ## back to the project theme, which defines the same type variations
 const FALLBACK_THEME_PATH := "res://counter/counter_theme.tres"
 const BACKGROUND_ART := preload("res://art/title/title_background.png")
+const PRACTICE_SCENE := "res://enchanting/practice/enchanting_practice.tscn"
 const LOGO_ART := preload("res://art/title/title_logo.png")
 ## The pixel art is drawn small and shown this many times larger, as crisp squares
 const LOGO_SCALE := 5
@@ -79,6 +80,7 @@ func _build_ui() -> void:
 	_save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(_save_label)
 	_button(box, "New game", _on_new_game)
+	_button(box, "Enchanting practice", get_tree().change_scene_to_file.bind(PRACTICE_SCENE))
 	_settings_button = _button(box, "Settings", func() -> void: SettingsOverlay.open(self))
 	_button(box, "Quit", get_tree().quit)
 	_status_label = Label.new()

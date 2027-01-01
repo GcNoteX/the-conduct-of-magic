@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="NodeType" format=3]
+
+[ext_resource type="Script" path="res://enchanting/rules/stroke_art.gd" id="1_fv83n"]
+[ext_resource type="Script" path="res://enchanting/rules/node_type.gd" id="2_0dms2"]
+
+[sub_resource type="Resource" id="Resource_8oebr"]
+script = ExtResource("1_fv83n")
+strokes = Array[PackedVector2Array]([PackedVector2Array(-0.056, 0.072, 0, -0.058, 0.056, 0.072), PackedVector2Array(-0.022, 0.072, 0, 0.019, 0.022, 0.072), PackedVector2Array(0.025, -0.002, 0.06, -0.038)])
+widths = PackedFloat32Array(1, 1, 1)
+
+[resource]
+script = ExtResource("2_0dms2")
+id = &"fire"
+display_name = "Fire"
+colour = Color(1, 0.2509804, 0.1882353, 1)
+glow = Color(1, 0.8862745, 0.8392157, 1)
+tile = PackedVector2Array(-0.122, 0.105, -0.152, 0.053, -0.03, -0.158, 0.03, -0.158, 0.152, 0.053, 0.122, 0.105)
+backing = PackedVector2Array(-0.133, 0.125, -0.175, 0.053, -0.042, -0.178, 0.042, -0.178, 0.175, 0.053, 0.133, 0.125)
+rune = SubResource("Resource_8oebr")

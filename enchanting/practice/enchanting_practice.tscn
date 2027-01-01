@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://enchanting/practice/enchanting_practice.gd" id="1_lf6el"]
+[ext_resource type="Script" path="res://enchanting/practice/practice_order.gd" id="2_6t8dn"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/iron.tres" id="3_mfbt6"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="4_52dif"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="5_7rdqe"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_ig30v"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="7_vfovp"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="8_bfk3q"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="9_x62tk"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/ice.tres" id="10_lm4ja"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="11_7hy0e"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="12_jh1qp"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="13_whn0h"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/moonstone.tres" id="14_0wx5q"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/amber.tres" id="15_5uf57"]
+
+[sub_resource type="Resource" id="Resource_slfic"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("3_mfbt6")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("5_7rdqe")])
+
+[sub_resource type="Resource" id="Resource_1b2f5"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("3_mfbt6")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("5_7rdqe"), ExtResource("6_ig30v")])
+
+[sub_resource type="Resource" id="Resource_k3aiu"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("3_mfbt6")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("6_ig30v"), ExtResource("7_vfovp")])
+
+[sub_resource type="Resource" id="Resource_tjwh3"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("8_bfk3q")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("5_7rdqe"), ExtResource("6_ig30v"), ExtResource("7_vfovp")])
+heat = 2
+
+[sub_resource type="Resource" id="Resource_on53n"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("8_bfk3q")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("9_x62tk")])
+heat = 1
+
+[sub_resource type="Resource" id="Resource_hnnj8"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("8_bfk3q")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("5_7rdqe"), ExtResource("6_ig30v"), ExtResource("7_vfovp"), ExtResource("9_x62tk")])
+heat = 2
+
+[sub_resource type="Resource" id="Resource_xeilw"]
+script = ExtResource("2_6t8dn")
+essence = ExtResource("10_lm4ja")
+wanted = Array[ExtResource("4_52dif")]([ExtResource("5_7rdqe"), ExtResource("6_ig30v")])
+
+[node name="EnchantingPractice" type="Control" unique_id=716452450]
+layout_mode = 3
+anchors_preset = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_lf6el")
+orders = Array[ExtResource("2_6t8dn")]([SubResource("Resource_slfic"), SubResource("Resource_1b2f5"), SubResource("Resource_k3aiu"), SubResource("Resource_tjwh3"), SubResource("Resource_on53n"), SubResource("Resource_hnnj8"), SubResource("Resource_xeilw")])
+reagents = Array[ExtResource("11_7hy0e")]([ExtResource("12_jh1qp"), ExtResource("13_whn0h"), ExtResource("14_0wx5q"), ExtResource("15_5uf57")])

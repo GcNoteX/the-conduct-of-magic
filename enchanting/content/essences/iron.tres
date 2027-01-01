@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="EssenceDefinition" format=3]
+
+[ext_resource type="Script" path="res://enchanting/rules/essence_rule.gd" id="1_ed64t"]
+[ext_resource type="Script" path="res://enchanting/rules/essence_definition.gd" id="2_qjlvx"]
+[ext_resource type="Script" path="res://enchanting/rules/trait_rule.gd" id="3_dtkhv"]
+
+[resource]
+script = ExtResource("2_qjlvx")
+id = &"iron"
+display_name = "Iron"
+summary = "Iron takes up to 2 reagents and has no special rule."

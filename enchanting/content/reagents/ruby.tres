@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ReagentDefinition" format=3]
+
+[ext_resource type="Resource" path="res://enchanting/content/node_types/fire.tres" id="1_x3hu3"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/plain.tres" id="2_wxm1x"]
+[ext_resource type="Script" path="res://enchanting/rules/gap_growth.gd" id="3_j1oi1"]
+[ext_resource type="Texture2D" path="res://enchanting/art/ruby.png" id="4_i55sn"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="5_ahep0"]
+
+[sub_resource type="Resource" id="Resource_fj0ow"]
+script = ExtResource("3_j1oi1")
+element = ExtResource("1_x3hu3")
+plain = ExtResource("2_wxm1x")
+
+[resource]
+script = ExtResource("5_ahep0")
+id = &"ruby"
+display_name = "Ruby"
+summary = "Fire in the gaps"
+icon = ExtResource("4_i55sn")
+colour = Color(1, 0.3529412, 0.3019608, 1)
+growth = SubResource("Resource_fj0ow")

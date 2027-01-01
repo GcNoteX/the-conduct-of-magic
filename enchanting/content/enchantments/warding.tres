@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="EnchantmentShape" format=3]
+
+[ext_resource type="Script" path="res://enchanting/rules/stroke_art.gd" id="1_x4h2m"]
+[ext_resource type="Script" path="res://enchanting/rules/node_type.gd" id="2_wiuq1"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/fire.tres" id="3_v02b2"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/water.tres" id="4_n4uce"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/plain.tres" id="5_cipeq"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="6_x8usc"]
+
+[sub_resource type="Resource" id="Resource_lglik"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.16, 0, 0.4, 0), PackedVector2Array(0.28, 0.2, 0.4, 0.2, 0.4, -0.2, 0.28, -0.2), PackedVector2Array(0.51, 0.1, 0.51, -0.1)])
+widths = PackedFloat32Array(0.046, 0.046, 0.03)
+
+[sub_resource type="Resource" id="Resource_tbkrd"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.13, 0.12, -0.13, 0.12), PackedVector2Array(-0.13, 0.12, -0.169, 0.053), PackedVector2Array(-0.169, 0.053, -0.039, -0.173), PackedVector2Array(-0.039, -0.173, 0.039, -0.173), PackedVector2Array(0.039, -0.173, 0.169, 0.053), PackedVector2Array(0.169, 0.053, 0.13, 0.12), PackedVector2Array(-0.159, 0.17, -0.227, 0.053, -0.068, -0.223, 0.068, -0.223, 0.227, 0.053, 0.159, 0.17, -0.159, 0.17)])
+widths = PackedFloat32Array(0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.02)
+
+[sub_resource type="Resource" id="Resource_4h17x"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.039, 0.173, -0.039, 0.173), PackedVector2Array(-0.039, 0.173, -0.169, -0.053), PackedVector2Array(-0.169, -0.053, -0.13, -0.12), PackedVector2Array(-0.13, -0.12, 0.13, -0.12), PackedVector2Array(0.13, -0.12, 0.169, -0.053), PackedVector2Array(0.169, -0.053, 0.039, 0.173), PackedVector2Array(-0.068, 0.223, -0.227, -0.053, -0.159, -0.17, 0.159, -0.17, 0.227, -0.053, 0.068, 0.223, -0.068, 0.223)])
+widths = PackedFloat32Array(0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.02)
+
+[sub_resource type="Resource" id="Resource_w3o1f"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.13, 0.12, -0.13, 0.12), PackedVector2Array(-0.13, 0.12, -0.169, 0.053), PackedVector2Array(-0.169, 0.053, -0.039, -0.173), PackedVector2Array(-0.039, -0.173, 0.039, -0.173), PackedVector2Array(0.039, -0.173, 0.169, 0.053), PackedVector2Array(0.169, 0.053, 0.13, 0.12), PackedVector2Array(-0.159, 0.17, -0.227, 0.053, -0.068, -0.223, 0.068, -0.223, 0.227, 0.053, 0.159, 0.17, -0.159, 0.17)])
+widths = PackedFloat32Array(0.036, 0.036, 0.036, 0.036, 0.036, 0.036, 0.02)
+
+[sub_resource type="Resource" id="Resource_t0btb"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0, 0.07, -0.023, 0.066, -0.043, 0.055, -0.059, 0.038, -0.068, 0.016, -0.07, -0.007, -0.064, -0.029, -0.051, -0.048, -0.032, -0.062, -0.01, -0.069, 0.013, -0.069, 0.035, -0.061, 0.053, -0.046, 0.065, -0.026, 0.07, -0.003, 0.067, 0.02, 0.057, 0.041, 0.04, 0.057, 0.02, 0.067, -0.004, 0.07), PackedVector2Array(-0.19, 0, -0.169, 0.021, -0.148, 0.04, -0.127, 0.056, -0.106, 0.069, -0.084, 0.08, -0.063, 0.089, -0.042, 0.095, -0.021, 0.099, 0, 0.1, 0.021, 0.099, 0.042, 0.095, 0.063, 0.089, 0.084, 0.08, 0.106, 0.069, 0.127, 0.056, 0.148, 0.04, 0.169, 0.021, 0.19, 0), PackedVector2Array(-0.19, 0, -0.169, -0.021, -0.148, -0.04, -0.127, -0.056, -0.106, -0.069, -0.084, -0.08, -0.063, -0.089, -0.042, -0.095, -0.021, -0.099, 0, -0.1, 0.021, -0.099, 0.042, -0.095, 0.063, -0.089, 0.084, -0.08, 0.106, -0.069, 0.127, -0.056, 0.148, -0.04, 0.169, -0.021, 0.19, 0)])
+widths = PackedFloat32Array(0.03, 0.032, 0.032)
+
+[sub_resource type="Resource" id="Resource_l8bgo"]
+script = ExtResource("1_x4h2m")
+strokes = Array[PackedVector2Array]([PackedVector2Array(0.145, 0.064, 0.855, 0.064), PackedVector2Array(0.145, -0.064, 0.855, -0.064), PackedVector2Array(0.347, 0.064, 0.347, 0.147, 0.425, 0.147, 0.425, 0.064), PackedVector2Array(0.347, -0.064, 0.347, -0.147, 0.425, -0.147, 0.425, -0.064), PackedVector2Array(0.461, 0.064, 0.461, 0.147, 0.539, 0.147, 0.539, 0.064), PackedVector2Array(0.461, -0.064, 0.461, -0.147, 0.539, -0.147, 0.539, -0.064), PackedVector2Array(0.575, 0.064, 0.575, 0.147, 0.653, 0.147, 0.653, 0.064), PackedVector2Array(0.575, -0.064, 0.575, -0.147, 0.653, -0.147, 0.653, -0.064)])
+widths = PackedFloat32Array(0.046, 0.046, 0.03, 0.03, 0.03, 0.03, 0.03, 0.03)
+
+[resource]
+script = ExtResource("6_x8usc")
+id = &"warding"
+display_name = "Warding"
+summary = "Turns harm away"
+cells = Array[Vector2i]([Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 0)])
+types = Array[ExtResource("2_wiuq1")]([ExtResource("5_cipeq"), ExtResource("5_cipeq"), ExtResource("5_cipeq")])
+links = Array[Vector2i]([Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2)])
+colour = Color(0.24705882, 0.8392157, 0.8156863, 1)
+glow = Color(0.8862745, 1, 0.9882353, 1)
+link_art = SubResource("Resource_l8bgo")
+end_art = SubResource("Resource_lglik")
+frame_art = Dictionary[ExtResource("2_wiuq1"), ExtResource("1_x4h2m")]({
+ExtResource("3_v02b2"): SubResource("Resource_tbkrd"),
+ExtResource("4_n4uce"): SubResource("Resource_4h17x"),
+ExtResource("5_cipeq"): SubResource("Resource_w3o1f")
+})
+heart_art = SubResource("Resource_t0btb")
+ends_on_corners = true
