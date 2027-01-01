@@ -1,6 +1,7 @@
 # Music credits
 
-All five songs were converted to Ogg and brought to the same loudness. Nothing else was changed.
+All five songs were converted to Ogg and brought to the same loudness. Nothing else was changed. The
+game skips the silence some of them start with (`starts_at` in their `.tres`).
 
 | File | Song | By | Licence | From |
 |---|---|---|---|---|

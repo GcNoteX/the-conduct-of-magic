@@ -9,3 +9,5 @@ stream = ExtResource("2_a2gmh")
 title = "Medieval: Exploration"
 author = "RandomMind"
 licence = "CC0"
+sounds_shift = -5
+starts_at = 1.07

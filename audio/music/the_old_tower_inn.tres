@@ -9,3 +9,5 @@ stream = ExtResource("2_n31p8")
 title = "Medieval: The Old Tower Inn"
 author = "RandomMind"
 licence = "CC0"
+sounds_shift = 1
+starts_at = 0.68

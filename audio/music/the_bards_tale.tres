@@ -9,3 +9,4 @@ stream = ExtResource("2_mt7kg")
 title = "Medieval: The Bard’s Tale"
 author = "RandomMind"
 licence = "CC0"
+starts_at = 2.17
