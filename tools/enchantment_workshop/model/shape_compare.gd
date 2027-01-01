@@ -52,7 +52,8 @@ static func _fits(
 			return false
 		var mine := small.types[i]
 		var theirs := big.types[at]
-		if typed and mine != null and theirs != null and mine != theirs:
+		var is_open := mine.id == NodeType.ANY or theirs.id == NodeType.ANY
+		if typed and mine != theirs and not is_open:
 			return false
 	return true
 

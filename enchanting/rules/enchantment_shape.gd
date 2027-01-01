@@ -11,7 +11,7 @@ const TURNS := 12
 ## What it does to an item, in a few words
 @export var summary: String = ""
 @export var cells: Array[Vector2i] = []
-## The type each cell needs, in the same order. An empty one takes any type.
+## The type each cell needs, in the same order. NodeType.ANY takes any.
 @export var types: Array[NodeType] = []
 ## Pairs of cells, by their place in `cells`
 @export var links: Array[Vector2i] = []
@@ -41,4 +41,4 @@ func turned(turn: int) -> Array[Vector2i]:
 
 ## Whether a node of `type` will do for the cell at `index`
 func accepts(index: int, type: NodeType) -> bool:
-	return type != null and (types[index] == null or types[index] == type)
+	return type != null and (types[index] == type or types[index].id == NodeType.ANY)

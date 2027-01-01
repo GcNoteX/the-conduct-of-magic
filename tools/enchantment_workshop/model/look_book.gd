@@ -62,9 +62,7 @@ static func _look(name: String, types: Array[NodeType], link: Array, end: Array)
 	out.link_art = _art(link)
 	out.end_art = _art(end)
 	for type in types:
-		var outline: PackedVector2Array = type.backing.duplicate()
-		outline.append(outline[0])
-		out.frame_art[type] = _art([{points = outline, width = 0.036}])
+		out.frame_art[type] = EnchantmentLook.outline_of(type)
 	return out
 
 

@@ -128,7 +128,7 @@ func test_something_new_is_saved_and_reads_back() -> void:
 	var draft: EnchantmentShape = _shape(&"warding").draft.duplicate(true)
 	draft.display_name = "Frost’s Bite"
 	draft.id = library.free_id(KIND.ENCHANTMENT, draft.display_name)
-	draft.types[0] = null
+	ShapeEditing.set_type(draft, draft.cells[0], WorkshopLibrary.ANY_NODE)
 	var item := library.add(KIND.ENCHANTMENT, draft)
 	item.worth = 33
 	assert_eq(draft.id, &"frosts_bite")
@@ -139,7 +139,7 @@ func test_something_new_is_saved_and_reads_back() -> void:
 		item.path, "", ResourceLoader.CACHE_MODE_IGNORE
 	)
 	assert_eq(read.links, draft.links)
-	assert_null(read.types[0], "a node that can be anything stays that way")
+	assert_eq(read.types[0].id, NodeType.ANY, "a node that can be anything stays that way")
 	assert_eq(library.town.shape_worth[item.saved as EnchantmentShape], 33)
 	assert_string_contains(FileAccess.get_file_as_string(TOWN), "frosts_bite.tres")
 	assert_eq(library.free_id(KIND.ENCHANTMENT, "Frosts bite"), &"frosts_bite_2")

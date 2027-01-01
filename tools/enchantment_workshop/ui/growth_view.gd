@@ -115,7 +115,7 @@ func _draw() -> void:
 		if seen > 0.0 and cell not in covered:
 			_draw_node(painter, cell, seen)
 	if _placed != null and _shown >= _reagents.size():
-		painter.enchantment(_placed, 1.0, {}, _binding.nodes)
+		painter.enchantment(_placed)
 
 
 func _draw_node(painter: EnchantmentPainter, cell: Vector2i, seen: float) -> void:

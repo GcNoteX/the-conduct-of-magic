@@ -7,6 +7,8 @@ extends RefCounted
 
 enum Part { THREADS, ENDS, NODES, MIDDLE }
 
+const OUTLINE_WIDTH := 0.036
+
 var display_name: String = ""
 var link_art: StrokeArt
 var end_art: StrokeArt
@@ -36,6 +38,7 @@ func dress(shape: EnchantmentShape, parts: Array[Part]) -> void:
 		shape.ends_on_corners = ends_on_corners
 	if Part.NODES in parts:
 		shape.frame_art = _copy_frames()
+		frame_every_type(shape)
 	if Part.MIDDLE in parts:
 		shape.heart_art = null if heart_art == null else heart_art.duplicate(true)
 
@@ -48,8 +51,9 @@ func is_worn_by(shape: EnchantmentShape, part: Part) -> bool:
 		Part.ENDS:
 			return _same(shape.end_art, end_art) and shape.ends_on_corners == ends_on_corners
 		Part.NODES:
-			return (
-				ContentSignature.of_value(shape.frame_art) == ContentSignature.of_value(frame_art)
+			return frame_art.keys().all(
+				func(type: NodeType) -> bool:
+					return _same(shape.frame_art.get(type), frame_art[type])
 			)
 	return _same(shape.heart_art, heart_art)
 
@@ -66,6 +70,24 @@ func signature(parts: Array[Part]) -> String:
 	if Part.MIDDLE in parts:
 		out.append(ContentSignature.of(heart_art))
 	return " ".join(out)
+
+
+## Gives a plain ornament to the nodes of a type the style has nothing for, such as the ones that
+## take anything. Without one the game can't draw them.
+static func frame_every_type(shape: EnchantmentShape) -> void:
+	for type in shape.types:
+		if not shape.frame_art.has(type):
+			shape.frame_art[type] = outline_of(type)
+
+
+## A node's own outline as its ornament
+static func outline_of(type: NodeType) -> StrokeArt:
+	var outline: PackedVector2Array = type.backing.duplicate()
+	outline.append(outline[0])
+	var out := StrokeArt.new()
+	out.strokes.append(outline)
+	out.widths.append(OUTLINE_WIDTH)
+	return out
 
 
 func _copy_frames() -> Dictionary[NodeType, StrokeArt]:

@@ -13,6 +13,9 @@ const FOLDERS: Dictionary[WorkshopItem.Kind, String] = {
 	WorkshopItem.Kind.ESSENCE: "essences",
 }
 
+## Stands for any type in an enchantment
+const ANY_NODE: NodeType = preload("res://enchanting/rules/any_node.tres")
+
 var items: Array[WorkshopItem] = []
 var node_types: Array[NodeType] = []
 var town: TownDefinition

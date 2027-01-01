@@ -19,6 +19,7 @@ static func add_thread(shape: EnchantmentShape, a: Vector2i, b: Vector2i, type: 
 		if cell not in shape.cells:
 			shape.cells.append(cell)
 			shape.types.append(type)
+			EnchantmentLook.frame_every_type(shape)
 		at.append(shape.cells.find(cell))
 	shape.links.append(Vector2i(at.min(), at.max()))
 
@@ -39,6 +40,7 @@ static func set_type(shape: EnchantmentShape, cell: Vector2i, type: NodeType) ->
 	var index := shape.cells.find(cell)
 	if index >= 0:
 		shape.types[index] = type
+		EnchantmentLook.frame_every_type(shape)
 
 
 ## Turns it a sixth of the way round, or flips it, about its first cell

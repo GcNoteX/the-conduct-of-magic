@@ -137,7 +137,7 @@ func test_a_larger_shape_contains_a_smaller_one() -> void:
 func test_a_node_that_can_be_anything_fits_every_type() -> void:
 	var shape: EnchantmentShape = _shape(&"flaming_blade").duplicate(true)
 	var before := _study().working(_shape(&"flaming_blade")).size()
-	shape.types.fill(null)
+	shape.types.fill(WorkshopLibrary.ANY_NODE)
 	var item := library.find_id(WorkshopItem.Kind.ENCHANTMENT, &"flaming_blade")
 	item.draft = shape
 	assert_gt(_study().working(shape).size(), before)

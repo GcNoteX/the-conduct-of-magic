@@ -17,6 +17,7 @@ const FIELDS: Dictionary[StringName, String] = {
 	&"plain": "The other nodes",
 	&"length": "How far",
 	&"display_name": "Name",
+	&"wells_needed": "Lit triangles",
 	&"changes": "This node",
 	&"beside": "beside this one",
 	&"into": "turns into",

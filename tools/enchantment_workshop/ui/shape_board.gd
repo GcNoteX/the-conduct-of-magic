@@ -20,10 +20,11 @@ const STEP := 0.12
 const NOWHERE := Vector2i(9999, 9999)
 const NO_THREAD := Vector4i.ZERO
 const GROW_SECONDS := 0.7
+const THREAD_COLOUR := Color("eef1ff")
 const DOTS := Color("8f83b5")
 
 var shape: EnchantmentShape
-## The type new nodes get, and the one a clicked node becomes. Null means any type will do.
+## The type new nodes get, and the one a clicked node becomes.
 var type: NodeType
 ## Draw the glowing result instead of bare threads
 var show_finished := true:
@@ -293,19 +294,16 @@ func _draw_empty(painter: EnchantmentPainter) -> void:
 func _draw_bare(painter: EnchantmentPainter) -> void:
 	for link in shape.links:
 		var t := Binding.thread(shape.cells[link.x], shape.cells[link.y])
-		painter.thread(t, 0.14, Color(BindingView.THREAD_COLOUR, 0.14))
-		painter.thread(t, 0.05, BindingView.THREAD_COLOUR)
+		painter.thread(t, 0.14, Color(THREAD_COLOUR, 0.14))
+		painter.thread(t, 0.05, THREAD_COLOUR)
 	if _drawing:
 		painter.stroke(
 			PackedVector2Array([painter.place(Binding.to_point(_at)), painter.place(_mouse)]),
 			0.04,
-			Color(BindingView.THREAD_COLOUR, 0.6)
+			Color(THREAD_COLOUR, 0.6)
 		)
 	for i in shape.cells.size():
-		if shape.types[i] != null:
-			painter.node(shape.cells[i], shape.types[i])
-		else:
-			painter.any_node(shape.cells[i])
+		painter.node(shape.cells[i], shape.types[i])
 
 
 func _draw_hover(painter: EnchantmentPainter) -> void:
