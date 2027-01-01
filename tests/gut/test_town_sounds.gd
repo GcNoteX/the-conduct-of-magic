@@ -152,6 +152,13 @@ func test_drawing_rises_up_the_scale_and_undoing_goes_back() -> void:
 	assert_true(_heard(Sounds.REAGENT_OUT))
 
 
+func test_a_finished_item_is_heard() -> void:
+	var enchanting := EnchantingScreen.new()
+	add_child_autofree(enchanting)
+	enchanting.enchanted.emit(null)
+	assert_true(_heard(Sounds.ITEM_ENCHANTED))
+
+
 func _ground(point: Vector2) -> String:
 	var run := _screen.session.run
 	return TOWN.terrain.footsteps_at(point, run.finished).resource_path.get_file().get_basename()
