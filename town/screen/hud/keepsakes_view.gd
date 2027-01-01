@@ -109,6 +109,10 @@ func corner_size() -> Vector2:
 	return _sky.size + Vector2.ONE * MARGIN
 
 
+func whole_map_covers() -> Vector2:
+	return Vector2(_things.size.x, _sky.size.x) + Vector2.ONE * MARGIN
+
+
 func bottom_height() -> float:
 	return _things.size.y + MARGIN
 

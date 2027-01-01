@@ -66,6 +66,11 @@ func panel_margins() -> Vector4:
 	return map_margins()
 
 
+## How much of the left and right the map of the whole town should keep clear of, if it can
+func whole_map_covers() -> Vector2:
+	return Vector2.ZERO
+
+
 ## How much of the top right corner of the map something lies over that isn't in the margins
 func corner_size() -> Vector2:
 	return Vector2.ZERO

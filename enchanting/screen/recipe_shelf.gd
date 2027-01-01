@@ -17,13 +17,19 @@ var heading_style := CandlelitStyles.HEADING_LABEL
 var _designs: Array[EnchantingDesign] = []
 ## A narrow column instead of lines across
 var _slim := false
+var _loss_of: Callable
 var _stock: Dictionary[ReagentDefinition, int] = {}
 
 
 ## Designs the player can pay for come first. The list hides itself when there are none.
+## `loss_of` says which reagents already in the item a design would lose, or "".
 func open(
-	designs: Array[EnchantingDesign], stock: Dictionary[ReagentDefinition, int], slim: bool
+	designs: Array[EnchantingDesign],
+	stock: Dictionary[ReagentDefinition, int],
+	slim: bool,
+	loss_of: Callable
 ) -> void:
+	_loss_of = loss_of
 	_slim = slim
 	_stock = stock
 	_designs = designs.filter(can_pay)
@@ -97,6 +103,9 @@ func _add_recipe(parent: Node, design: EnchantingDesign) -> void:
 	if not missing.is_empty():
 		CandlelitStyles.add_label(box, "Needs %s" % missing, CandlelitStyles.SOFT_LABEL)
 		return
+	var loss: String = _loss_of.call(design.reagents)
+	if not loss.is_empty():
+		CandlelitStyles.add_label(box, "Loses %s" % loss, CandlelitStyles.SOFT_LABEL)
 	for entry: Array in [["Make it again", repeat_wanted], ["Draw it again", draw_wanted]]:
 		var wanted: Signal = entry[1]
 		CandlelitStyles.add_button(box, entry[0], wanted.emit.bind(design))

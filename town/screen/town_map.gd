@@ -57,6 +57,8 @@ var shows_whole := false:
 var shows_route := true
 ## How much of the bottom is under the small buttons
 var bottom_cover := 0.0
+## How much of the left and right the whole town moves aside for, as far as there is room
+var side_covers := Vector2.ZERO
 
 ## The labels on the screen, which can be clicked too: what each is for, and where it is
 var _labels: Array[Array] = []
@@ -243,6 +245,8 @@ func _view_middle() -> Vector2:
 	for axis in 2:
 		if half[axis] * 2.0 > town[axis]:
 			out[axis] = town[axis] / 2.0
+	var spare := maxf(half.x - town.x / 2.0, 0.0)
+	out.x -= clampf((side_covers.x - side_covers.y) / 2.0 / zoom(), -spare, spare)
 	return out
 
 
@@ -317,6 +321,12 @@ func _draw() -> void:
 	_draw_night()
 	if shows_grid and not shows_whole:
 		_draw_grid()
+	if session.travel.is_walking() and shows_route:
+		_draw_route(
+			session.travel.route.ahead(session.travel.walked),
+			session.travel.route,
+			session.travel.walked
+		)
 	for spot in _labelled():
 		var at := to_screen(spot.position)
 		var is_stall := spot is StallSpot
@@ -331,12 +341,6 @@ func _draw() -> void:
 			_draw_label(
 				spot, at + Vector2(0, LABEL_DROP), session.run.name_of(spot), hovered == spot
 			)
-	if session.travel.is_walking() and shows_route:
-		_draw_route(
-			session.travel.route.ahead(session.travel.walked),
-			session.travel.route,
-			session.travel.walked
-		)
 	_draw_people()
 	_draw_prompts()
 

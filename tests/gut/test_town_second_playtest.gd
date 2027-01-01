@@ -64,9 +64,27 @@ func test_enchanting_again_says_which_reagents_are_lost() -> void:
 	bench.set_already_in({_reagent(): 2} as Dictionary[ReagentDefinition, int])
 	var designs: Array[EnchantingDesign] = []
 	bench.open("", "", session.board_for(carried), session.reagents_for(carried), designs)
-	assert_string_contains(bench._loss_text(), "2 %s" % _reagent().display_name.to_lower())
+	assert_string_contains(
+		bench._loss_of(bench.board.reagents), "2 %s" % _reagent().display_name.to_lower()
+	)
 	bench.set_already_in({} as Dictionary[ReagentDefinition, int])
-	assert_eq(bench._loss_text(), "")
+	assert_eq(bench._loss_of(bench.board.reagents), "")
+
+
+func test_the_whole_map_moves_aside_for_the_notebook_and_bag() -> void:
+	var map := screen._map
+	map.shows_whole = true
+	map._out = 1.0
+	Settings.interface.hud = InterfacePreferences.Hud.SIDEBAR
+	screen._lay_out()
+	var middle := map._map_rect().get_center().x
+	assert_almost_eq(middle, map.size.x / 2.0, 1.0)
+	Settings.interface.hud = InterfacePreferences.Hud.KEEPSAKES
+	screen._lay_out()
+	assert_gt(map._map_rect().get_center().x, middle + 20.0)
+	assert_true(Rect2(Vector2.ZERO, map.size).encloses(map._map_rect()))
+	var point := Vector2(300, 400)
+	assert_almost_eq(map.map_point(map.global_position + map.to_screen(point)), point, Vector2.ONE)
 
 
 func _goods_with_essence() -> GoodsDefinition:

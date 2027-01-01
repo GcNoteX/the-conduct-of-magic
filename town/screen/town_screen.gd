@@ -221,6 +221,7 @@ func _lay_out() -> void:
 	_centre.offset_top = panel_room.y
 	_centre.offset_right = -panel_room.z
 	_centre.offset_bottom = -panel_room.w
+	_map.side_covers = _hud.view().whole_map_covers()
 	_map.bottom_cover = _switches.size.y + SWITCHES_MARGIN
 	_lay_out_news()
 

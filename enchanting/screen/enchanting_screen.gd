@@ -211,18 +211,19 @@ func _outcome_text() -> String:
 	var out := "It will have %s" % ", ".join(names)
 	for t in board.traits():
 		out += " and come out %s" % t.display_name
-	return "%s.%s" % [out, _loss_text()]
+	var loss := _loss_of(board.reagents)
+	return "%s.%s" % [out, "" if loss.is_empty() else LOSES % loss]
 
 
-## The reagents already in the item that enchanting it now would lose, or nothing
-func _loss_text() -> String:
-	var inserted := EnchantingDesign.count(board.reagents)
+## The reagents already in the item that enchanting it with these would lose, or nothing
+func _loss_of(reagents: Array[ReagentDefinition]) -> String:
+	var inserted := EnchantingDesign.count(reagents)
 	var lost: PackedStringArray = []
 	for reagent in _already_in:
 		var gone: int = _already_in[reagent] - inserted.get(reagent, 0)
 		if gone > 0:
 			lost.append("%d %s" % [gone, reagent.display_name.to_lower()])
-	return "" if lost.is_empty() else LOSES % " and ".join(lost)
+	return " and ".join(lost)
 
 
 func _enchant() -> void:
@@ -415,7 +416,7 @@ func _lay_out() -> void:
 
 func _open_lists() -> void:
 	if board != null:
-		parts.recipes.open(_designs, stock, _layout.has_slim_tray())
+		parts.recipes.open(_designs, stock, _layout.has_slim_tray(), _loss_of)
 		parts.tray.open(stock, board.essence.max_reagents, _layout.has_slim_tray())
 		_queue_refresh()
 
