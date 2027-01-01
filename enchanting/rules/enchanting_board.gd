@@ -84,8 +84,9 @@ func remove(enchantment: PlacedEnchantment) -> void:
 
 
 ## Wakes up every shape that is completely drawn, called when the player lifts the pen at `from`.
-## The largest wins and takes in any smaller one inside it.
-func settle(from: Vector2i) -> void:
+## The largest wins and takes in any smaller one inside it. `explains` points out wrong runes
+## when nothing woke up; it is off while the player is still part way through a shape.
+func settle(from: Vector2i, explains: bool = true) -> void:
 	var news: PackedStringArray = []
 	while true:
 		var found := _largest_drawn()
@@ -104,7 +105,8 @@ func settle(from: Vector2i) -> void:
 			news.append("%s became %s." % [inside[0].shape.display_name, found.shape.display_name])
 	wrong_nodes.clear()
 	if news.is_empty():
-		_explain_near_miss(from)
+		if explains:
+			_explain_near_miss(from)
 	else:
 		announced.emit(" ".join(news))
 	changed.emit()

@@ -1,7 +1,10 @@
 class_name ShapePreview
 extends Control
 
-## A small picture of one enchantment, finished, to copy from
+## A small picture of one enchantment, finished, to copy from. The nodes are drawn larger than on
+## the board, so it stays clear which types it needs.
+
+const NODE_SIZE := 1.5
 
 var shape: EnchantmentShape
 ## Which of the 12 ways it is laid
@@ -18,10 +21,13 @@ func _init(new_shape: EnchantmentShape) -> void:
 
 func _draw() -> void:
 	var p := PlacedEnchantment.create(shape, turn, Vector2i.ZERO)
-	var box := Rect2(Binding.to_point(p.cells()[0]), Vector2.ZERO)
-	for cell in p.cells():
+	var cells := p.cells()
+	var box := Rect2(Binding.to_point(cells[0]), Vector2.ZERO)
+	for cell in cells:
 		box = box.expand(Binding.to_point(cell))
 	box = box.grow(0.62)
 	var unit := minf(size.x / maxf(box.size.x, 2.6), size.y / maxf(box.size.y, 2.2))
 	var painter := EnchantmentPainter.new(self, size / 2.0 - box.get_center() * unit, unit)
 	painter.enchantment(p)
+	for i in cells.size():
+		painter.node(cells[i], shape.types[i], 1.0, NODE_SIZE)

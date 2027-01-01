@@ -1,41 +1,49 @@
 class_name EnchantingScreen
 extends Control
 
-## Where the player enchants one item: insert reagents on the right, draw on the binding on the
-## left, then press Enchant. Designs made before can be repeated with one click.
+## Where the player enchants one item: insert reagents, draw on the board they grow, then press
+## Enchant. Designs made before can be made again with one click. This decides what every part
+## does; where the parts are is up to an EnchantingLayout.
 
 ## Enchanted. The design says which reagents were used and what the item now has.
 signal enchanted(design: EnchantingDesign)
 ## Put away without enchanting. The board keeps what was drawn.
 signal put_away
 
+## How long news stays before the next step is shown again
+const NEWS_SECONDS := 4.0
+const BACKDROP := Color("120b1c")
+
 var board: EnchantingBoard
 ## How many of each reagent the player has, including any inserted now
 var stock: Dictionary[ReagentDefinition, int] = {}
+var parts := EnchantingParts.new()
+var finder: PlacementFinder
+var history := BoardHistory.new()
+## The enchantment the player is working towards, if they picked one
+var picked: EnchantmentShape
+var states: Dictionary[EnchantmentShape, ShapeState] = {}
 
 var _designs: Array[EnchantingDesign] = []
-var _view: BindingView
 var _pen: BindingPen
-var _message: Label
-var _title: Label
-var _time: Label
-var _brief: Label
-var _essence_text: Label
-var _reagent_grid: GridContainer
-var _slots: HBoxContainer
-var _wells_button: Button
-var _clear_button: Button
-var _shape_grid: GridContainer
-var _design_box: VBoxContainer
-var _enchant_button: Button
-var _outcome: Label
+var _zoom: BoardZoom
+var _root: Control
+var _layout: EnchantingLayout
+var _layout_index := -1
+var _guide: GuideBubble
+var _options: EnchantingOptionsPanel
 var _refresh_queued := false
+## Set while the picked enchantment should be shown a certain way round
+var _wanted_turn := -1
+var _news_left := 0.0
 
 
 func _ready() -> void:
 	theme = CandlelitStyles.THEME
+	Settings.register_theme(theme)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_build_ui()
+	Settings.changed.connect(_on_settings_changed)
 
 
 ## Starts on an item, or goes back to it: `new_board` may already have things drawn on it.
@@ -47,28 +55,65 @@ func open(
 	new_stock: Dictionary[ReagentDefinition, int],
 	designs: Array[EnchantingDesign]
 ) -> void:
+	_pen.stop()
 	if board != null:
 		board.changed.disconnect(_queue_refresh)
 		board.announced.disconnect(_say)
+		board.completed.disconnect(_on_completed)
 	board = new_board
 	stock = new_stock
+	finder = PlacementFinder.new(board)
+	picked = null
+	_wanted_turn = -1
 	_designs = designs.filter(func(d: EnchantingDesign) -> bool: return d.essence == board.essence)
 	board.changed.connect(_queue_refresh)
 	board.announced.connect(_say)
-	_title.text = title
-	_brief.text = brief
-	_brief.visible = not brief.is_empty()
-	_essence_text.text = board.essence.summary
-	_view.show_wells = false
-	_view.show_board(board)
-	_build_shapes()
-	_say("" if board.reagents.is_empty() else "Drag from node to node to draw.")
+	board.completed.connect(_on_completed)
+	parts.title.text = title
+	parts.brief.text = brief
+	parts.brief.visible = not brief.is_empty()
+	parts.essence.text = board.essence.summary
+	parts.view.show_wells = false
+	parts.view.show_board(board)
+	parts.shelf.show_shapes(board.known)
+	history.watch(board)
+	_open_lists()
+	_news_left = 0.0
 	_refresh()
+	_options.hide()
+	_guide.stop()
+	if not EnchantingOptions.guide_seen():
+		_guide.start(EnchantingLesson.new(self).steps(), false)
 
 
 ## For games where time passes meanwhile. Nothing is shown until this is called.
 func show_time(text: String) -> void:
-	_time.text = text
+	parts.time.text = text
+
+
+## Puts an earlier design's reagents in and draws it, in place of what was there
+func draw_again(design: EnchantingDesign) -> void:
+	_pen.stop()
+	history.holding = true
+	board.reopen(design)
+	history.holding = false
+	_pick(null)
+	_say("Drawn again. Change it if you like, then press Enchant.")
+
+
+## Works towards an enchantment, or stops if it is null
+func _pick(shape: EnchantmentShape) -> void:
+	picked = shape
+	_wanted_turn = -1
+	_news_left = 0.0
+	_queue_refresh()
+
+
+func _process(delta: float) -> void:
+	if _news_left > 0.0:
+		_news_left -= delta
+		if _news_left <= 0.0:
+			_show_next_step()
 
 
 func _queue_refresh() -> void:
@@ -78,24 +123,61 @@ func _queue_refresh() -> void:
 
 
 func _say(text: String) -> void:
-	_message.text = text
+	parts.message.text = text
+	parts.message.add_theme_color_override(&"font_color", CandlelitStyles.BRIGHT_GOLD)
+	_news_left = NEWS_SECONDS
+
+
+func _show_next_step() -> void:
+	parts.message.text = NextStep.text(board, states, picked, _pen.is_waiting())
+	parts.message.add_theme_color_override(&"font_color", CandlelitStyles.CREAM)
 
 
 func _refresh() -> void:
 	_refresh_queued = false
-	_build_reagents()
-	_build_designs()
-	var trait_rules := board.essence.traits
-	_wells_button.visible = not trait_rules.is_empty() and not board.reagents.is_empty()
-	if not trait_rules.is_empty():
-		var lit := board.lit_wells(trait_rules[0].element)
-		_wells_button.text = (
-			"Lit %s triangles: %d of %d"
-			% [trait_rules[0].element.display_name.to_lower(), lit, trait_rules[0].wells_needed]
-		)
-	_clear_button.visible = not board.threads.is_empty()
-	_enchant_button.disabled = not board.can_enchant()
-	_outcome.text = _outcome_text()
+	if board == null:
+		return
+	states.clear()
+	for shape in board.known:
+		states[shape] = ShapeState.of(shape, finder)
+	if EnchantingOptions.hints() == EnchantingOptions.Hints.ALWAYS and picked == null:
+		picked = _next_to_draw()
+	parts.tray.refresh(board)
+	parts.tools.refresh(board, history, parts.view.show_wells)
+	parts.shelf.show_states(states, picked)
+	parts.enchant.disabled = not board.can_enchant()
+	parts.outcome.text = _outcome_text()
+	_refresh_hint()
+	if _news_left <= 0.0:
+		_show_next_step()
+
+
+## Shows on the board where the picked enchantment would go, or what is in its way
+func _refresh_hint() -> void:
+	var view := parts.view
+	var no_wrong_nodes: Array[Vector2i] = []
+	var is_shown := EnchantingOptions.hints() != EnchantingOptions.Hints.OFF or _guide.is_running()
+	if picked == null or not is_shown or board.binding.nodes.is_empty():
+		view.show_hint(null, no_wrong_nodes)
+		return
+	if not states[picked].problem.is_empty():
+		var miss := finder.nearest_miss(picked)
+		view.show_hint(miss, finder.wrong_nodes(miss) if miss != null else no_wrong_nodes)
+		return
+	var spot := finder.best_spot(picked, _wanted_turn, view.hint)
+	if spot == null:
+		_wanted_turn = -1
+		spot = finder.best_spot(picked)
+	view.show_hint(spot, no_wrong_nodes)
+	parts.shelf.set_turn(picked, spot.turn)
+
+
+## The first enchantment that isn't on the board yet and would fit
+func _next_to_draw() -> EnchantmentShape:
+	for shape in board.known:
+		if states[shape].fits() and not states[shape].is_on_board:
+			return shape
+	return null
 
 
 func _outcome_text() -> String:
@@ -111,189 +193,305 @@ func _outcome_text() -> String:
 
 
 func _enchant() -> void:
+	if not board.can_enchant():
+		return
+	_pen.stop()
+	_guide.finish()
 	enchanted.emit(board.to_design())
 
 
 func _repeat(design: EnchantingDesign) -> void:
+	_pen.stop()
 	enchanted.emit(design)
 
 
-func _can_afford(design: EnchantingDesign) -> bool:
-	var cost := design.cost()
-	return cost.keys().all(func(r: ReagentDefinition) -> bool: return stock.get(r, 0) >= cost[r])
+func _put_away() -> void:
+	_pen.stop()
+	put_away.emit()
+
+
+func _insert(reagent: ReagentDefinition) -> void:
+	if reagent == null:
+		return
+	var left: int = stock[reagent] - board.reagents.count(reagent)
+	if not board.can_insert():
+		var most := board.essence.max_reagents
+		var what := board.essence.display_name
+		_say("%s only takes %d reagents. Take one out first." % [what, most])
+		parts.tray.refuse(reagent)
+	elif left < 1:
+		_say("You have no more %s." % reagent.display_name.to_lower())
+		parts.tray.refuse(reagent)
+	else:
+		_pen.stop()
+		_news_left = 0.0
+		board.insert(reagent)
+
+
+func _take_out(index: int) -> void:
+	if index < board.reagents.size():
+		_pen.stop()
+		_news_left = 0.0
+		board.take_out(index)
+
+
+func _clear_threads() -> void:
+	_pen.stop()
+	board.clear_threads()
+
+
+func _start_over() -> void:
+	_pen.stop()
+	history.holding = true
+	board.threads.clear()
+	board.placed.clear()
+	while not board.reagents.is_empty():
+		board.take_out(board.reagents.size() - 1)
+	history.holding = false
+	_pick(null)
+	_say("Everything is off. Undo brings it back.")
+
+
+func _undo() -> void:
+	_pen.stop()
+	_news_left = 0.0
+	history.undo()
+
+
+func _redo() -> void:
+	_pen.stop()
+	_news_left = 0.0
+	history.redo()
+
+
+func _toggle_wells() -> void:
+	parts.view.show_wells = not parts.view.show_wells
+	_queue_refresh()
+
+
+## Picking the same one again lets go of it
+func _on_picked(shape: EnchantmentShape) -> void:
+	_pick(null if shape == picked else shape)
+
+
+## Picks the next one that isn't done yet
+func _pick_next() -> void:
+	var start := board.known.find(picked)
+	for i in board.known.size():
+		var shape := board.known[(start + 1 + i) % board.known.size()]
+		if not states[shape].is_on_board:
+			_pick(shape)
+			return
+
+
+func _toggle_hint() -> void:
+	_pick(_next_to_draw() if picked == null else null)
+	if picked == null and _next_to_draw() == null:
+		_say("None of the enchantments left fits on this binding.")
+
+
+## Turns the picture. If that enchantment is picked, goes to the next way round that fits.
+func _turn(shape: EnchantmentShape) -> void:
+	if shape == null:
+		return
+	var turn := parts.shelf.turn_of(shape)
+	var ways := finder.turns(shape)
+	if shape == picked and not ways.is_empty():
+		var at := ways.find(turn)
+		_wanted_turn = ways[(at + 1) % ways.size()]
+		_queue_refresh()
+	else:
+		parts.shelf.set_turn(shape, (turn + 1) % 6 + (6 if turn >= 6 else 0))
+
+
+func _flip(shape: EnchantmentShape) -> void:
+	if shape == null:
+		return
+	var turn := (parts.shelf.turn_of(shape) + 6) % EnchantmentShape.TURNS
+	if shape == picked and finder.best_spot(shape, turn) != null:
+		_wanted_turn = turn
+		_queue_refresh()
+	elif shape != picked:
+		parts.shelf.set_turn(shape, turn)
+	else:
+		_say("Flipped, it doesn’t fit.")
+
+
+func _on_completed(p: PlacedEnchantment) -> void:
+	if p.shape == picked:
+		picked = null
+		_wanted_turn = -1
+
+
+func _on_looked_at(reagent: ReagentDefinition) -> void:
+	if reagent != null and _layout.has_slim_tray():
+		_say("%s: %s." % [reagent.display_name, reagent.summary.to_lower()])
+
+
+func _on_pen_lifted() -> void:
+	history.holding = false
+	_queue_refresh()
+
+
+func _on_digit(number: int, takes_out: bool) -> void:
+	if takes_out:
+		_take_out(number - 1)
+	else:
+		_insert(parts.tray.numbered(number))
+
+
+## Stops the nearest thing there is to stop, and only then puts the item away
+func _step_back() -> void:
+	if _options.visible:
+		_options.hide()
+	elif _pen.is_drawing() or _pen.is_waiting():
+		_pen.stop()
+	elif picked != null and EnchantingOptions.hints() != EnchantingOptions.Hints.ALWAYS:
+		_pick(null)
+	else:
+		_put_away()
+
+
+func _replay_guide() -> void:
+	_options.hide()
+	_guide.start(EnchantingLesson.new(self).steps(), true)
+	_queue_refresh()
+
+
+func _on_settings_changed() -> void:
+	if _layout_index != EnchantingOptions.layout():
+		_lay_out()
+	_queue_refresh()
+
+
+func _next_layout() -> void:
+	EnchantingOptions.set_layout((_layout_index + 1) % EnchantingLayout.NAMES.size())
+
+
+## Moves every part to where the chosen layout wants it
+func _lay_out() -> void:
+	_pen.stop()
+	_layout_index = EnchantingOptions.layout()
+	_layout = EnchantingLayout.create(_layout_index)
+	for part in parts.all():
+		if part.get_parent() != null:
+			part.get_parent().remove_child(part)
+		part.custom_minimum_size = Vector2.ZERO
+		part.size_flags_vertical = Control.SIZE_FILL
+	CandlelitStyles.clear(_root)
+	_layout.arrange(_root, parts)
+	_open_lists()
+
+
+func _open_lists() -> void:
+	if board != null:
+		parts.recipes.open(_designs, stock, _layout.has_slim_tray())
+		parts.tray.open(stock, board.essence.max_reagents, _layout.has_slim_tray())
+		_queue_refresh()
 
 
 func _build_ui() -> void:
 	var backdrop := ColorRect.new()
-	backdrop.color = Color("120b1c")
+	backdrop.color = BACKDROP
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(backdrop)
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 32)
-	add_child(margin)
-	var columns := HBoxContainer.new()
-	columns.add_theme_constant_override("separation", 36)
-	margin.add_child(columns)
-
-	var left := VBoxContainer.new()
-	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	left.size_flags_stretch_ratio = 1.15
-	columns.add_child(left)
-	_view = BindingView.new()
-	_view.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	left.add_child(_view)
-	_pen = BindingPen.new(_view)
+	_root = Control.new()
+	_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_root)
+	_pen = BindingPen.new(parts.view)
 	add_child(_pen)
-	var under := HBoxContainer.new()
-	under.custom_minimum_size.y = 48
-	left.add_child(under)
-	_message = CandlelitStyles.add_label(under, "")
-	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_wells_button = CandlelitStyles.add_button(
-		under, "", func() -> void: _view.show_wells = not _view.show_wells
-	)
-	_clear_button = CandlelitStyles.add_button(
-		under, "Clear plain threads", func() -> void: board.clear_threads()
-	)
-
-	var right := VBoxContainer.new()
-	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 9)
-	columns.add_child(right)
-	var heading := HBoxContainer.new()
-	right.add_child(heading)
-	_title = CandlelitStyles.add_text(heading, "", CandlelitStyles.TITLE_LABEL)
-	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_time = CandlelitStyles.add_label(heading, "", CandlelitStyles.TITLE_LABEL)
-	_brief = CandlelitStyles.add_label(right, "")
-	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_essence_text = CandlelitStyles.add_label(right, "", CandlelitStyles.SOFT_LABEL)
-	_essence_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_design_box = VBoxContainer.new()
-	right.add_child(_design_box)
-	CandlelitStyles.add_label(right, "Insert reagents", CandlelitStyles.HEADING_LABEL)
-	_reagent_grid = GridContainer.new()
-	_reagent_grid.columns = 2
-	right.add_child(_reagent_grid)
-	_slots = HBoxContainer.new()
-	right.add_child(_slots)
-	CandlelitStyles.add_label(right, "Draw these on the binding", CandlelitStyles.HEADING_LABEL)
-	_shape_grid = GridContainer.new()
-	_shape_grid.columns = 4
-	_shape_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	right.add_child(_shape_grid)
-	_outcome = CandlelitStyles.add_label(right, "", CandlelitStyles.SOFT_LABEL)
-	_outcome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	var actions := HBoxContainer.new()
-	right.add_child(actions)
-	_enchant_button = CandlelitStyles.add_button(
-		actions, "Enchant", _enchant, CandlelitStyles.GOLD_BUTTON
-	)
-	_enchant_button.custom_minimum_size = Vector2(0, 60)
-	_enchant_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_enchant_button.size_flags_stretch_ratio = 2.0
-	var away := CandlelitStyles.add_button(
-		actions, "Put it away", put_away.emit, CandlelitStyles.LEAVE_BUTTON
-	)
-	away.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_zoom = BoardZoom.new(parts.view)
+	add_child(_zoom)
+	_build_buttons()
+	_connect_parts()
+	_build_keys()
+	_lay_out()
+	_guide = GuideBubble.new()
+	_guide.finished.connect(_on_guide_finished)
+	_guide.keep_clear = _things_to_see
+	add_child(_guide)
+	_options = EnchantingOptionsPanel.new()
+	_options.closed.connect(_options.hide)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(centre)
+	centre.add_child(_options)
+	_options.hide()
 
 
-func _build_reagents() -> void:
-	CandlelitStyles.clear(_reagent_grid)
-	CandlelitStyles.clear(_slots)
-	var inserted := EnchantingDesign.count(board.reagents)
-	for reagent in stock:
-		var left: int = stock[reagent] - inserted.get(reagent, 0)
-		var button := CandlelitStyles.add_button(
-			_reagent_grid,
-			"%s, %d left\n%s" % [reagent.display_name, left, reagent.summary],
-			func() -> void: board.insert(reagent)
-		)
-		button.icon = reagent.icon
-		button.expand_icon = true
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.add_theme_constant_override("icon_max_width", 56)
-		button.add_theme_font_size_override("font_size", 19)
-		button.custom_minimum_size = Vector2(0, 72)
-		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		button.disabled = left < 1 or not board.can_insert()
-	if stock.is_empty():
-		CandlelitStyles.add_label(
-			_reagent_grid, "You have no reagents.", CandlelitStyles.SOFT_LABEL
-		)
-	for i in board.essence.max_reagents:
-		var filled := i < board.reagents.size()
-		var text := "Empty"
-		if filled:
-			text = "Take out %s" % board.reagents[i].display_name.to_lower()
-		var slot := CandlelitStyles.add_button(_slots, text, func() -> void: board.take_out(i))
-		slot.add_theme_font_size_override("font_size", 19)
-		slot.custom_minimum_size = Vector2(0, 44)
-		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		slot.disabled = not filled
-
-
-func _build_shapes() -> void:
-	CandlelitStyles.clear(_shape_grid)
+## What the guide shouldn't lie over
+func _things_to_see() -> Array[Rect2]:
+	var out: Array[Rect2] = [
+		parts.tray.get_global_rect(),
+		parts.actions.get_global_rect(),
+		parts.brief.get_global_rect(),
+		parts.message.get_global_rect(),
+	]
 	for shape in board.known:
-		var card := PanelContainer.new()
-		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		_shape_grid.add_child(card)
-		var box := VBoxContainer.new()
-		box.add_theme_constant_override("separation", 4)
-		card.add_child(box)
-		var preview := ShapePreview.new(shape)
-		preview.custom_minimum_size = Vector2(120, 116)
-		box.add_child(preview)
-		var title := CandlelitStyles.add_label(box, shape.display_name)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.add_theme_font_size_override("font_size", 20)
-		var turns := HBoxContainer.new()
-		box.add_child(turns)
-		var turn := CandlelitStyles.add_button(
-			turns,
-			"Turn",
-			func() -> void:
-				var flipped := preview.turn >= 6
-				preview.turn = (preview.turn + 1) % 6 + (6 if flipped else 0)
-		)
-		turn.add_theme_font_size_override("font_size", 18)
-		turn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var flip := CandlelitStyles.add_button(
-			turns,
-			"Flip",
-			func() -> void: preview.turn = (preview.turn + 6) % EnchantmentShape.TURNS
-		)
-		flip.add_theme_font_size_override("font_size", 18)
-		flip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		out.append(parts.shelf.card_rect(shape))
+	var view := parts.view
+	for cell in board.binding.nodes:
+		var at := view.global_position + view.from_threads(Binding.to_point(cell))
+		out.append(Rect2(at, Vector2.ZERO).grow(0.3 * view.unit()))
+	return out
 
 
-func _build_designs() -> void:
-	CandlelitStyles.clear(_design_box)
-	_design_box.visible = not _designs.is_empty()
-	if _designs.is_empty():
-		return
-	CandlelitStyles.add_label(_design_box, "Repeat a design", CandlelitStyles.HEADING_LABEL)
-	var scroll := ScrollContainer.new()
-	scroll.custom_minimum_size.y = 76
-	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	_design_box.add_child(scroll)
-	var row := HBoxContainer.new()
-	scroll.add_child(row)
-	for design in _designs:
-		var names: PackedStringArray = []
-		for shape in design.shapes():
-			names.append(shape.display_name)
-		for t in design.traits:
-			names.append(t.display_name)
-		var cost: PackedStringArray = []
-		for reagent in design.reagents:
-			cost.append(reagent.display_name.to_lower())
-		var button := CandlelitStyles.add_button(
-			row, "%s\nUses %s" % [", ".join(names), ", ".join(cost)], _repeat.bind(design)
-		)
-		button.add_theme_font_size_override("font_size", 18)
-		button.disabled = not _can_afford(design)
+func _on_guide_finished() -> void:
+	EnchantingOptions.set_guide_seen(true)
+
+
+func _build_buttons() -> void:
+	parts.enchant = CandlelitStyles.add_button(
+		parts.actions, "Enchant", _enchant, CandlelitStyles.GOLD_BUTTON
+	)
+	parts.enchant.custom_minimum_size = Vector2(0, 60)
+	parts.enchant.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parts.enchant.size_flags_stretch_ratio = 2.0
+	parts.put_away = CandlelitStyles.add_button(
+		parts.actions, "Put it away", _put_away, CandlelitStyles.LEAVE_BUTTON
+	)
+	parts.put_away.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	CandlelitStyles.add_button(parts.help, "How does this work?", _replay_guide)
+	CandlelitStyles.add_button(
+		parts.help, "Options", func() -> void: _options.visible = not _options.visible
+	)
+	for button: Button in parts.help.get_children():
+		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	parts.tools.build(_undo, _redo, _clear_threads, _start_over, _toggle_wells)
+
+
+func _connect_parts() -> void:
+	parts.tray.insert_wanted.connect(_insert)
+	parts.tray.take_out_wanted.connect(_take_out)
+	parts.tray.looked_at.connect(_on_looked_at)
+	parts.shelf.picked.connect(_on_picked)
+	parts.shelf.turn_wanted.connect(_turn)
+	parts.shelf.flip_wanted.connect(_flip)
+	parts.recipes.repeat_wanted.connect(_repeat)
+	parts.recipes.draw_wanted.connect(draw_again)
+	_pen.started.connect(func() -> void: history.holding = true)
+	_pen.lifted.connect(_on_pen_lifted)
+	_pen.said.connect(_say)
+	history.changed.connect(_queue_refresh)
+
+
+func _build_keys() -> void:
+	var keys := EnchantingKeys.new(self)
+	keys.on_digit = _on_digit
+	keys.ctrl_actions = {KEY_Z: _undo, KEY_Y: _redo}
+	keys.actions = {
+		KEY_TAB: _pick_next,
+		KEY_H: _toggle_hint,
+		KEY_R: func() -> void: _turn(picked),
+		KEY_F: func() -> void: _flip(picked),
+		KEY_ESCAPE: _step_back,
+		KEY_EQUAL: _zoom.step.bind(1.0),
+		KEY_PLUS: _zoom.step.bind(1.0),
+		KEY_KP_ADD: _zoom.step.bind(1.0),
+		KEY_MINUS: _zoom.step.bind(-1.0),
+		KEY_KP_SUBTRACT: _zoom.step.bind(-1.0),
+	}
+	if OS.is_debug_build():
+		keys.actions[KEY_F4] = _next_layout
+	add_child(keys)
