@@ -23,6 +23,30 @@ const FIELDS: Dictionary[StringName, String] = {
 	&"into": "turns into",
 }
 
+## What the words of the game mean, for who hasn't met them yet
+const ABOUT_ESSENCE := (
+	"An essence is what an item is made of, such as iron or ice."
+	+ "\nIt decides how many reagents fit, and can have a rule of its own."
+)
+const ABOUT_BINDING := (
+	"The binding is the board of nodes that reagents grow on an item."
+	+ "\nThe player draws enchantments on it."
+)
+const ABOUT_DIFFICULTY := (
+	"How hard it is for a player to make, from 0 to 100."
+	+ "\nUnder 40 is easy, under 70 is tricky, and the rest is hard."
+	+ "\nIt goes up when few reagent orders work (up to 60 points),"
+	+ "\nwhen it takes many reagents (up to 20), and with many threads to draw (up to 20)."
+)
+const TRICKY := 40.0
+const HARD := 70.0
+
+
+static func difficulty(score: float) -> String:
+	if score < 0.0:
+		return "can’t be made"
+	return "easy" if score < TRICKY else "tricky" if score < HARD else "hard"
+
 
 static func of_part(script_name: StringName) -> String:
 	return PARTS.get(script_name, String(script_name).capitalize())

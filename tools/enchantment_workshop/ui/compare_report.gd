@@ -40,11 +40,9 @@ func _add_hardness(shape: EnchantmentShape, study: ContentStudy) -> void:
 	var block := WorkshopStyle.add_column(_rows, 6)
 	var title := CandlelitStyles.add_label(block, "How hard it is to make")
 	title.add_theme_color_override("font_color", CandlelitStyles.GOLD)
-	title.mouse_filter = Control.MOUSE_FILTER_STOP
-	title.tooltip_text = (
-		"A rough guide from 0 to 100. Most of it is how few reagent orders work (up to 60),"
-		+ "\nthen how many reagents the shortest one takes (up to 20)"
-		+ "\nand how many threads there are to draw (up to 20)."
+	WorkshopStyle.explain(title, PlainWords.ABOUT_DIFFICULTY)
+	WorkshopStyle.add_small(
+		block, "Few working orders, many reagents and many threads make it harder."
 	)
 	var order := study.shapes.duplicate()
 	order.sort_custom(
@@ -67,7 +65,10 @@ func _add_hardness(shape: EnchantmentShape, study: ContentStudy) -> void:
 		bar.value = maxf(score, 0.0)
 		bar.modulate.a = 1.0 if is_this else 0.55
 		grid.add_child(bar)
-		_plain(grid, "can’t be made" if score < 0.0 else str(roundi(score)), colour)
+		var words := PlainWords.difficulty(score)
+		if score >= 0.0:
+			words = "%d, %s" % [roundi(score), words]
+		_plain(grid, words, colour)
 
 
 func _score(shape: EnchantmentShape, study: ContentStudy) -> float:

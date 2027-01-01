@@ -17,6 +17,9 @@ var reagents: Array[ReagentDefinition] = []
 var orders: Array[StudiedOrder] = []
 ## Whether what somebody in town asked for can be made, by who asked
 var wishes: Dictionary[String, bool] = {}
+## Where the enchantment the study is about comes closest, when no order makes it. Null if its
+## outline never fits, or if it can be made.
+var closest: NearMiss
 
 
 ## The enchantment as the study knows it. Undo makes new copies, so it is found by its id too.
@@ -49,7 +52,7 @@ func working(shape: EnchantmentShape, essence: EssenceDefinition = null) -> Arra
 		func(o: StudiedOrder) -> bool:
 			return o.allows(shape) and (essence == null or o.essence == essence)
 	)
-	out.sort_custom(_shorter)
+	out.sort_custom(is_shorter)
 	return out
 
 
@@ -69,7 +72,7 @@ static func cheapest(from: Array[StudiedOrder]) -> StudiedOrder:
 ## The orders on an essence that allow both the enchantment the study is about and another one
 func together(other: EnchantmentShape, essence: EssenceDefinition) -> Array[StudiedOrder]:
 	var out := on(essence).filter(func(o: StudiedOrder) -> bool: return o.beside.has(other))
-	out.sort_custom(_shorter)
+	out.sort_custom(is_shorter)
 	return out
 
 
@@ -119,7 +122,7 @@ func all_in_one() -> Array[StudiedOrder]:
 		func(o: StudiedOrder) -> bool:
 			return not shapes.is_empty() and o.ways.size() == shapes.size()
 	)
-	out.sort_custom(_shorter)
+	out.sort_custom(is_shorter)
 	return out
 
 
@@ -130,7 +133,8 @@ static func key_of(essence: EssenceDefinition, row: Array[ReagentDefinition]) ->
 	return " ".join(ids)
 
 
-static func _shorter(a: StudiedOrder, b: StudiedOrder) -> bool:
+## Fewer reagents first, then cheaper
+static func is_shorter(a: StudiedOrder, b: StudiedOrder) -> bool:
 	if a.reagents.size() != b.reagents.size():
 		return a.reagents.size() < b.reagents.size()
 	if a.cost != b.cost:

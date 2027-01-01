@@ -23,6 +23,8 @@ var _essence: EssenceDefinition
 ## The nodes a rule of the essence changed
 var _changed: Array[Vector2i] = []
 var _placed: PlacedEnchantment
+## Where an enchantment almost fits, instead of `_placed`
+var _miss: NearMiss
 ## How many reagents have grown, counting up as it plays
 var _shown := 0.0
 var _reach := SMALLEST_REACH
@@ -35,6 +37,7 @@ func show_row(
 	_essence = essence
 	_reagents = reagents.filter(ContentProblems.can_grow)
 	_placed = null
+	_miss = null
 	_changed.clear()
 	_binding = Binding.new()
 	if ContentProblems.can_apply(essence):
@@ -55,7 +58,19 @@ func show_row(
 ## Lays a finished enchantment on the binding
 func lay(placed: PlacedEnchantment) -> void:
 	_placed = placed
+	_miss = null
 	queue_redraw()
+
+
+## Shows where an enchantment almost fits, with the wrong nodes crossed out. Null shows nothing.
+func lay_almost(miss: NearMiss) -> void:
+	_placed = null
+	_miss = miss
+	queue_redraw()
+
+
+func grown() -> Binding:
+	return _binding
 
 
 func play() -> void:
@@ -116,6 +131,17 @@ func _draw() -> void:
 			_draw_node(painter, cell, seen)
 	if _placed != null and _shown >= _reagents.size():
 		painter.enchantment(_placed)
+	if _miss != null and _shown >= _reagents.size():
+		_draw_miss(painter)
+
+
+func _draw_miss(painter: EnchantmentPainter) -> void:
+	for t in _miss.placed.threads():
+		painter.thread(t, 0.07, Color(_miss.placed.shape.colour, 0.8))
+	for cell in _miss.placed.cells():
+		painter.node(cell, _binding.nodes[cell])
+	for cell in _miss.wrong:
+		painter.cross(cell, WorkshopStyle.BAD)
 
 
 func _draw_node(painter: EnchantmentPainter, cell: Vector2i, seen: float) -> void:
