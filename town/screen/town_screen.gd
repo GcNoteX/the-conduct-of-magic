@@ -351,7 +351,7 @@ func _show_win() -> void:
 					TownClock.clock_text(run.house_bought_at),
 					session.day(),
 					session.quests.done_count(),
-					town.quests.size(),
+					town.live_quests().size(),
 					run.sold,
 					CandlelitStyles.number(run.earned)
 				]

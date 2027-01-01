@@ -1,3 +1,4 @@
+@tool
 class_name QuestDefinition
 extends MapSpot
 
@@ -9,3 +10,5 @@ extends MapSpot
 ## What people in town say about it before the player has been there
 @export_multiline var rumour: String = ""
 @export var steps: Array[QuestStep] = []
+## Still being written: it isn't in the game yet
+@export var is_draft: bool = false

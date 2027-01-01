@@ -1,3 +1,4 @@
+@tool
 class_name TownDefinition
 extends Resource
 
@@ -17,6 +18,11 @@ extends Resource
 @export var start_gold: int = 60
 @export var start_shapes: Array[EnchantmentShape] = []
 @export var player_face: Texture2D
+
+
+## The quests that are in the game, leaving out drafts
+func live_quests() -> Array[QuestDefinition]:
+	return quests.filter(func(q: QuestDefinition) -> bool: return not q.is_draft)
 
 
 ## What an item usually sells for at a stall
