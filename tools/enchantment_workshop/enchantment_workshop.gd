@@ -21,6 +21,8 @@ const KEEP_SECONDS := 1.0
 ## What the workshop looks best at, in the units `WorkshopStyle.px` takes
 const BEST_SIZE := Vector2(2042, 1148)
 const SMALLEST_SCALE := 0.62
+## It may be squeezed this much before it scrolls
+const ROOM := 0.94
 ## A smaller change of size than this doesn't build everything again
 const SCALE_STEP := 0.04
 
@@ -272,7 +274,7 @@ func _build_ui() -> void:
 	_frame = Control.new()
 	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_frame.custom_minimum_size = (BEST_SIZE * SMALLEST_SCALE * screen_scale).floor()
+	_frame.custom_minimum_size = (BEST_SIZE * SMALLEST_SCALE * ROOM * screen_scale).floor()
 	_scroll.add_child(_frame)
 	var backdrop := ColorRect.new()
 	backdrop.color = WorkshopStyle.BACKDROP
