@@ -18,6 +18,8 @@ func _init(new_shape: EnchantmentShape) -> void:
 
 
 func _draw() -> void:
+	if shape.cells.is_empty():
+		return
 	var p := PlacedEnchantment.create(shape, turn, Vector2i.ZERO)
 	var box := Rect2(Binding.to_point(p.cells()[0]), Vector2.ZERO)
 	for cell in p.cells():

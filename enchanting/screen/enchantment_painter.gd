@@ -137,6 +137,14 @@ func enchantment(
 		_art(types[i].rune, at, 1.0, 0.022, types[i].glow)
 
 
+## A node that can be any type, before it lies on a real one
+func any_node(cell: Vector2i) -> void:
+	var at := Transform2D(0.0, Binding.to_point(cell))
+	_fill(ANY_TILE, at, CandlelitStyles.NIGHT)
+	_outline(ANY_TILE, at, 0.016, Color(CandlelitStyles.CREAM, 0.6))
+	any_mark(cell, CandlelitStyles.CREAM)
+
+
 ## The mark of a node that can be any type: a small open ring
 func any_mark(cell: Vector2i, colour: Color) -> void:
 	var at := place(Binding.to_point(cell))
