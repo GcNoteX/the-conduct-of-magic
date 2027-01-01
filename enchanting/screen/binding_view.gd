@@ -199,6 +199,24 @@ func _process(delta: float) -> void:
 	_top.queue_redraw()
 
 
+## Over a triangle that is lit, or that could be while they all show: what it is for
+func _get_tooltip(at_position: Vector2) -> String:
+	if board == null:
+		return ""
+	var point := to_threads(at_position)
+	for rule in board.essence.traits:
+		var wells := board.wells(rule.element)
+		for triangle in wells:
+			if not show_wells and not wells[triangle]:
+				continue
+			var corners: PackedVector2Array = []
+			for cell in triangle:
+				corners.append(Binding.to_point(Vector2i(cell)))
+			if Geometry2D.is_point_in_polygon(point, corners):
+				return TraitWords.explain(rule)
+	return ""
+
+
 func _draw() -> void:
 	draw_style_box(_backdrop(), Rect2(Vector2.ZERO, size))
 	if board == null or not board.binding.nodes.is_empty():

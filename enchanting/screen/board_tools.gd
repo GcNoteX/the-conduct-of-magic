@@ -23,7 +23,7 @@ func build(
 	_redo = _add("Redo", redo, "Ctrl+Y")
 	_clear = _add("Clear threads", clear, "Erases the threads that aren’t part of an enchantment")
 	_start_over = _add("Start over", start_over, "Takes everything off. Undo brings it back.")
-	_wells = _add("", wells, "Shows every triangle that could light up")
+	_wells = _add("", wells, "")
 	_wells.toggle_mode = true
 
 
@@ -36,6 +36,7 @@ func refresh(board: EnchantingBoard, history: BoardHistory, shows_wells: bool) -
 	_wells.visible = not traits.is_empty()
 	_wells.set_pressed_no_signal(shows_wells)
 	if not traits.is_empty():
+		_wells.tooltip_text = "Click to see every triangle.\n" + TraitWords.explain(traits[0])
 		var element := traits[0].element
 		_wells.text = (
 			"Lit %s triangles: %d of %d"
