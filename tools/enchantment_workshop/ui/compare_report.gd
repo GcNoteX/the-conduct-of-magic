@@ -90,6 +90,9 @@ func _add_other(shape: EnchantmentShape, other: EnchantmentShape, study: Content
 		WorkshopStyle.add_small(words, relation, CandlelitStyles.GOLD)
 	var line := WorkshopStyle.add_flow(words, 0)
 	_plain(line, "Both on one item:", WorkshopStyle.QUIET)
+	if study.focus != shape:
+		_plain(line, "   still checking…", WorkshopStyle.QUIET)
+		return
 	for essence in study.essences:
 		var orders := study.together(other, essence)
 		if orders.is_empty():

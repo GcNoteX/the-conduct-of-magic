@@ -11,7 +11,7 @@ signal story_asked
 
 const HOW_TO_TEACH := (
 	"A quest can teach it: in the Story tab, give one of its answers something to teach."
-	+ " What places teach is set in the town’s file."
+	+ " A place can too: click it on the Story tab’s map."
 )
 const MOST_WORTH := 500
 

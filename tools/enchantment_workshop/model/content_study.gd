@@ -11,6 +11,8 @@ const REAGENT_POINTS := 20.0
 const THREAD_POINTS := 20.0
 const MANY_THREADS := 10.0
 
+## The enchantment it tries beside the others, or null
+var focus: EnchantmentShape
 var shapes: Array[EnchantmentShape] = []
 var essences: Array[EssenceDefinition] = []
 var reagents: Array[ReagentDefinition] = []

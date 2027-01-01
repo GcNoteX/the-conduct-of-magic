@@ -236,9 +236,11 @@ func _show_item(is_other: bool) -> void:
 	if item == null:
 		return
 	var shape: EnchantmentShape = item.draft
+	# Another page may have been looked at since, which searches without one enchantment in mind
+	if is_other or is_visible_in_tree():
+		_runner.focus_on(item)
 	if is_other:
 		_board.open(shape)
-		_runner.focus_on(item)
 		_order = null
 		_show_view(0)
 	else:

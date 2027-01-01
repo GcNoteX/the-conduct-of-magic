@@ -43,6 +43,7 @@ func _init(
 ) -> void:
 	_prices = prices
 	_focus = focus
+	study.focus = focus
 	_wishes = wishes
 	study.shapes = shapes.filter(func(s: EnchantmentShape) -> bool: return not s.links.is_empty())
 	study.essences = essences

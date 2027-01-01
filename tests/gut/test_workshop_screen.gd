@@ -186,3 +186,23 @@ func test_undo_and_redo_say_what_they_did() -> void:
 	assert_eq(workshop._status.text, "Did again: “Its node” on Ruby")
 	workshop._step(false)
 	assert_eq(workshop._status.text, "Nothing left to redo")
+
+
+func test_pairs_are_right_after_a_look_at_another_page() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var page := _page(workshop)
+	workshop.show_page(EnchantmentWorkshop.Page.REAGENTS)
+	workshop.runner.finish_now()
+	assert_null(workshop.runner.study.focus)
+	workshop.show_page(EnchantmentWorkshop.Page.ENCHANTMENTS)
+	await wait_process_frames(2)
+	workshop.runner.finish_now()
+	var study := workshop.runner.study
+	assert_eq(study.focus, study.find_shape(page.item.draft))
+	var others := study.shapes.filter(func(s: EnchantmentShape) -> bool: return s != study.focus)
+	var fits := func(s: EnchantmentShape) -> bool:
+		return study.essences.any(
+			func(e: EssenceDefinition) -> bool: return not study.together(s, e).is_empty()
+		)
+	assert_true(others.any(fits), "some of them fit on one item")
