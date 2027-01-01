@@ -180,9 +180,7 @@ func _build_page() -> void:
 	box.add_child(_jobs)
 	var row := HBoxContainer.new()
 	box.add_child(row)
-	CandlelitStyles.add_button(
-		row, "Rest here", ledger.wants_rest.emit, CandlelitStyles.INK_BUTTON
-	)
+	CandlelitStyles.add_button(row, "Rest here", ledger.wants_rest.emit, CandlelitStyles.INK_BUTTON)
 	CandlelitStyles.add_button(
 		row, "Save and leave", ledger.wants_menu.emit, CandlelitStyles.INK_BUTTON
 	)
@@ -221,7 +219,10 @@ func _add_sheet(colour: Color) -> PanelContainer:
 func _draw_stitches(sheet: PanelContainer) -> void:
 	var box := Rect2(Vector2.ZERO, sheet.size).grow(-11.0)
 	var corners: PackedVector2Array = [
-		box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)
+		box.position,
+		Vector2(box.end.x, box.position.y),
+		box.end,
+		Vector2(box.position.x, box.end.y)
 	]
 	for i in 4:
 		sheet.draw_dashed_line(corners[i], corners[(i + 1) % 4], STITCHES, 2.5, 9.0, true, true)

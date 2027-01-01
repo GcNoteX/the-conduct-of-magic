@@ -62,18 +62,13 @@ func refresh() -> void:
 
 func _lay_out() -> void:
 	var top := painted(CLOTH_AREA[1])
-	place(
-		_cloth,
-		Rect2(CLOTH_AREA[0], top, CLOTH_AREA[2] - CLOTH_AREA[0], CLOTH_AREA[3] - top)
-	)
+	place(_cloth, Rect2(CLOTH_AREA[0], top, CLOTH_AREA[2] - CLOTH_AREA[0], CLOTH_AREA[3] - top))
 
 
 func show_offer(carried: CarriedGoods, is_bought: bool) -> void:
 	if not Settings.interface.eases_panels:
 		return
-	var picture := CandlelitStyles.add_picture(
-		self, carried.goods.icon, Vector2.ONE * ICON_SIZE
-	)
+	var picture := CandlelitStyles.add_picture(self, carried.goods.icon, Vector2.ONE * ICON_SIZE)
 	picture.size = Vector2.ONE * ICON_SIZE
 	picture.position = _cloth.position + (_cloth.size - picture.size) / 2.0
 	var tween := create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -147,7 +142,10 @@ func _draw_cloth() -> void:
 	if _dragged != null:
 		_cloth.draw_rect(box, Color(LIT_COLOUR, 0.16))
 	var corners: PackedVector2Array = [
-		box.position, Vector2(box.end.x, box.position.y), box.end, Vector2(box.position.x, box.end.y)
+		box.position,
+		Vector2(box.end.x, box.position.y),
+		box.end,
+		Vector2(box.position.x, box.end.y)
 	]
 	for i in 4:
 		_cloth.draw_dashed_line(corners[i], corners[(i + 1) % 4], colour, 3.0, 14.0, true, true)
@@ -228,9 +226,7 @@ func _add_tile(carried: CarriedGoods) -> void:
 ## Says what the mouse is on, in the place of the title
 func _describe(carried: CarriedGoods) -> void:
 	if carried != null:
-		_bag_title.text = (
-			"%s. %s" % [carried.describe(), price_text(stall.session, carried)]
-		)
+		_bag_title.text = ("%s. %s" % [carried.describe(), price_text(stall.session, carried)])
 	elif stall.wares().is_empty():
 		_bag_title.text = "You have nothing to sell yet"
 	else:
@@ -243,9 +239,7 @@ func _drag(_at: Vector2, carried: CarriedGoods) -> Variant:
 	_dragged = carried
 	_cloth.queue_redraw()
 	var holder := Control.new()
-	var picture := CandlelitStyles.add_picture(
-		holder, carried.goods.icon, Vector2.ONE * ICON_SIZE
-	)
+	var picture := CandlelitStyles.add_picture(holder, carried.goods.icon, Vector2.ONE * ICON_SIZE)
 	picture.position = -Vector2.ONE * ICON_SIZE / 2.0
 	_tiles.set_drag_preview(holder)
 	return carried

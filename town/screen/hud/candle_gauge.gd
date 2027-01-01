@@ -57,7 +57,9 @@ func _draw() -> void:
 
 func _draw_flame(at: Vector2) -> void:
 	var sway := sin(_time * TAU * WAVERING) * 1.6 + sin(_time * TAU * WAVERING * 2.3) * 0.7
-	for layer: Array in [[17.0, 1.0, CandlelitStyles.INK], [13.0, 0.84, FLAME], [7.0, 0.5, FLAME_HEART]]:
+	for layer: Array in [
+		[17.0, 1.0, CandlelitStyles.INK], [13.0, 0.84, FLAME], [7.0, 0.5, FLAME_HEART]
+	]:
 		var half: float = layer[0] / 2.0
 		var tall: float = 30.0 * layer[1]
 		var points: PackedVector2Array = []

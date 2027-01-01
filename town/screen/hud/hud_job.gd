@@ -8,9 +8,7 @@ var person: PersonDefinition
 var action: Callable
 
 
-static func create(
-	new_text: String, new_person: PersonDefinition, new_action: Callable
-) -> HudJob:
+static func create(new_text: String, new_person: PersonDefinition, new_action: Callable) -> HudJob:
 	var out := HudJob.new()
 	out.text = new_text
 	out.person = new_person

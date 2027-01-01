@@ -8,6 +8,7 @@ signal picked(spot: MapSpot)
 
 const WIDTH := 430.0
 const MOST_HEIGHT := 560.0
+const NOTE_MARGIN := 12.0
 const HERE := "You’re here"
 const BLOCKED := "No way there yet"
 
@@ -49,7 +50,9 @@ func open(session: TownSession) -> void:
 	for spot in spots:
 		_add_row(session, spot, routes[spot])
 	_scroll.custom_minimum_size.y = minf(_rows.get_combined_minimum_size().y, MOST_HEIGHT)
-	reset_size()
+	# Back to nothing, to grow up and to the left from its corner
+	offset_left = offset_right
+	offset_top = offset_bottom
 
 
 func _add_row(session: TownSession, spot: MapSpot, route: TownRoute) -> void:
@@ -68,7 +71,8 @@ func _add_row(session: TownSession, spot: MapSpot, route: TownRoute) -> void:
 			% [TownClock.span_text(minutes), ceili(session.travel.energy_for(minutes))]
 		)
 	var note := CandlelitStyles.add_label(button, words, CandlelitStyles.SOFT_LABEL)
-	note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 12)
+	note.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	note.offset_right = -NOTE_MARGIN
 	note.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 

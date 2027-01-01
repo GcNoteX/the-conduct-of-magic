@@ -308,14 +308,20 @@ func _step_back() -> void:
 		_rest_panel.close()
 	elif _open_panel != null:
 		_close_panel()
+	elif _comfort.close_top():
+		return
 	elif session.travel.is_walking():
 		session.travel.stop_walking()
-	elif not _comfort.close_top():
-		_open(_notice)
-		var choices: Dictionary[String, Callable] = {
-			"Carry on": _close_panel, "Settings": Settings.open_menu, "Save and leave": _leave
-		}
-		_notice.open("Taking a break", "The clock stands still while you’re here.", choices)
+	else:
+		_take_a_break()
+
+
+func _take_a_break() -> void:
+	_open(_notice)
+	var choices: Dictionary[String, Callable] = {
+		"Carry on": _close_panel, "Settings": Settings.open_menu, "Save and leave": _leave
+	}
+	_notice.open("Taking a break", "The clock stands still while you’re here.", choices)
 
 
 func _on_rest_wanted() -> void:

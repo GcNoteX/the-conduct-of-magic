@@ -10,6 +10,8 @@ const WIDTH := 1060.0
 const PORTRAIT_SIZE := Vector2(300, 372)
 const SMALLEST_PORTRAIT := 120.0
 const COLUMN_GAP := 30
+## Kept free beside the panel where there is little room
+const SIDE_GAP := 32.0
 
 var session: TownSession
 ## How wide the part of the screen is that the panel has to itself
@@ -51,13 +53,14 @@ func _ready() -> void:
 ## Makes the portrait smaller where there is less room, such as beside a drawer, and leaves it
 ## out where there is none
 func _fit() -> void:
+	var most := room - SIDE_GAP
 	var edges := get_theme_stylebox("panel").get_minimum_size().x + COLUMN_GAP
-	var left_over := room - edges - content.get_combined_minimum_size().x
+	var left_over := most - edges - content.get_combined_minimum_size().x
 	var names := maxf(_name.get_minimum_size().x, _calling.get_minimum_size().x)
 	_person.visible = left_over >= maxf(names, SMALLEST_PORTRAIT)
 	var width := clampf(left_over, SMALLEST_PORTRAIT, PORTRAIT_SIZE.x)
 	_portrait.custom_minimum_size = PORTRAIT_SIZE * (width / PORTRAIT_SIZE.x)
-	custom_minimum_size.x = minf(WIDTH, room)
+	custom_minimum_size.x = minf(WIDTH, most)
 
 
 func show_person(person: PersonDefinition) -> void:

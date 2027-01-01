@@ -127,9 +127,7 @@ func _build_strip() -> void:
 func _build_rows() -> void:
 	CandlelitStyles.clear(_rows)
 	_order_button.text = HudLedger.ORDER_NAMES[Settings.interface.bag_order]
-	var wares := _ledger.items().filter(
-		func(c: CarriedGoods) -> bool: return c.design != null
-	)
+	var wares := _ledger.items().filter(func(c: CarriedGoods) -> bool: return c.design != null)
 	if wares.is_empty():
 		CandlelitStyles.add_text(_rows, "Nothing enchanted to sell.", CandlelitStyles.SOFT_LABEL)
 	for carried: CarriedGoods in wares:

@@ -144,9 +144,7 @@ func _add_house() -> void:
 	)
 
 
-func _add_big_button(
-	parent: Control, text: String, action: Callable, disabled: bool
-) -> void:
+func _add_big_button(parent: Control, text: String, action: Callable, disabled: bool) -> void:
 	var button := CandlelitStyles.add_button(parent, text, action, CandlelitStyles.GOLD_BUTTON)
 	button.custom_minimum_size.y = 60
 	button.disabled = disabled

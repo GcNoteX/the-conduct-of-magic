@@ -4,9 +4,7 @@ extends GutTest
 ## they fit on every screen
 
 const TOWN := preload("res://town/content/town.tres")
-const SIZES: Array[Vector2i] = [
-	Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1920, 1200)
-]
+const SIZES: Array[Vector2i] = [Vector2i(1920, 1080), Vector2i(2560, 1080), Vector2i(1920, 1200)]
 
 var stage: TownStage
 var screen: TownScreen
@@ -94,6 +92,23 @@ func test_switching_keeps_what_is_open_and_picked() -> void:
 	assert_eq(visible_views.size(), 1)
 
 
+func test_switching_and_resizing_in_the_middle_of_a_slide() -> void:
+	stage.use(stage.place(&"market"))
+	for i in 12:
+		stage.press_key(KEY_F2)
+		screen._hud.open(HudView.Part.NONE if i % 3 == 0 else HudView.Part.BAG)
+		stage.size = SIZES[i % SIZES.size()]
+		await wait_process_frames(2)
+	await wait_seconds(0.5)
+	_check_fits(screen._hud.view(), "the HUD")
+	_check_fits(screen._place_panel, "the market")
+	stage.press_key(KEY_ESCAPE)
+	stage.press_key(KEY_ESCAPE)
+	await wait_seconds(0.5)
+	assert_null(screen._hud.view().open_drawer())
+	assert_eq(screen._map.size.x, float(stage.size.x), "the map has all its room back")
+
+
 func test_every_stall_can_do_everything() -> void:
 	var need := TOWN.stalls[0].visitors[0]
 	for layout: int in InterfacePreferences.Stall.size():
@@ -165,6 +180,10 @@ func test_everything_fits_on_every_screen() -> void:
 				)
 				screen._close_panel()
 				screen._hud.open(HudView.Part.NONE)
+				stage.press_key(KEY_L)
+				await wait_process_frames(3)
+				_check_fits(screen._comfort.list, "%s, the list in HUD %d" % [what, layout])
+				stage.press_key(KEY_L)
 			stage.open_stall(TOWN.stalls[0].visitors[0])
 			for layout: int in InterfacePreferences.Stall.size():
 				Settings.interface.stall = layout as InterfacePreferences.Stall
@@ -173,8 +192,14 @@ func test_everything_fits_on_every_screen() -> void:
 
 
 func test_the_settings_page_switches_layouts() -> void:
-	var page := InterfaceMenu.new()
-	stage.add_child(page)
+	Settings.set_text_scale(1.3)
+	var menu: Control = preload("res://settings/settings_menu.tscn").instantiate()
+	stage.add_child(menu)
+	stage.button("Interface", menu).pressed.emit()
+	await wait_process_frames(4)
+	var page: InterfaceMenu = menu.find_children("*", "InterfaceMenu", true, false)[0]
+	_check_fits(menu, "the page")
+	assert_lt(page.size.y, 900.0)
 	page._hud.item_selected.emit(1)
 	assert_true(screen._hud.view() is BarView)
 	page._stall.item_selected.emit(2)
@@ -183,6 +208,10 @@ func test_the_settings_page_switches_layouts() -> void:
 	assert_true(Settings.interface.hurries)
 	Settings.interface.hud = InterfacePreferences.Hud.KEEPSAKES
 	assert_eq(page._hud.selected, 2, "the page shows what was changed elsewhere")
+	# The settings pause the game behind them
+	screen.process_mode = Node.PROCESS_MODE_DISABLED
+	stage.press_key(KEY_ESCAPE)
+	assert_true(stage.button("Interface", menu) != null, "Esc goes back to the settings")
 
 
 func _open_stage(stage_size: Vector2i) -> void:
@@ -259,8 +288,9 @@ func _check_fits(part: Control, what: String) -> void:
 		if not whole.encloses(control.get_global_rect()):
 			out.append("%s off the screen at %s" % [control.get("text"), control.get_global_rect()])
 		var button := control.get_parent() as Button
-		if button != null and not button.get_global_rect().grow(1.0).encloses(
-			control.get_global_rect()
+		if (
+			button != null
+			and not button.get_global_rect().grow(1.0).encloses(control.get_global_rect())
 		):
 			out.append("%s sticks out of its button" % control.get("text"))
 	assert_eq(out, PackedStringArray(), what)

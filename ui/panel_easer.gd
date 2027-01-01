@@ -47,9 +47,7 @@ static func ease_out(panel: Control, to: Vector2 = TRAVEL / 2.0) -> void:
 
 ## Whether a panel is on its way out, or gone
 static func is_leaving(panel: Control) -> bool:
-	return (
-		not panel.visible or panel.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED
-	)
+	return not panel.visible or panel.mouse_behavior_recursive == Control.MOUSE_BEHAVIOR_DISABLED
 
 
 static func _start(panel: Control) -> Tween:

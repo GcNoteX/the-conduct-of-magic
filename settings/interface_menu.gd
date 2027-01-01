@@ -8,8 +8,11 @@ extends PanelContainer
 signal closed
 
 const WIDTH := 620.0
+const SIDE_MARGIN := 60
 const HUD_CHOICES: Array[String] = ["Drawer at the side", "Bar along the top", "Notebook and bag"]
-const STALL_CHOICES: Array[String] = ["Sheet and cards", "Speech bubble and bag", "Shelf at the side"]
+const STALL_CHOICES: Array[String] = [
+	"Sheet and cards", "Speech bubble and bag", "Shelf at the side"
+]
 const ARROW_CHOICES: Array[String] = ["Move the map", "Walk"]
 const SWITCHES: Dictionary[StringName, String] = {
 	&"hurries": "Hurry when walking",
@@ -53,10 +56,7 @@ func _ready() -> void:
 		func(i: int) -> void: wishes.stall = i as InterfacePreferences.Stall
 	)
 	_arrows = _add_choice(
-		column,
-		"Arrow keys",
-		ARROW_CHOICES,
-		func(i: int) -> void: wishes.walks_with_keys = i == 1
+		column, "Arrow keys", ARROW_CHOICES, func(i: int) -> void: wishes.walks_with_keys = i == 1
 	)
 	for key in SWITCHES:
 		_add_switch(column, key)
@@ -90,16 +90,19 @@ static func add_to(column: VBoxContainer, menu: Control, panel: Control) -> void
 	button.pressed.connect(
 		func() -> void:
 			var page := InterfaceMenu.new()
-			menu.add_child(page)
-			page.set_anchors_and_offsets_preset(
-				Control.PRESET_CENTER_LEFT, Control.PRESET_MODE_MINSIZE, 60
-			)
-			page.grow_vertical = Control.GROW_DIRECTION_BOTH
+			page.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			page.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			# A container keeps it as tall as its text, however the lines break
+			var frame := MarginContainer.new()
+			frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			frame.add_theme_constant_override("margin_left", SIDE_MARGIN)
+			frame.add_child(page)
+			menu.add_child(frame)
 			panel.hide()
 			_show_game(menu, true)
 			page.closed.connect(
 				func() -> void:
-					page.queue_free()
+					frame.queue_free()
 					_show_game(menu, false)
 					panel.show()
 					button.grab_focus()

@@ -11,9 +11,7 @@ const COUNT_NAMES: Dictionary[int, String] = {1: "1", 5: "5", AS_MANY_AS_POSSIBL
 
 
 ## How many of something can really be bought now, up to `wanted`
-static func possible(
-	session: TownSession, place: PlaceDefinition, index: int, wanted: int
-) -> int:
+static func possible(session: TownSession, place: PlaceDefinition, index: int, wanted: int) -> int:
 	var line := place.stock[index]
 	var most := session.stock_left(place, index)
 	if line.price > 0:
