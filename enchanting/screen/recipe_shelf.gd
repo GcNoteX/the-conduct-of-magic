@@ -9,11 +9,13 @@ signal draw_wanted(design: EnchantingDesign)
 
 const TITLE := "Repeat a design"
 const ICON := 28.0
+## About two lines of designs; more than that scroll
+const MOST_HEIGHT := 150.0
 
 var heading_style := CandlelitStyles.HEADING_LABEL
 
 var _designs: Array[EnchantingDesign] = []
-## A narrow column instead of a row
+## A narrow column instead of lines across
 var _slim := false
 var _stock: Dictionary[ReagentDefinition, int] = {}
 
@@ -52,10 +54,16 @@ func _build() -> void:
 	# A narrow column is the layout's to scroll, together with the reagents above it
 	if not _slim:
 		var scroll := ScrollContainer.new()
-		scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		add_child(scroll)
-		list = HBoxContainer.new()
-		scroll.add_child(list)
+		var lines := HFlowContainer.new()
+		lines.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		scroll.add_child(lines)
+		lines.minimum_size_changed.connect(
+			func() -> void:
+				scroll.custom_minimum_size.y = minf(lines.get_minimum_size().y, MOST_HEIGHT)
+		)
+		list = lines
 	for design in _designs:
 		_add_recipe(list, design)
 

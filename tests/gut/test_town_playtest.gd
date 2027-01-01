@@ -226,7 +226,7 @@ func test_the_price_is_explained() -> void:
 		assert_string_contains(said, "Worth %d gold." % worth)
 		assert_string_contains(said, "Only half for %s" % extra.shape.display_name)
 		assert_string_contains(said, "%d%% more, as you made it" % StallSession.MADE_TO_ORDER)
-		assert_eq(said.contains("They added %d%%." % need.tip), need.tip > 0)
+		assert_eq(said.contains("%d%% on top as a tip." % need.tip), need.tip > 0)
 		screen._on_packed_up()
 
 

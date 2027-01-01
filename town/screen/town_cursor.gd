@@ -144,7 +144,7 @@ func _hint_for(thing: MapSpot) -> String:
 
 func _title_of(thing: MapSpot) -> String:
 	if thing is not QuestDefinition:
-		return thing.get(&"display_name")
+		return session.run.name_of(thing)
 	var quest: QuestDefinition = thing
 	if not session.quests.has_met(quest):
 		return "%s looks troubled" % quest.person.display_name

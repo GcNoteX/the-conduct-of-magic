@@ -12,6 +12,7 @@ signal put_away
 
 ## How long news stays before the next step is shown again
 const NEWS_SECONDS := 4.0
+const LOSES := " You lose the %s it was made with."
 const BACKDROP := Color("120b1c")
 
 var board: EnchantingBoard
@@ -26,6 +27,8 @@ var search := MakeableSearch.new()
 var picked: EnchantmentShape
 var states: Dictionary[EnchantmentShape, ShapeState] = {}
 
+## What went into the item the last time it was enchanted
+var _already_in: Dictionary[ReagentDefinition, int] = {}
 var _designs: Array[EnchantingDesign] = []
 var _pen: BindingPen
 var _zoom: BoardZoom
@@ -96,6 +99,12 @@ func open(
 	_guide.stop()
 	if not EnchantingOptions.guide_seen():
 		_guide.start(EnchantingLesson.new(self).steps(), false)
+
+
+## For an item that is enchanted already: warns about reagents in it that a new design leaves out,
+## as those are lost. Goes before open().
+func set_already_in(reagents: Dictionary[ReagentDefinition, int]) -> void:
+	_already_in = reagents
 
 
 ## For games where time passes meanwhile. Nothing is shown until this is called.
@@ -202,7 +211,18 @@ func _outcome_text() -> String:
 	var out := "It will have %s" % ", ".join(names)
 	for t in board.traits():
 		out += " and come out %s" % t.display_name
-	return out + "."
+	return "%s.%s" % [out, _loss_text()]
+
+
+## The reagents already in the item that enchanting it now would lose, or nothing
+func _loss_text() -> String:
+	var inserted := EnchantingDesign.count(board.reagents)
+	var lost: PackedStringArray = []
+	for reagent in _already_in:
+		var gone: int = _already_in[reagent] - inserted.get(reagent, 0)
+		if gone > 0:
+			lost.append("%d %s" % [gone, reagent.display_name.to_lower()])
+	return "" if lost.is_empty() else LOSES % " and ".join(lost)
 
 
 func _enchant() -> void:
@@ -435,6 +455,8 @@ func _things_to_see() -> Array[Rect2]:
 	var out: Array[Rect2] = [
 		parts.tray.get_global_rect(),
 		parts.actions.get_global_rect(),
+		parts.title.get_global_rect(),
+		parts.help.get_global_rect(),
 		parts.brief.get_global_rect(),
 		parts.message.get_global_rect(),
 	]

@@ -214,7 +214,9 @@ func test_says_when_no_reagent_the_player_has_can_make_it() -> void:
 	await _open_with(_iron, _ward, {_ruby: 3, _sapphire: 3})
 	assert_true(_screen.search.is_hopeless())
 	assert_true(_screen.states[_ward].is_impossible)
-	assert_eq(_screen.states[_ward].short_text(), "Can’t be made here", "before anything is tried")
+	assert_eq(
+		_screen.states[_ward].short_text(), "Needs other reagents", "before anything is tried"
+	)
 	assert_string_contains(_screen.parts.message.text, "None of your reagents")
 	_hand.key(KEY_2)
 	_screen._pick(_ward)

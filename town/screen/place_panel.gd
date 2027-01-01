@@ -46,8 +46,12 @@ func _build() -> void:
 	_count_buttons.clear()
 	_room = null
 	CandlelitStyles.clear(content)
-	CandlelitStyles.add_label(content, place.display_name, CandlelitStyles.INK_HEADING_LABEL)
-	CandlelitStyles.add_text(content, place.greeting, CandlelitStyles.INK_LABEL)
+	CandlelitStyles.add_label(
+		content, session.run.name_of(place), CandlelitStyles.INK_HEADING_LABEL
+	)
+	var is_sold := place.house_price > 0 and session.has_house()
+	var words := place.owned_greeting if is_sold else place.greeting
+	CandlelitStyles.add_text(content, words, CandlelitStyles.INK_LABEL)
 	if place.has_rumours:
 		_add_rumour()
 	if not place.stock.is_empty():
@@ -97,7 +101,9 @@ func _add_rumour() -> void:
 		var slip := PanelContainer.new()
 		slip.theme_type_variation = CandlelitStyles.SLIP_PANEL
 		content.add_child(slip)
-		CandlelitStyles.add_text(slip, "“%s”" % quest.rumour, CandlelitStyles.INK_LABEL)
+		CandlelitStyles.add_text(
+			slip, CandlelitStyles.spoken(quest.rumour), CandlelitStyles.INK_LABEL
+		)
 
 
 func _add_lesson(lesson: LessonDefinition) -> void:

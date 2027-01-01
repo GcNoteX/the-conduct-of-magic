@@ -51,7 +51,7 @@ func short_text() -> String:
 	if is_on_board:
 		return "Done"
 	if is_impossible:
-		return "Can’t be made here"
+		return "Needs other reagents"
 	if not has_board:
 		return "%d threads" % total
 	if not problem.is_empty():

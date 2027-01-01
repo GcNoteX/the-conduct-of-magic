@@ -7,7 +7,8 @@ extends PanelContainer
 signal closed
 
 const STEP_HOURS := 0.5
-const MOST_HOURS := 14.0
+## Enough to sleep from one morning to the next
+const MOST_HOURS := 24.0
 ## Game minutes that pass each second while asleep
 const SLEEP_SPEED := 100.0
 ## Time flies while asleep, so the clock moves a whole hour at a time

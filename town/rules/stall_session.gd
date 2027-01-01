@@ -127,7 +127,7 @@ func reason_for(carried: CarriedGoods) -> String:
 	if request != null:
 		out += " %d%% more, as you made it for them." % MADE_TO_ORDER
 	if visitor.tip > 0:
-		out += " They added %d%%." % visitor.tip
+		out += " %d%% on top as a tip." % visitor.tip
 	return out
 
 

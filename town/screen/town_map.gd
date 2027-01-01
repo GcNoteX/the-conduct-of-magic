@@ -329,7 +329,7 @@ func _draw() -> void:
 			continue
 		if not _shows_prompt(spot):
 			_draw_label(
-				spot, at + Vector2(0, LABEL_DROP), spot.get(&"display_name"), hovered == spot
+				spot, at + Vector2(0, LABEL_DROP), session.run.name_of(spot), hovered == spot
 			)
 	if session.travel.is_walking() and shows_route:
 		_draw_route(
@@ -347,7 +347,7 @@ func _draw_prompts() -> void:
 	var taken: Array[Rect2] = [MapPainter.pin_box(to_screen(session.run.position), radius)]
 	for spot in _labelled().filter(_shows_prompt):
 		var at := to_screen(spot.position) + Vector2(0, LABEL_DROP)
-		_draw_clear(spot, at, spot.get(&"display_name"), hovered == spot, taken)
+		_draw_clear(spot, at, session.run.name_of(spot), hovered == spot, taken)
 		_draw_clear(spot, at, SET_UP if spot is StallSpot else GO_IN, true, taken)
 	if _person_radius() > SMALLEST_PERSON:
 		for quest in session.quest_people().filter(_shows_prompt):

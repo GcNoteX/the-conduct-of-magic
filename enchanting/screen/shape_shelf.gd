@@ -26,6 +26,8 @@ var _turns: Dictionary[EnchantmentShape, int] = {}
 var _states: Dictionary[EnchantmentShape, ShapeState] = {}
 var _picked: EnchantmentShape
 var _page := 0
+## What the cards scroll in, if they do
+var _scroll: ScrollContainer
 
 
 func _ready() -> void:
@@ -47,6 +49,8 @@ func show_states(
 	_states = states
 	if new_picked != _picked:
 		_picked = new_picked
+		if _scroll != null and _cards.has(_picked):
+			_scroll.ensure_control_visible(_cards[_picked])
 		if form == ShapeCard.Form.PAGE and _picked != null and _shapes.find(_picked) != _page:
 			_build()
 	_show_states()
@@ -76,6 +80,7 @@ func _build() -> void:
 		_page = maxi(_shapes.find(_picked), 0)
 	_cards.clear()
 	_tabs.clear()
+	_scroll = null
 	if form == ShapeCard.Form.PAGE:
 		_build_page()
 	else:
@@ -89,7 +94,8 @@ func _build() -> void:
 			grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 			add_child(grid)
 		else:
-			_add_scroll().add_child(grid)
+			_scroll = _add_scroll()
+			_scroll.add_child(grid)
 		for shape in _shapes:
 			_cards[shape] = _add_card(grid, shape, form)
 		for i in range(_shapes.size(), grid.columns):

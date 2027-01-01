@@ -65,7 +65,7 @@ func _go_on() -> void:
 
 
 func _add_speech(words: String) -> void:
-	CandlelitStyles.add_text(content, "“%s”" % words, CandlelitStyles.INK_LABEL)
+	CandlelitStyles.add_text(content, CandlelitStyles.spoken(words), CandlelitStyles.INK_LABEL)
 
 
 func _add_choice(choice: QuestChoice) -> void:

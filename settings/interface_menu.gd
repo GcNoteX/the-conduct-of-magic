@@ -1,9 +1,9 @@
 class_name InterfaceMenu
 extends PanelContainer
 
-## The "Interface" page of the settings: how the town's screen is laid out and controlled. It
-## stands at the side, and every choice shows at once in the game behind it. It saves itself
-## through Settings.interface.
+## The "Interface" page of the settings: how the town's screen is laid out and controlled. In the
+## town it stands at the side, and every choice shows at once in the game behind it. It saves
+## itself through Settings.interface.
 
 signal closed
 
@@ -13,6 +13,7 @@ const HUD_CHOICES: Array[String] = ["Drawer at the side", "Bar along the top", "
 const STALL_CHOICES: Array[String] = [
 	"Sheet and cards", "Speech bubble and bag", "Shelf at the side"
 ]
+const TITLE_CHOICES: Array[String] = ["Your stall at dusk", "Your bench at night", "The town"]
 const ARROW_CHOICES: Array[String] = ["Move the map", "Walk"]
 const SWITCHES: Dictionary[StringName, String] = {
 	&"hurries": "Hurry when walking",
@@ -20,8 +21,9 @@ const SWITCHES: Dictionary[StringName, String] = {
 	&"eases_panels": "Moving panels and counting numbers",
 	&"remembers_open": "Open the town the way I left it",
 }
-const HINT := "F2 in the town goes through the layouts, and through the stalls at a stall."
+const HINT := "F2 goes through the title pictures, the town layouts or the stall layouts."
 
+var _title_picture: OptionButton
 var _hud: OptionButton
 var _stall: OptionButton
 var _arrows: OptionButton
@@ -43,6 +45,12 @@ func _ready() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	column.add_child(title)
 	var wishes := Settings.interface
+	_title_picture = _add_choice(
+		column,
+		"Title screen",
+		TITLE_CHOICES,
+		func(i: int) -> void: wishes.title = i as InterfacePreferences.Title
+	)
 	_hud = _add_choice(
 		column,
 		"Town layout",
@@ -90,16 +98,19 @@ static func add_to(column: VBoxContainer, menu: Control, panel: Control) -> void
 	button.pressed.connect(
 		func() -> void:
 			var page := InterfaceMenu.new()
-			page.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+			var has_town := menu.get_tree().current_scene is TownScreen
+			page.size_flags_horizontal = (
+				Control.SIZE_SHRINK_BEGIN if has_town else Control.SIZE_SHRINK_CENTER
+			)
 			page.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			# A container keeps it as tall as its text, however the lines break
 			var frame := MarginContainer.new()
 			frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			frame.add_theme_constant_override("margin_left", SIDE_MARGIN)
+			frame.add_theme_constant_override("margin_left", SIDE_MARGIN if has_town else 0)
 			frame.add_child(page)
 			menu.add_child(frame)
 			panel.hide()
-			_show_game(menu, true)
+			_show_game(menu, has_town)
 			page.closed.connect(
 				func() -> void:
 					frame.queue_free()
@@ -150,6 +161,7 @@ func _add_row(column: VBoxContainer, text: String) -> HBoxContainer:
 
 func _refresh() -> void:
 	var wishes := Settings.interface
+	_title_picture.select(wishes.title)
 	_hud.select(wishes.hud)
 	_stall.select(wishes.stall)
 	_arrows.select(1 if wishes.walks_with_keys else 0)

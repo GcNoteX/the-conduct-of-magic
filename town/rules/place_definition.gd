@@ -15,3 +15,6 @@ extends MapSpot
 @export var has_rumours: bool = false
 ## The house that wins the game, or 0 if nothing is for sale
 @export var house_price: int = 0
+## What the house is called, and what its keeper says, once the player has bought it
+@export var owned_name: String = ""
+@export_multiline var owned_greeting: String = ""

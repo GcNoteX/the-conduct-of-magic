@@ -13,7 +13,7 @@ enum Form { TILE, ROW, PAGE, TAB }
 const PICTURE_SIZES: Dictionary[Form, Vector2] = {
 	Form.TILE: Vector2(120, 84),
 	Form.ROW: Vector2(104, 100),
-	Form.PAGE: Vector2(320, 236),
+	Form.PAGE: Vector2(320, 172),
 	Form.TAB: Vector2(120, 56),
 }
 ## How dark the picture is when it can't be made with what the player has

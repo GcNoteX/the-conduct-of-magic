@@ -94,7 +94,6 @@ func _build_name() -> void:
 	title.tooltip_text = slot.name
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	if _is_current:
-		CandlelitStyles.add_label(_name_row, PLAYING, CandlelitStyles.SOFT_LABEL)
 		CandlelitStyles.add_button(
 			_name_row, "Save now", wants_to_save.emit, CandlelitStyles.GOLD_BUTTON
 		)
@@ -145,6 +144,8 @@ func _ask_to_delete() -> void:
 
 func _build_saves() -> void:
 	CandlelitStyles.clear(_saves)
+	if _is_current:
+		CandlelitStyles.add_label(_saves, PLAYING, CandlelitStyles.SOFT_LABEL)
 	var newest := slot.newest()
 	for kind: TownSlot.Kind in slot.files:
 		var file: TownSaveFile = slot.files[kind]

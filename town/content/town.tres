@@ -260,6 +260,8 @@ display_name = "House for sale"
 keeper = ExtResource("32_hppe7")
 greeting = "Solid beams, good cellar, and a room that would do for a workshop. 1,000 gold and it’s yours."
 house_price = 1000
+owned_name = "Your house"
+owned_greeting = "Good beams, good cellar. You won’t be sorry."
 id = &"house"
 position = Vector2(1000, 1000)
 

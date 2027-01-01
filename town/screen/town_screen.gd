@@ -443,6 +443,10 @@ func _on_enchant_wanted(carried: CarriedGoods) -> void:
 	_curtain.lift()
 	_enchanting.show()
 	_lay_out_news()
+	var already_in: Dictionary[ReagentDefinition, int] = {}
+	if carried.design != null:
+		already_in = carried.design.cost()
+	_enchanting.set_already_in(already_in)
 	_enchanting.open(
 		carried.goods.display_name,
 		_brief_for(carried),

@@ -39,3 +39,16 @@ extends Resource
 
 func summary() -> String:
 	return "Day %d, %d gold" % [TownClock.day_of(minutes), gold]
+
+
+## What something on the map is called now: a person by their name, and a house by whose it is
+func name_of(spot: MapSpot) -> String:
+	if spot is QuestDefinition:
+		return (spot as QuestDefinition).person.display_name
+	if (
+		spot is PlaceDefinition
+		and (spot as PlaceDefinition).house_price > 0
+		and house_bought_at > 0.0
+	):
+		return (spot as PlaceDefinition).owned_name
+	return spot.get(&"display_name")

@@ -7,7 +7,13 @@ extends Control
 
 const WAITING := "You wait for somebody to stop…"
 const CLOSED := "Everybody has gone home. Come back in the morning."
-const QUIET := "Nobody came by. Other people pass in the morning, the afternoon and the evening."
+const QUIET := "Nobody came by. You’ve seen everybody who passes at this hour. Others come %s."
+## When the next people come by, by the part of the day it is
+const OTHERS_COME: Dictionary[VisitorNeed.Part, String] = {
+	VisitorNeed.Part.MORNING: "in the afternoon",
+	VisitorNeed.Part.AFTERNOON: "in the evening",
+	VisitorNeed.Part.EVENING: "in the morning",
+}
 const NOTHING_TO_SELL := (
 	"You have nothing enchanted to sell. You can still hear what people need, and write it down"
 	+ " for next time."
@@ -92,13 +98,13 @@ func calling() -> String:
 
 func speech() -> String:
 	if stall.visitor != null:
-		return "“%s”" % stall.speech
+		return CandlelitStyles.spoken(stall.speech)
 	if stall.phase == StallSession.Phase.WAITING:
 		return WAITING
 	if not stall.is_open():
 		return CLOSED
 	if stall.is_quiet:
-		return QUIET
+		return QUIET % OTHERS_COME[StallSession.part_of(stall.session.run.minutes)]
 	return NOTHING_TO_SELL if stall.wares().is_empty() else LAID_OUT
 
 

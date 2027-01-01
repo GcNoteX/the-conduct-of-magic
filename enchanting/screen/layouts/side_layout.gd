@@ -31,11 +31,15 @@ func arrange(root: Control, parts: EnchantingParts) -> void:
 	heading.add_child(parts.time)
 	heading.add_child(parts.help)
 	var middle := scrolling_column(right, 9)
-	for part: Control in [parts.brief, parts.essence, parts.tray, parts.shelf]:
+	for part: Control in [parts.brief, parts.tray, parts.shelf]:
 		middle.add_child(part)
 	if is_full:
+		left.add_child(parts.essence)
+		left.move_child(parts.essence, parts.view.get_index() + 1)
 		left.add_child(parts.recipes)
 	else:
+		middle.add_child(parts.essence)
+		middle.move_child(parts.essence, parts.tray.get_index())
 		middle.add_child(parts.recipes)
 		middle.move_child(parts.recipes, parts.tray.get_index())
 	parts.shelf.size_flags_vertical = Control.SIZE_EXPAND_FILL

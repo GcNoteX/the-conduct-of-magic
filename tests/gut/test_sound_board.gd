@@ -85,3 +85,21 @@ func _row(sound: Resource) -> SoundBoardRow:
 	var row := SoundBoardRow.new(sound)
 	add_child_autofree(row)
 	return row
+
+
+func test_esc_closes_only_the_board_over_a_pause_menu() -> void:
+	var key := SoundBoardKey.new()
+	add_child_autofree(key)
+	var menu := PauseMenu.new()
+	add_child_autofree(menu)
+	menu.open()
+	key.open()
+	var esc := InputEventAction.new()
+	esc.action = &"ui_cancel"
+	esc.pressed = true
+	get_viewport().push_input(esc)
+	assert_null(key._layer, "the board went away")
+	assert_true(menu.is_open(), "the menu behind it is still there")
+	assert_true(get_tree().paused)
+	menu.close()
+	assert_false(get_tree().paused)

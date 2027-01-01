@@ -97,6 +97,11 @@ static func number(value: int) -> String:
 	return ("-" if value < 0 else "") + out
 
 
+## What somebody says, in quote marks. Quote marks inside it become single ones.
+static func spoken(words: String) -> String:
+	return "“%s”" % words.replace("“", "‘").replace("”", "’")
+
+
 ## How wide a text is in a label or button, to leave room for the longest thing it can say
 static func text_width(control: Control, text: String) -> float:
 	var font := control.get_theme_font("font")

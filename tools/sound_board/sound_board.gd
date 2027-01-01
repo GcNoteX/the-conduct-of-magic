@@ -48,7 +48,8 @@ func _process(delta: float) -> void:
 		_last.play()
 
 
-func _unhandled_input(event: InputEvent) -> void:
+## Before anything behind it hears of the key, such as a pause menu that would close unseen
+func _input(event: InputEvent) -> void:
 	if is_over_game and event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()

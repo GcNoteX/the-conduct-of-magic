@@ -36,8 +36,8 @@ func arrange(root: Control, parts: EnchantingParts) -> void:
 	right.get_parent().get_parent().custom_minimum_size.x = PAGE_WIDTH
 	var page := scrolling_column(right, 10)
 	page.add_child(parts.shelf)
-	page.add_child(parts.recipes)
 	page.add_child(parts.tray)
+	page.add_child(parts.recipes)
 	right.add_child(parts.outcome)
 	right.add_child(parts.actions)
 

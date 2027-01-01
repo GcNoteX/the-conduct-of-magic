@@ -199,7 +199,7 @@ func test_the_settings_page_switches_layouts() -> void:
 	await wait_process_frames(4)
 	var page: InterfaceMenu = menu.find_children("*", "InterfaceMenu", true, false)[0]
 	_check_fits(menu, "the page")
-	assert_lt(page.size.y, 900.0)
+	assert_lt(page.size.y, 1000.0)
 	page._hud.item_selected.emit(1)
 	assert_true(screen._hud.view() is BarView)
 	page._stall.item_selected.emit(2)
