@@ -15,6 +15,7 @@ const SOFT_LABEL := &"SoftLabel"
 ## Dark text for parchment
 const INK_LABEL := &"InkLabel"
 const INK_SOFT_LABEL := &"InkSoftLabel"
+const INK_HEADING_LABEL := &"InkHeadingLabel"
 ## A parchment sheet
 const PARCHMENT_PANEL := &"ParchmentPanel"
 ## A lighter slip of paper lying on parchment
@@ -33,3 +34,59 @@ const GOLD := Color("f2c063")
 const BRIGHT_GOLD := Color("ffd27a")
 const WARNING := Color("ff7a5c")
 const INK := Color("33200f")
+const PARCHMENT := Color("f4e3bc")
+## Something is ready to hand over
+const READY := Color("8fd069")
+
+
+static func add_label(parent: Node, text: String, variation: StringName = &"") -> Label:
+	var out := Label.new()
+	out.text = text
+	out.theme_type_variation = variation
+	parent.add_child(out)
+	return out
+
+
+## A label that wraps onto more lines instead of pushing its parent wider
+static func add_text(parent: Node, text: String, variation: StringName = &"") -> Label:
+	var out := add_label(parent, text, variation)
+	out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	return out
+
+
+static func add_button(
+	parent: Node, text: String, action: Callable, variation: StringName = &""
+) -> Button:
+	var out := Button.new()
+	out.text = text
+	out.theme_type_variation = variation
+	out.focus_mode = Control.FOCUS_NONE
+	out.pressed.connect(action)
+	parent.add_child(out)
+	return out
+
+
+static func add_picture(parent: Node, texture: Texture2D, size: Vector2) -> TextureRect:
+	var out := TextureRect.new()
+	out.texture = texture
+	out.custom_minimum_size = size
+	out.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	out.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	out.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	out.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	parent.add_child(out)
+	return out
+
+
+static func clear(parent: Node) -> void:
+	for child in parent.get_children():
+		parent.remove_child(child)
+		child.queue_free()
+
+
+## A number with commas, such as 1,000
+static func number(value: int) -> String:
+	var out := str(absi(value))
+	for i in range(out.length() - 3, 0, -3):
+		out = out.insert(i, ",")
+	return ("-" if value < 0 else "") + out

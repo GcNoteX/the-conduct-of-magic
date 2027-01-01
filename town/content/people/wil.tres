@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_wil.webp" id="1_kvaer"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_wil.webp" id="2_6uhol"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_xcl4m"]
+
+[resource]
+script = ExtResource("3_xcl4m")
+id = &"wil"
+display_name = "Wil"
+calling = "House agent"
+portrait = ExtResource("2_6uhol")
+face = ExtResource("1_kvaer")

@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/timber.tres" id="1_2gfh6"]
+[ext_resource type="Resource" path="res://town/content/people/oskar.tres" id="2_mqs38"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_g7dju"]
+
+[resource]
+script = ExtResource("3_g7dju")
+id = &"bridge"
+person = ExtResource("2_mqs38")
+position = Vector2(1195, 1005)
+words = "The bridge went in last night’s flood. Four lengths of timber and I can mend it. Until then it’s the stepping stones to the south, and they’re slow going."
+thanks = "That’ll hold. The forest road is open again."
+goods = ExtResource("1_2gfh6")
+count = 4
+pay = 50
+finishes = &"bridge"

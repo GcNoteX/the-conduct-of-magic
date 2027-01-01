@@ -1,0 +1,187 @@
+class_name TownSession
+extends RefCounted
+
+## One run of the town prototype and the rules of it: time, shops, the bag and enchanting here,
+## walking and resting in TownTravel, requests in RequestBoard. It knows nothing about the
+## screen, so tests and bots can play it too.
+
+signal changed
+## Something the player should be told
+signal announced(text: String)
+signal morning_came
+
+## How close the player has to be to do something at a spot
+const REACH := 30.0
+
+var town: TownDefinition
+var run: TownRun
+var travel: TownTravel
+var requests: RequestBoard
+## Boards of items the player started on, so half-drawn work is still there later
+var _boards: Dictionary[CarriedGoods, EnchantingBoard] = {}
+
+
+func _init(new_town: TownDefinition, new_run: TownRun = null, luck: int = 0) -> void:
+	town = new_town
+	run = new_run if new_run != null else _new_run(luck if luck > 0 else randi_range(1, 99999))
+	travel = TownTravel.new(run, town.terrain)
+	travel.time_passed.connect(advance)
+	travel.changed.connect(changed.emit)
+	requests = RequestBoard.new(town, run)
+	requests.changed.connect(changed.emit)
+	requests.missed.connect(_on_missed)
+	requests.handed_over.connect(_on_handed_over)
+	if new_run == null:
+		_restock()
+		requests.open()
+
+
+func day() -> int:
+	return TownClock.day_of(run.minutes)
+
+
+## Lets time pass, with new mornings and missed deadlines along the way
+func advance(minutes: float) -> void:
+	var end := run.minutes + minutes
+	while run.minutes < end:
+		var morning := TownClock.next_morning(run.minutes)
+		run.minutes = minf(end, morning)
+		if run.minutes >= morning:
+			_restock()
+			requests.fill()
+			morning_came.emit()
+	requests.expire()
+	changed.emit()
+
+
+# Where the player is
+
+
+func is_at(point: Vector2) -> bool:
+	return run.position.distance_to(point) <= REACH
+
+
+## The place the player is standing at, or null
+func place_here() -> PlaceDefinition:
+	for place in town.places:
+		if is_at(place.position):
+			return place
+	return null
+
+
+func has_bed_here() -> bool:
+	var place := place_here()
+	return place != null and place.has_beds
+
+
+# Shops
+
+
+func stock_left(place: PlaceDefinition, index: int) -> int:
+	return run.stock[place.id][index]
+
+
+func can_buy(place: PlaceDefinition, index: int) -> bool:
+	var line := place.stock[index]
+	return (
+		stock_left(place, index) > 0 and run.gold >= line.price and run.bag.has_room_for(line.goods)
+	)
+
+
+func buy(place: PlaceDefinition, index: int) -> void:
+	if not can_buy(place, index):
+		return
+	var line := place.stock[index]
+	run.stock[place.id][index] -= 1
+	_pay(line.price)
+	run.bag.add(line.goods)
+	changed.emit()
+
+
+func knows(shape: EnchantmentShape) -> bool:
+	return shape in run.shapes
+
+
+func learn(lesson: LessonDefinition) -> void:
+	if knows(lesson.shape) or run.gold < lesson.price:
+		return
+	_pay(lesson.price)
+	run.shapes.append(lesson.shape)
+	_boards.clear()
+	announced.emit("You learned %s." % lesson.shape.display_name)
+	changed.emit()
+
+
+func buy_house(place: PlaceDefinition) -> void:
+	if run.gold < place.house_price or has_house():
+		return
+	_pay(place.house_price)
+	run.house_bought_at = run.minutes
+	changed.emit()
+
+
+func has_house() -> bool:
+	return run.house_bought_at > 0.0
+
+
+# The bag and enchanting
+
+
+func throw_away(carried: CarriedGoods) -> void:
+	run.bag.contents.erase(carried)
+	_boards.erase(carried)
+	changed.emit()
+
+
+## The board for an item, with anything already drawn on it
+func board_for(carried: CarriedGoods) -> EnchantingBoard:
+	if not _boards.has(carried):
+		_boards[carried] = EnchantingBoard.new(carried.goods.essence, run.shapes.duplicate())
+	var board := _boards[carried]
+	# Reagents may have gone into something else since
+	var have := run.bag.reagents()
+	for i in range(board.reagents.size() - 1, -1, -1):
+		var needed := EnchantingDesign.count(board.reagents)
+		if needed[board.reagents[i]] > have.get(board.reagents[i], 0):
+			board.take_out(i)
+	return board
+
+
+func enchant(carried: CarriedGoods, design: EnchantingDesign) -> void:
+	run.bag.take_reagents(design.cost())
+	carried.design = design
+	_boards.erase(carried)
+	var is_same := func(d: EnchantingDesign) -> bool: return d.same_result(design)
+	if not run.designs.any(is_same):
+		run.designs.append(design)
+	changed.emit()
+
+
+func _new_run(luck: int) -> TownRun:
+	var out := TownRun.new()
+	out.gold = town.start_gold
+	out.position = town.start
+	out.shapes = town.start_shapes.duplicate()
+	out.luck = luck
+	return out
+
+
+func _pay(price: int) -> void:
+	run.gold -= price
+	run.spent += price
+
+
+func _restock() -> void:
+	for place in town.places:
+		var counts: PackedInt32Array = []
+		for line in place.stock:
+			counts.append(line.each_morning)
+		run.stock[place.id] = counts
+
+
+func _on_missed(request: TownRequest) -> void:
+	announced.emit("%s couldn’t wait any longer and left." % request.definition.person.display_name)
+
+
+func _on_handed_over(_request: TownRequest) -> void:
+	travel.paths.refresh(run.finished)

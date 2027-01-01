@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/steel_dagger.tres" id="1_8isvj"]
+[ext_resource type="Resource" path="res://town/content/people/ines.tres" id="2_2k2ot"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_3v0uo"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_jsak3"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_byr3w"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_rg0yh"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_dabvj"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="8_r2kan"]
+
+[sub_resource type="Resource" id="Resource_hbgu2"]
+script = ExtResource("4_jsak3")
+wanted = Array[ExtResource("5_byr3w")]([ExtResource("6_rg0yh"), ExtResource("7_dabvj"), ExtResource("8_r2kan")])
+heat = 2
+
+[resource]
+script = ExtResource("3_3v0uo")
+id = &"steel_three"
+person = ExtResource("2_2k2ot")
+position = Vector2(1600, 1330)
+words = "Flame, mending and a warding on one steel dagger. But it mustn’t come out hot, or the deer smell it."
+thanks = "Cold as a stone, and it burns when I ask. Good."
+goods = ExtResource("1_8isvj")
+wish = SubResource("Resource_hbgu2")
+pay = 196
+first_day = 3

@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="1_1j5rf"]
+[ext_resource type="Resource" path="res://town/content/people/oskar.tres" id="2_icvg3"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_4bkxc"]
+
+[resource]
+script = ExtResource("3_4bkxc")
+id = &"dagger_plain"
+person = ExtResource("2_icvg3")
+position = Vector2(1400, 775)
+words = "My line’s caught in the pier and my knife’s at the bottom of the river. Any dagger, before tonight."
+thanks = "Cheaper than a new net."
+goods = ExtResource("1_1j5rf")
+pay = 26
+hours = 12

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/steel_dagger.tres" id="1_3vamo"]
+[ext_resource type="Resource" path="res://town/content/people/jory.tres" id="2_ajm88"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_78asq"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_c2g35"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_d8i1s"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_jy0b3"]
+
+[sub_resource type="Resource" id="Resource_rxoxw"]
+script = ExtResource("4_c2g35")
+wanted = Array[ExtResource("5_d8i1s")]([ExtResource("6_jy0b3")])
+heat = 1
+
+[resource]
+script = ExtResource("3_78asq")
+id = &"steel_heat"
+person = ExtResource("2_ajm88")
+position = Vector2(215, 920)
+words = "Butter. Frozen solid. A hot steel dagger that burns, and we eat today."
+thanks = "Straight through. Here, have some."
+goods = ExtResource("1_3vamo")
+wish = SubResource("Resource_rxoxw")
+pay = 124
+first_day = 3

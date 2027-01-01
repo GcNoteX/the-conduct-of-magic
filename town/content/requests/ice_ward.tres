@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/ice_ring.tres" id="1_y5vlf"]
+[ext_resource type="Resource" path="res://town/content/people/ines.tres" id="2_sdwib"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_x56qf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_a80va"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_xebxk"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_gydln"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="7_1lcie"]
+
+[sub_resource type="Resource" id="Resource_7jd2g"]
+script = ExtResource("4_a80va")
+wanted = Array[ExtResource("5_xebxk")]([ExtResource("6_gydln"), ExtResource("7_1lcie")])
+
+[resource]
+script = ExtResource("3_x56qf")
+id = &"ice_ward"
+person = ExtResource("2_sdwib")
+position = Vector2(1700, 1010)
+words = "Ice for the cold, mending for the cuts, warding for everything else."
+thanks = "That covers it."
+goods = ExtResource("1_y5vlf")
+wish = SubResource("Resource_7jd2g")
+pay = 146
+first_day = 3

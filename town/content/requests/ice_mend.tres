@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/ice_amulet.tres" id="1_djmlp"]
+[ext_resource type="Resource" path="res://town/content/people/mara.tres" id="2_3kpln"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_xyd7p"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_cfx7p"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_oggsc"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_73omg"]
+
+[sub_resource type="Resource" id="Resource_xe6vv"]
+script = ExtResource("4_cfx7p")
+wanted = Array[ExtResource("5_oggsc")]([ExtResource("6_73omg")])
+
+[resource]
+script = ExtResource("3_xyd7p")
+id = &"ice_mend"
+person = ExtResource("2_3kpln")
+position = Vector2(1440, 1215)
+words = "Fever, all through the cottages. Ice draws the heat out, if it’s made to mend."
+thanks = "This will go from bed to bed."
+goods = ExtResource("1_djmlp")
+wish = SubResource("Resource_xe6vv")
+pay = 104
+first_day = 2

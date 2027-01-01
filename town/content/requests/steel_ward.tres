@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/steel_shield.tres" id="1_2ae1u"]
+[ext_resource type="Resource" path="res://town/content/people/oskar.tres" id="2_6qkpc"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_qbrvf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_pxn2i"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_41p7w"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_j0dp7"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="7_cceta"]
+
+[sub_resource type="Resource" id="Resource_2bhbl"]
+script = ExtResource("4_pxn2i")
+wanted = Array[ExtResource("5_41p7w")]([ExtResource("6_j0dp7"), ExtResource("7_cceta")])
+
+[resource]
+script = ExtResource("3_qbrvf")
+id = &"steel_ward"
+person = ExtResource("2_6qkpc")
+position = Vector2(1195, 1005)
+words = "Ice floes by the day after tomorrow. A steel shield for the bow, warded, and one that mends itself."
+thanks = "Let them come."
+goods = ExtResource("1_2ae1u")
+wish = SubResource("Resource_2bhbl")
+pay = 158
+hours = 48
+first_day = 3

@@ -1,0 +1,39 @@
+class_name TownClock
+extends RefCounted
+
+## Turns minutes since midnight of day 1 into days and times of day
+
+const HOUR := 60.0
+const DAY := 1440.0
+## When the next day's requests and stock arrive
+const MORNING := 360.0
+const START := 480.0
+
+
+## Days are counted from morning to morning, so 2:00 still belongs to the day before
+static func day_of(now: float) -> int:
+	return floori((now - MORNING) / DAY) + 1
+
+
+static func next_morning(now: float) -> float:
+	return day_of(now) * DAY + MORNING
+
+
+static func clock_text(now: float) -> String:
+	var minute := floori(fposmod(now, DAY))
+	return "%d:%02d" % [floori(minute / HOUR), minute % 60]
+
+
+static func span_text(minutes: float) -> String:
+	var whole := ceili(minutes)
+	if whole < 60:
+		return "%d min" % whole
+	if whole % 60 == 0:
+		return "%d h" % (whole / 60)
+	return "%d h %02d min" % [whole / 60, whole % 60]
+
+
+## How dark it is outside, from 0 in the day to 1 at night
+static func darkness(now: float) -> float:
+	var hour := fposmod(now, DAY) / HOUR
+	return maxf(smoothstep(18.5, 21.5, hour), 1.0 - smoothstep(5.0, 7.0, hour))

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_agnes.webp" id="1_psqkq"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_agnes.webp" id="2_j6b77"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_o4fud"]
+
+[resource]
+script = ExtResource("3_o4fud")
+id = &"agnes"
+display_name = "Agnes"
+calling = "Librarian"
+portrait = ExtResource("2_j6b77")
+face = ExtResource("1_psqkq")

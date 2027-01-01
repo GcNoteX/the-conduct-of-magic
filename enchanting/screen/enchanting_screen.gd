@@ -18,6 +18,7 @@ var _view: BindingView
 var _pen: BindingPen
 var _message: Label
 var _title: Label
+var _time: Label
 var _brief: Label
 var _essence_text: Label
 var _reagent_grid: GridContainer
@@ -61,8 +62,13 @@ func open(
 	_view.show_wells = false
 	_view.show_board(board)
 	_build_shapes()
-	_say("Drag from node to node to draw.")
+	_say("" if board.reagents.is_empty() else "Drag from node to node to draw.")
 	_refresh()
+
+
+## For games where time passes meanwhile. Nothing is shown until this is called.
+func show_time(text: String) -> void:
+	_time.text = text
 
 
 func _queue_refresh() -> void:
@@ -143,54 +149,65 @@ func _build_ui() -> void:
 	var under := HBoxContainer.new()
 	under.custom_minimum_size.y = 48
 	left.add_child(under)
-	_message = _label(under, "")
+	_message = CandlelitStyles.add_label(under, "")
 	_message.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_message.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_wells_button = _button(under, "", func() -> void: _view.show_wells = not _view.show_wells)
-	_clear_button = _button(under, "Clear plain threads", func() -> void: board.clear_threads())
+	_wells_button = CandlelitStyles.add_button(
+		under, "", func() -> void: _view.show_wells = not _view.show_wells
+	)
+	_clear_button = CandlelitStyles.add_button(
+		under, "Clear plain threads", func() -> void: board.clear_threads()
+	)
 
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 9)
 	columns.add_child(right)
-	_title = _label(right, "", CandlelitStyles.TITLE_LABEL)
-	_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_brief = _label(right, "")
+	var heading := HBoxContainer.new()
+	right.add_child(heading)
+	_title = CandlelitStyles.add_text(heading, "", CandlelitStyles.TITLE_LABEL)
+	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_time = CandlelitStyles.add_label(heading, "", CandlelitStyles.TITLE_LABEL)
+	_brief = CandlelitStyles.add_label(right, "")
 	_brief.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_essence_text = _label(right, "", CandlelitStyles.SOFT_LABEL)
+	_essence_text = CandlelitStyles.add_label(right, "", CandlelitStyles.SOFT_LABEL)
 	_essence_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_design_box = VBoxContainer.new()
 	right.add_child(_design_box)
-	_label(right, "Insert reagents", CandlelitStyles.HEADING_LABEL)
+	CandlelitStyles.add_label(right, "Insert reagents", CandlelitStyles.HEADING_LABEL)
 	_reagent_grid = GridContainer.new()
 	_reagent_grid.columns = 2
 	right.add_child(_reagent_grid)
 	_slots = HBoxContainer.new()
 	right.add_child(_slots)
-	_label(right, "Draw these on the binding", CandlelitStyles.HEADING_LABEL)
+	CandlelitStyles.add_label(right, "Draw these on the binding", CandlelitStyles.HEADING_LABEL)
 	_shape_grid = GridContainer.new()
 	_shape_grid.columns = 4
 	_shape_grid.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	right.add_child(_shape_grid)
-	_outcome = _label(right, "", CandlelitStyles.SOFT_LABEL)
+	_outcome = CandlelitStyles.add_label(right, "", CandlelitStyles.SOFT_LABEL)
 	_outcome.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var actions := HBoxContainer.new()
 	right.add_child(actions)
-	_enchant_button = _button(actions, "Enchant", _enchant, CandlelitStyles.GOLD_BUTTON)
+	_enchant_button = CandlelitStyles.add_button(
+		actions, "Enchant", _enchant, CandlelitStyles.GOLD_BUTTON
+	)
 	_enchant_button.custom_minimum_size = Vector2(0, 60)
 	_enchant_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_enchant_button.size_flags_stretch_ratio = 2.0
-	var away := _button(actions, "Put it away", put_away.emit, CandlelitStyles.LEAVE_BUTTON)
+	var away := CandlelitStyles.add_button(
+		actions, "Put it away", put_away.emit, CandlelitStyles.LEAVE_BUTTON
+	)
 	away.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 
 func _build_reagents() -> void:
-	_empty(_reagent_grid)
-	_empty(_slots)
+	CandlelitStyles.clear(_reagent_grid)
+	CandlelitStyles.clear(_slots)
 	var inserted := EnchantingDesign.count(board.reagents)
 	for reagent in stock:
 		var left: int = stock[reagent] - inserted.get(reagent, 0)
-		var button := _button(
+		var button := CandlelitStyles.add_button(
 			_reagent_grid,
 			"%s, %d left\n%s" % [reagent.display_name, left, reagent.summary],
 			func() -> void: board.insert(reagent)
@@ -204,13 +221,15 @@ func _build_reagents() -> void:
 		button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		button.disabled = left < 1 or not board.can_insert()
 	if stock.is_empty():
-		_label(_reagent_grid, "You have no reagents.", CandlelitStyles.SOFT_LABEL)
+		CandlelitStyles.add_label(
+			_reagent_grid, "You have no reagents.", CandlelitStyles.SOFT_LABEL
+		)
 	for i in board.essence.max_reagents:
 		var filled := i < board.reagents.size()
 		var text := "Empty"
 		if filled:
 			text = "Take out %s" % board.reagents[i].display_name.to_lower()
-		var slot := _button(_slots, text, func() -> void: board.take_out(i))
+		var slot := CandlelitStyles.add_button(_slots, text, func() -> void: board.take_out(i))
 		slot.add_theme_font_size_override("font_size", 19)
 		slot.custom_minimum_size = Vector2(0, 44)
 		slot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -218,7 +237,7 @@ func _build_reagents() -> void:
 
 
 func _build_shapes() -> void:
-	_empty(_shape_grid)
+	CandlelitStyles.clear(_shape_grid)
 	for shape in board.known:
 		var card := PanelContainer.new()
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -229,12 +248,12 @@ func _build_shapes() -> void:
 		var preview := ShapePreview.new(shape)
 		preview.custom_minimum_size = Vector2(120, 116)
 		box.add_child(preview)
-		var title := _label(box, shape.display_name)
+		var title := CandlelitStyles.add_label(box, shape.display_name)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.add_theme_font_size_override("font_size", 20)
 		var turns := HBoxContainer.new()
 		box.add_child(turns)
-		var turn := _button(
+		var turn := CandlelitStyles.add_button(
 			turns,
 			"Turn",
 			func() -> void:
@@ -243,7 +262,7 @@ func _build_shapes() -> void:
 		)
 		turn.add_theme_font_size_override("font_size", 18)
 		turn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var flip := _button(
+		var flip := CandlelitStyles.add_button(
 			turns,
 			"Flip",
 			func() -> void: preview.turn = (preview.turn + 6) % EnchantmentShape.TURNS
@@ -253,11 +272,11 @@ func _build_shapes() -> void:
 
 
 func _build_designs() -> void:
-	_empty(_design_box)
+	CandlelitStyles.clear(_design_box)
 	_design_box.visible = not _designs.is_empty()
 	if _designs.is_empty():
 		return
-	_label(_design_box, "Repeat a design", CandlelitStyles.HEADING_LABEL)
+	CandlelitStyles.add_label(_design_box, "Repeat a design", CandlelitStyles.HEADING_LABEL)
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size.y = 76
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -273,34 +292,8 @@ func _build_designs() -> void:
 		var cost: PackedStringArray = []
 		for reagent in design.reagents:
 			cost.append(reagent.display_name.to_lower())
-		var button := _button(
+		var button := CandlelitStyles.add_button(
 			row, "%s\nUses %s" % [", ".join(names), ", ".join(cost)], _repeat.bind(design)
 		)
 		button.add_theme_font_size_override("font_size", 18)
 		button.disabled = not _can_afford(design)
-
-
-func _label(parent: Control, text: String, variation: StringName = &"") -> Label:
-	var out := Label.new()
-	out.text = text
-	out.theme_type_variation = variation
-	parent.add_child(out)
-	return out
-
-
-func _button(
-	parent: Control, text: String, action: Callable, variation: StringName = &""
-) -> Button:
-	var out := Button.new()
-	out.text = text
-	out.theme_type_variation = variation
-	out.focus_mode = Control.FOCUS_NONE
-	out.pressed.connect(action)
-	parent.add_child(out)
-	return out
-
-
-func _empty(parent: Control) -> void:
-	for child in parent.get_children():
-		parent.remove_child(child)
-		child.queue_free()

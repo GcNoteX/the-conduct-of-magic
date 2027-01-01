@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GoodsDefinition" format=3]
+
+[ext_resource type="Resource" path="res://enchanting/content/essences/iron.tres" id="1_3tman"]
+[ext_resource type="Texture2D" path="res://town/art/iron_ring.webp" id="2_utl6k"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="3_3fiwb"]
+
+[resource]
+script = ExtResource("3_3fiwb")
+id = &"iron_ring"
+display_name = "Iron ring"
+icon = ExtResource("2_utl6k")
+essence = ExtResource("1_3tman")
