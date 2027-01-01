@@ -89,7 +89,7 @@ static func when_text(saved_at: float) -> String:
 func _build_name() -> void:
 	CandlelitStyles.clear(_name_row)
 	var title := CandlelitStyles.add_label(_name_row, slot.name, CandlelitStyles.HEADING_LABEL)
-	title.clip_text = true
+	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.tooltip_text = slot.name
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -134,7 +134,9 @@ func _ask_to_delete() -> void:
 	var question := CandlelitStyles.add_label(
 		_name_row, "Delete “%s” and all its saves?" % slot.name
 	)
-	question.clip_text = true
+	question.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	question.tooltip_text = slot.name
+	question.mouse_filter = Control.MOUSE_FILTER_PASS
 	question.add_theme_color_override("font_color", CandlelitStyles.WARNING)
 	question.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	CandlelitStyles.add_button(_name_row, "Yes, delete it", wants_removal.emit)

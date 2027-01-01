@@ -9,8 +9,12 @@ const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 ## Game minutes that pass each second
 const WALKING_SPEED := 2.5
 const ENCHANTING_SPEED := 0.5
-## The part of the screen that the goods of a stall take up
-const NEWS_ABOVE_GOODS := 0.26
+## Between a panel and what is in the corner of the map
+const CORNER_GAP := 16.0
+const SWITCHES_MARGIN := 20
+## While enchanting, news goes on the binding, which is in this part of the screen in all layouts
+const BESIDE_BOARD := 0.5
+const UNDER_BOARD := 0.17
 const SIDEBAR_WIDTH := SidebarView.DRAWER_WIDTH
 const INTRO := (
 	"You have a bag, a little gold and two enchantments. Buy plain things in the market, enchant"
@@ -50,9 +54,8 @@ var _centre: CenterContainer
 var _grid_button: Button
 var _whole_button: Button
 var _song_button: Button
-var _toast: TownToast
-## The part of the screen that news is shown at the bottom of
-var _news_area: Control
+var _switches: HBoxContainer
+var _news: TownNews
 ## How far the sidebar is out, from 0 to 1
 var _sidebar_out: float:
 	get:
@@ -130,7 +133,7 @@ func _process(delta: float) -> void:
 
 func _start_again() -> void:
 	if _keeper.begin_new() != OK:
-		_toast.tell(TownKeeper.FAILED)
+		_tell(TownKeeper.FAILED)
 		return
 	start(null)
 	_close_panel()
@@ -163,7 +166,7 @@ func _refresh_sidebar() -> void:
 
 
 func _on_announced(text: String) -> void:
-	_toast.tell(text)
+	_tell(text)
 	_refresh_sidebar.call_deferred()
 
 
@@ -210,17 +213,57 @@ func _lay_out() -> void:
 	_map.offset_top = map_room.y
 	_map.offset_right = -map_room.z
 	_map.offset_bottom = -map_room.w
-	_news_area.offset_left = map_room.x
-	_news_area.offset_right = -map_room.z
-	# At the stall the news goes above the goods
-	_news_area.offset_bottom = -size.y * NEWS_ABOVE_GOODS if _stall.visible else -map_room.w
 	var panel_room := _hud.view().panel_margins() - map_room
+	for panel: TownPanel in [_place_panel, _quest_panel]:
+		panel.room = _map.size.x - panel_room.x - panel_room.z
+	panel_room = _clear_of_corner(panel_room)
 	_centre.offset_left = panel_room.x
 	_centre.offset_top = panel_room.y
 	_centre.offset_right = -panel_room.z
 	_centre.offset_bottom = -panel_room.w
-	for panel: TownPanel in [_place_panel, _quest_panel]:
-		panel.room = _map.size.x - panel_room.x - panel_room.z
+	_map.bottom_cover = _switches.size.y + SWITCHES_MARGIN
+	_lay_out_news()
+
+
+## Moves the open panel aside by as much as the time in the corner would cover of it, or down if
+## there is no room at the side
+func _clear_of_corner(around: Vector4) -> Vector4:
+	var corner := _hud.view().corner_size()
+	if _open_panel == null or corner == Vector2.ZERO:
+		return around
+	corner += Vector2.ONE * CORNER_GAP
+	var panel := _open_panel.get_combined_minimum_size()
+	var free := _map.size - Vector2(around.x + around.z, around.y + around.w)
+	var spare := (free - panel).max(Vector2.ZERO)
+	var too_high := corner.y - spare.y / 2.0
+	var too_wide := corner.x - spare.x / 2.0
+	if too_high <= 0.0 or too_wide <= 0.0:
+		return around
+	if too_wide * 2.0 <= spare.x:
+		around.z += too_wide * 2.0
+	else:
+		around.y += minf(too_high * 2.0, spare.y)
+	return around
+
+
+## News stays clear of the small buttons, the goods at the stall, the list and the panels
+func _lay_out_news() -> void:
+	if _enchanting.visible:
+		_news.lay_out(Vector4(0.0, 0.0, size.x * BESIDE_BOARD, size.y * UNDER_BOARD), false)
+		return
+	if _stall.visible:
+		_news.lay_out(_stall.view().news_margins(), false)
+		return
+	var used := _hud.view().panel_margins()
+	used.w += maxf(_map.bottom_cover, _hud.view().bottom_height())
+	if _comfort.list.visible:
+		used.z += _comfort.list.size.x
+	_news.lay_out(used, _open_panel != null)
+
+
+func _tell(text: String) -> void:
+	_news.tell(text)
+	_lay_out.call_deferred()
 
 
 # Walking
@@ -261,11 +304,12 @@ func _walk(route: TownRoute) -> void:
 	_show_whole(false)
 	_comfort.give_keys_to(null)
 	if route == null:
-		_toast.tell("There’s no way to walk there.")
+		_tell("There’s no way to walk there.")
 	elif session.run.energy < 1.0:
 		_on_rest_wanted()
 	else:
 		session.travel.start_walking(route)
+		_comfort.mention_hurrying(route)
 		_map.follow_player()
 
 
@@ -290,7 +334,7 @@ func _on_stopped() -> void:
 
 
 func _on_morning() -> void:
-	_toast.tell("It’s the morning of day %d. There are fresh goods." % session.day())
+	_tell("It’s the morning of day %d. There are fresh goods." % session.day())
 	_save()
 
 
@@ -300,6 +344,7 @@ func _on_morning() -> void:
 func _open(panel: Control) -> void:
 	_close_panel()
 	_open_panel = panel
+	_lay_out()
 	PanelEaser.ease_in(_shade, Vector2.ZERO)
 	PanelEaser.ease_in(panel)
 	_cursor.enabled = false
@@ -307,11 +352,18 @@ func _open(panel: Control) -> void:
 	_comfort.give_keys_to(panel)
 
 
+## A panel that gets wider or taller may have to make room for the corner
+func _on_panel_resized(panel: Control) -> void:
+	if panel == _open_panel:
+		_lay_out()
+
+
 func _close_panel() -> void:
 	if _open_panel != null:
 		PanelEaser.ease_out(_open_panel)
 		PanelEaser.ease_out(_shade, Vector2.ZERO)
 	_open_panel = null
+	_lay_out_news()
 	_cursor.enabled = true
 	_comfort.give_keys_to(null)
 	_queue_refresh()
@@ -348,17 +400,21 @@ func _on_rest_closed() -> void:
 	_save()
 
 
-func _on_visit_wanted(spot: MapSpot) -> void:
+## Doing anything else while asleep wakes the player first
+func _wake_up() -> void:
 	if _rest_panel.is_asleep():
-		return
+		_rest_panel.close()
+
+
+func _on_visit_wanted(spot: MapSpot) -> void:
+	_wake_up()
 	_close_panel()
 	_on_picked_thing(spot)
 
 
 ## What a finished quest was about, told again
 func _on_story_wanted(quest: QuestDefinition) -> void:
-	if _rest_panel.is_asleep():
-		return
+	_wake_up()
 	var parts: PackedStringArray = []
 	for choice in session.quests.choices_made(quest):
 		for part: String in [choice.lore, choice.news]:
@@ -379,14 +435,14 @@ func _on_packed_up() -> void:
 
 
 func _on_enchant_wanted(carried: CarriedGoods) -> void:
-	if _rest_panel.is_asleep():
-		return
+	_wake_up()
 	_close_panel()
 	session.travel.stop_walking()
 	_enchanted_item = carried
 	_cursor.enabled = false
 	_curtain.lift()
 	_enchanting.show()
+	_lay_out_news()
 	_enchanting.open(
 		carried.goods.display_name,
 		_brief_for(carried),
@@ -421,12 +477,13 @@ func _add_wish(
 func _on_enchanted(design: EnchantingDesign) -> void:
 	_close_enchanting()
 	session.enchant(_enchanted_item, design)
-	_toast.tell("You made this: %s." % _enchanted_item.describe().to_lower())
+	_tell("You made this: %s." % _enchanted_item.describe().to_lower())
 	_save()
 
 
 func _close_enchanting() -> void:
 	_enchanting.hide()
+	_lay_out_news()
 	_cursor.enabled = true
 	_curtain.lift()
 	_queue_refresh()
@@ -458,7 +515,7 @@ func _show_win() -> void:
 
 func _leave() -> void:
 	if _keeper.save(TownSlot.Kind.AUTO) != OK:
-		_toast.tell(TownKeeper.FAILED)
+		_tell(TownKeeper.FAILED)
 		return
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
 
@@ -475,8 +532,10 @@ func _build_ui() -> void:
 	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(_map)
 	_hud = TownHud.new()
-	_hud.show_layout(Settings.interface.hud)
 	add_child(_hud)
+	_hud.show_layout(Settings.interface.hud)
+	# Under the shade, as they do nothing while a panel is open
+	_switches = _build_switches()
 	_shade = ColorRect.new()
 	_shade.color = Color(CandlelitStyles.NIGHT, 0.6)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -494,7 +553,7 @@ func _build_ui() -> void:
 	for panel: Control in [_place_panel, _quest_panel, _rest_panel, _notice]:
 		_centre.add_child(panel)
 		panel.hide()
-	var switches := _build_switches()
+		panel.minimum_size_changed.connect(_on_panel_resized.bind(panel))
 	_enchanting = EnchantingScreen.new()
 	add_child(_enchanting)
 	_enchanting.hide()
@@ -502,17 +561,8 @@ func _build_ui() -> void:
 	_stall.table = stall_table
 	add_child(_stall)
 	_stall.hide()
-	_news_area = Control.new()
-	_news_area.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_news_area.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_news_area)
-	_toast = TownToast.new()
-	_toast.set_anchors_and_offsets_preset(
-		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40
-	)
-	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_news_area.add_child(_toast)
+	_news = TownNews.new()
+	add_child(_news)
 	_cursor = TownCursor.new(_map)
 	add_child(_cursor)
 	_cursor.picked_thing.connect(_on_picked_thing)
@@ -539,7 +589,7 @@ func _build_ui() -> void:
 	_sounds.watch(
 		[_place_panel, _quest_panel, _rest_panel, _notice], _rest_panel, _stall, _enchanting
 	)
-	_build_comfort(switches)
+	_build_comfort()
 	_lay_out()
 
 
@@ -547,18 +597,12 @@ func _build_saving() -> void:
 	_keeper = TownKeeper.new(slots)
 	_keeper.is_on = saves_progress
 	add_child(_keeper)
-	var saved_sign := SavedSign.new()
-	saved_sign.set_anchors_and_offsets_preset(
-		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 20
-	)
-	saved_sign.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(saved_sign)
-	_keeper.autosaved.connect(saved_sign.tell)
+	_keeper.autosaved.connect(_news.saved_sign.tell)
 	_pause = TownPause.new(_keeper)
 	add_child(_pause)
 
 
-func _build_comfort(switches: HBoxContainer) -> void:
+func _build_comfort() -> void:
 	_comfort = TownComfort.new(_map, _hud, _stall, _cursor)
 	_comfort.ring = KeyRing.new()
 	_curtain = Curtain.new()
@@ -566,18 +610,23 @@ func _build_comfort(switches: HBoxContainer) -> void:
 	add_child(_comfort)
 	# The ring comes last, so a key it uses goes no further
 	add_child(_comfort.ring)
-	_comfort.build_buttons(switches, _map)
+	_comfort.build_buttons(_switches, _map)
 	_comfort.wants_back.connect(_step_back)
 	_comfort.wants_to_use.connect(_use_nearest)
 	_comfort.wants_to_go.connect(_on_visit_wanted)
 	_comfort.is_too_tired.connect(_on_rest_wanted)
-	_comfort.says.connect(_toast.tell)
+	_comfort.says.connect(_tell)
+	_comfort.list.visibility_changed.connect(_lay_out_news)
+	_comfort.list.resized.connect(_lay_out_news)
+	_switches.resized.connect(_lay_out)
 
 
 ## The small buttons in the bottom corner of the map
 func _build_switches() -> HBoxContainer:
 	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 20)
+	row.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, SWITCHES_MARGIN
+	)
 	row.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	row.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_map.add_child(row)

@@ -10,6 +10,12 @@ const EDGE := 4
 ## How far down the tail starts
 const TAIL_TOP := 70.0
 
+## Whether somebody is speaking, and it isn't just a note
+var has_tail := true:
+	set(value):
+		has_tail = value
+		queue_redraw()
+
 var _back := StyleBoxFlat.new()
 
 
@@ -26,6 +32,8 @@ func _init() -> void:
 
 func _draw() -> void:
 	draw_style_box(_back, Rect2(Vector2.ZERO, size))
+	if not has_tail:
+		return
 	var root := Vector2(EDGE, TAIL_TOP)
 	var tip := root + Vector2(-TAIL.x, TAIL.y * 0.9)
 	# The fill covers the edge of the bubble between both ends of the tail

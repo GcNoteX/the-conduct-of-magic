@@ -23,6 +23,8 @@ var out := 0.0:
 		out = value
 		_lay_out()
 
+## The dial with the time under it
+var _sky: VBoxContainer
 var _dial: SkyDial
 var _time: Label
 var _things: HBoxContainer
@@ -103,6 +105,14 @@ func panel_margins() -> Vector4:
 	return Vector4((_wide(SHEET_WIDTH) + MARGIN) * out, 0.0, 0.0, 0.0)
 
 
+func corner_size() -> Vector2:
+	return _sky.size + Vector2.ONE * MARGIN
+
+
+func bottom_height() -> float:
+	return _things.size.y + MARGIN
+
+
 func _lay_out() -> void:
 	if _pouch == null:
 		return
@@ -153,6 +163,7 @@ func _build_sky() -> void:
 	)
 	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN
 	add_child(box)
+	_sky = box
 	_dial = SkyDial.new()
 	_dial.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	box.add_child(_dial)

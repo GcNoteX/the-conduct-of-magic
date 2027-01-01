@@ -31,6 +31,7 @@ func _init(new_slots: TownSlots, new_keeper: TownKeeper = null) -> void:
 
 func _ready() -> void:
 	theme = CandlelitStyles.THEME
+	Settings.register_theme(theme)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_town = load(TOWN)

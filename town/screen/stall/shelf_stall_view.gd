@@ -10,6 +10,7 @@ const STRIP_HEIGHT := 190.0
 const REPLIES_WIDTH := 320.0
 const REPLY_HEIGHT := 52.0
 const ROW_HEIGHT := 84.0
+const ROW_MARGIN := 10
 const ICON_SIZE := Vector2(60, 60)
 const SEE_THROUGH := 0.97
 
@@ -42,6 +43,8 @@ func refresh() -> void:
 		var line := CandlelitStyles.add_text(words, outcome(), CandlelitStyles.SOFT_LABEL)
 		if stall.price_paid > 0:
 			line.add_theme_color_override("font_color", CandlelitStyles.BRIGHT_GOLD)
+	if not reason().is_empty():
+		CandlelitStyles.add_text(words, reason(), CandlelitStyles.SOFT_LABEL)
 	CandlelitStyles.clear(_replies)
 	add_replies(_replies, REPLY_HEIGHT, &"")
 	_build_rows()
@@ -53,6 +56,10 @@ func figure_area() -> Rect2:
 
 func right_margin() -> float:
 	return _big(SHELF_WIDTH)
+
+
+func news_margins() -> Vector4:
+	return Vector4(0.0, 0.0, right_margin(), _strip.get_combined_minimum_size().y + STRIP_MARGIN)
 
 
 func _lay_out() -> void:
@@ -120,7 +127,8 @@ func _build_strip() -> void:
 	row.add_child(words)
 	_replies = VBoxContainer.new()
 	_replies.custom_minimum_size.x = REPLIES_WIDTH
-	_replies.alignment = BoxContainer.ALIGNMENT_CENTER
+	# From the bottom up, so the answers stay where they are while the strip grows
+	_replies.alignment = BoxContainer.ALIGNMENT_END
 	row.add_child(_replies)
 
 
@@ -139,10 +147,13 @@ func _add_row(carried: CarriedGoods) -> void:
 		_rows, "", offer.bind(carried), CandlelitStyles.SMALL_BUTTON
 	)
 	button.disabled = not can_offer()
-	button.tooltip_text = "Offer this" if can_offer() else ""
+	button.tooltip_text = hint_for(carried)
+	button.custom_minimum_size.y = ROW_HEIGHT
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 10)
+	row.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, ROW_MARGIN
+	)
 	button.add_child(row)
 	CandlelitStyles.add_picture(row, carried.goods.icon, ICON_SIZE)
 	var text := VBoxContainer.new()
@@ -152,13 +163,7 @@ func _add_row(carried: CarriedGoods) -> void:
 	text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(text)
 	CandlelitStyles.add_label(text, carried.goods.display_name)
-	var what := CandlelitStyles.add_label(
-		text, carried.enchantments_text(), CandlelitStyles.SOFT_LABEL
-	)
-	what.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	var price := CandlelitStyles.add_label(
-		row, price_text(stall.session, carried), CandlelitStyles.SOFT_LABEL
-	)
-	price.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	# The button itself doesn't grow with what is in it
-	button.custom_minimum_size.y = maxf(ROW_HEIGHT, row.get_combined_minimum_size().y + 20.0)
+	for line: String in [carried.enchantments_text(), price_text(stall.session, carried)]:
+		var label := CandlelitStyles.add_text(text, line, CandlelitStyles.SOFT_LABEL)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grow_with(button, row, ROW_MARGIN)

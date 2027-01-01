@@ -15,6 +15,9 @@ signal says(text: String)
 const SPEED_UP := 3.0
 const HURRY_ON := "You’ll hurry from now on. Shift does it for a moment."
 const HURRY_OFF := "Back to an easy pace. Hold Shift to hurry."
+const HURRY_HINT := "A long walk. Hold Shift to hurry, or press H to always do."
+## Minutes of walking from which hurrying is worth a word
+const LONG_WALK := 15.0
 const HUD_NAMES: Dictionary[InterfacePreferences.Hud, String] = {
 	InterfacePreferences.Hud.SIDEBAR: "Drawer at the side",
 	InterfacePreferences.Hud.BAR: "Bar along the top",
@@ -113,6 +116,16 @@ func speed() -> float:
 	return SPEED_UP if TownHotkeys.is_hurrying() else 1.0
 
 
+## Tells the player once about hurrying, when there is a long way ahead
+func mention_hurrying(route: TownRoute) -> void:
+	var wishes := Settings.interface
+	if wishes.knows_hurrying or route.total_minutes() < LONG_WALK:
+		return
+	wishes.knows_hurrying = true
+	if not TownHotkeys.is_hurrying():
+		says.emit(HURRY_HINT)
+
+
 ## Closes the list, the drawer or the whole map, whichever is on top. Returns whether there was
 ## anything to close.
 func close_top() -> bool:
@@ -181,6 +194,7 @@ func _on_picked(spot: MapSpot) -> void:
 
 
 func _toggle_hurry() -> void:
+	Settings.interface.knows_hurrying = true
 	Settings.interface.hurries = not Settings.interface.hurries
 	says.emit(HURRY_ON if Settings.interface.hurries else HURRY_OFF)
 

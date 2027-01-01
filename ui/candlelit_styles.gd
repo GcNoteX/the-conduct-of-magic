@@ -102,3 +102,14 @@ static func text_width(control: Control, text: String) -> float:
 	var font := control.get_theme_font("font")
 	var font_size := control.get_theme_font_size("font_size")
 	return ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
+
+
+## How tall a text is in a label of some width, with as many lines as it needs
+static func text_height(label: Label, text: String, width: float) -> float:
+	var font := label.get_theme_font("font")
+	var font_size := label.get_theme_font_size("font_size")
+	var line := font.get_height(font_size)
+	var lines := ceilf(
+		(font.get_multiline_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, width, font_size).y) / line
+	)
+	return ceilf(lines * (line + label.get_theme_constant("line_spacing")))
