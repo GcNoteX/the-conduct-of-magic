@@ -66,6 +66,16 @@ func panel_margins() -> Vector4:
 	return map_margins()
 
 
+## How much of the top right corner of the map something lies over that isn't in the margins
+func corner_size() -> Vector2:
+	return Vector2.ZERO
+
+
+## How high the things along the bottom of the map are
+func bottom_height() -> float:
+	return 0.0
+
+
 ## A width that grows with the size of the text, though not as fast
 func _wide(width: float) -> float:
 	return roundf(width * lerpf(1.0, maxf(Settings.get_text_scale(), 1.0), WIDENING))

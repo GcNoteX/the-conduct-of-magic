@@ -15,6 +15,8 @@ const PAUSE_ACTION := &"pause_menu"
 const FALLBACK_THEME_PATH := "res://counter/counter_theme.tres"
 const BUTTON_SIZE := Vector2(420, 64)
 
+## Everything that can be seen of it
+var _look: Control
 var _status_label: Label
 var _settings_button: Button
 
@@ -61,20 +63,28 @@ func add_choice(label: String, action: Callable) -> void:
 	_settings_button.get_parent().move_child(button, _settings_button.get_index())
 
 
+## The menu itself goes away meanwhile, as nothing in it can be clicked
 func _open_settings() -> void:
-	SettingsOverlay.open(self)
+	var settings := SettingsOverlay.open(self)
+	if settings == null:
+		return
+	_look.hide()
+	settings.tree_exited.connect(_look.show)
 
 
 func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_look = Control.new()
+	_look.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_look)
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(dim)
+	_look.add_child(dim)
 	var centre := CenterContainer.new()
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(centre)
+	_look.add_child(centre)
 	var card := PanelContainer.new()
 	centre.add_child(card)
 	var box := VBoxContainer.new()

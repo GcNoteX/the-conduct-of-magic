@@ -82,7 +82,9 @@ func open(session: TownSession, spot: StallSpot) -> void:
 		each.stall = stall
 	_backdrop.texture = spot.backdrop
 	_status.show_session(session)
+	# Whoever stood here the last time is gone
 	_shown_visitor = null
+	_figure.hide()
 	_refresh()
 
 

@@ -118,7 +118,7 @@ func _add_tile(carried: CarriedGoods) -> void:
 			_grid, "", ledger.pick.bind(carried), _small_button()
 		)
 		tile.custom_minimum_size = Vector2(TILE, TILE)
-		tile.tooltip_text = carried.describe()
+		tile.tooltip_text = carried.explain()
 		var picture := CandlelitStyles.add_picture(tile, carried.goods.icon, Vector2.ZERO)
 		picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 6)
 		if i > 0:
@@ -143,13 +143,14 @@ func _build_actions() -> void:
 	var picked := ledger.picked
 	if picked == null:
 		var is_empty := ledger.session.run.bag.contents.is_empty()
-		var words := EMPTY if is_empty else HOW_TO_USE
-		_add_words(words)
+		_add_words(EMPTY if is_empty else HOW_TO_USE)
 		return
 	if picked == _asked_about:
 		_ask_to_throw_away(picked)
 		return
-	_add_words(picked.describe())
+	var words := _add_words(picked.describe())
+	words.tooltip_text = picked.explain()
+	words.mouse_filter = Control.MOUSE_FILTER_PASS
 	if picked.can_be_enchanted():
 		_add_action(
 			"Enchant", ledger.wants_to_enchant.emit.bind(picked), CandlelitStyles.GOLD_BUTTON
@@ -178,10 +179,11 @@ func _plain_button() -> StringName:
 	return CandlelitStyles.INK_BUTTON if is_on_paper else &""
 
 
-func _add_words(text: String) -> void:
+func _add_words(text: String) -> Label:
 	var words := CandlelitStyles.add_text(_actions, text, _soft_label())
 	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	words.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	return words
 
 
 func _add_action(text: String, action: Callable, variation: StringName) -> void:

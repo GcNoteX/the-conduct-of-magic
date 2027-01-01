@@ -29,6 +29,7 @@ const SAVED: Array[StringName] = [
 	&"bag_order",
 	&"bag_filter",
 	&"buy_count",
+	&"knows_hurrying",
 ]
 
 var hud := Hud.SIDEBAR:
@@ -90,6 +91,11 @@ var bag_filter := BagFilter.ALL:
 var buy_count := 1:
 	set(value):
 		buy_count = value
+		_notify()
+## Whether the player has been told about hurrying
+var knows_hurrying := false:
+	set(value):
+		knows_hurrying = value
 		_notify()
 
 var _is_reading := false

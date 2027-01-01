@@ -7,6 +7,7 @@ extends RefCounted
 const ROUND := 40
 const SHADOW := Color(0.05, 0.02, 0.05, 0.4)
 const LABEL_FONT_SIZE := 21
+const LABEL_EDGE := 2.0
 
 
 ## A face in a circle on a pin whose tip touches `tip`. Returns the middle of the circle.
@@ -40,6 +41,12 @@ static func pin(
 	return centre
 
 
+## The space a pin takes
+static func pin_box(tip: Vector2, radius: float) -> Rect2:
+	var tall := radius * 2.55 + 4.0
+	return Rect2(tip.x - radius - 4.0, tip.y - tall, radius * 2.0 + 8.0, tall + 4.0)
+
+
 ## A small round badge with a mark such as "!"
 static func badge(canvas: CanvasItem, at: Vector2, mark: String, colour: Color) -> void:
 	canvas.draw_circle(at, 15.0, CandlelitStyles.INK, true, -1.0, true)
@@ -60,11 +67,10 @@ static func badge(canvas: CanvasItem, at: Vector2, mark: String, colour: Color) 
 ## A name on a slip of parchment, centred on `at`. Returns the space it takes.
 static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> Rect2:
 	var font := CandlelitStyles.THEME.default_font
-	var font_size := roundi(LABEL_FONT_SIZE * Settings.get_text_scale())
-	var size := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size)
-	var tall := 32.0 * Settings.get_text_scale()
-	var box := Rect2(at - Vector2(size.x / 2.0 + 10.0, 16.0), Vector2(size.x + 20.0, tall))
-	canvas.draw_rect(box.grow(2.0), CandlelitStyles.INK)
+	var font_size := _label_font_size()
+	var around := label_box(at, text)
+	var box := around.grow(-LABEL_EDGE)
+	canvas.draw_rect(around, CandlelitStyles.INK)
 	canvas.draw_rect(box, CandlelitStyles.BRIGHT_GOLD if lit else CandlelitStyles.PARCHMENT)
 	canvas.draw_string(
 		font,
@@ -75,7 +81,20 @@ static func label(canvas: CanvasItem, at: Vector2, text: String, lit: bool) -> R
 		font_size,
 		CandlelitStyles.INK
 	)
-	return box.grow(2.0)
+	return around
+
+
+## The space a name takes when it's drawn at `at`
+static func label_box(at: Vector2, text: String) -> Rect2:
+	var font := CandlelitStyles.THEME.default_font
+	var wide := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, _label_font_size()).x
+	var tall := 32.0 * Settings.get_text_scale()
+	var box := Rect2(at - Vector2(wide / 2.0 + 10.0, 16.0), Vector2(wide + 20.0, tall))
+	return box.grow(LABEL_EDGE)
+
+
+static func _label_font_size() -> int:
+	return roundi(LABEL_FONT_SIZE * Settings.get_text_scale())
 
 
 ## A dashed line along several points

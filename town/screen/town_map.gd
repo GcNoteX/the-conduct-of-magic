@@ -41,6 +41,8 @@ const SET_UP := "Click to set up"
 const PROMPT_DROP := 26.0
 ## How far under its dot a place has its name
 const LABEL_DROP := 30.0
+## Between names and prompts that would touch
+const LABEL_GAP := 3.0
 
 var session: TownSession
 ## What is being pointed at, or null
@@ -53,6 +55,8 @@ var shows_whole := false:
 		_start_zooming()
 ## Left out while the player walks with the keys, which has no end to show the way to
 var shows_route := true
+## How much of the bottom is under the small buttons
+var bottom_cover := 0.0
 
 ## The labels on the screen, which can be clicked too: what each is for, and where it is
 var _labels: Array[Array] = []
@@ -222,6 +226,12 @@ func _place_hint() -> void:
 	var at := to_screen(hovered.position) + Vector2(-_hint.size.x / 2.0, HINT_GAP)
 	if hovered is not QuestDefinition:
 		at.y += LABEL_DROP + HINT_GAP
+	if at.y + _hint.size.y > size.y - bottom_cover:
+		# Above it instead, clear of its face or dot
+		var tall := HINT_GAP
+		if hovered is QuestDefinition:
+			tall = MapPainter.pin_box(Vector2.ZERO, _person_radius()).size.y
+		at.y = to_screen(hovered.position).y - tall - HINT_GAP - _hint.size.y
 	_hint.position = at.clamp(Vector2.ZERO, (size - _hint.size).max(Vector2.ZERO))
 
 
@@ -317,11 +327,9 @@ func _draw() -> void:
 		if hovered != spot and is_stall and shows_whole:
 			# The stalls are so close to everything else that their names would cover it
 			continue
-		var title: String = spot.get(&"display_name")
-		_draw_label(spot, at + Vector2(0, LABEL_DROP), title, hovered == spot)
-		if _shows_prompt(spot):
+		if not _shows_prompt(spot):
 			_draw_label(
-				spot, at + Vector2(0, LABEL_DROP * 2.1), SET_UP if is_stall else GO_IN, true
+				spot, at + Vector2(0, LABEL_DROP), spot.get(&"display_name"), hovered == spot
 			)
 	if session.travel.is_walking() and shows_route:
 		_draw_route(
@@ -330,6 +338,33 @@ func _draw() -> void:
 			session.travel.walked
 		)
 	_draw_people()
+	_draw_prompts()
+
+
+## What the player can do here goes on top of everything, and never under the player's own face
+func _draw_prompts() -> void:
+	var radius := lerpf(PLAYER_RADIUS, SMALL_PLAYER_RADIUS, _out)
+	var taken: Array[Rect2] = [MapPainter.pin_box(to_screen(session.run.position), radius)]
+	for spot in _labelled().filter(_shows_prompt):
+		var at := to_screen(spot.position) + Vector2(0, LABEL_DROP)
+		_draw_clear(spot, at, spot.get(&"display_name"), hovered == spot, taken)
+		_draw_clear(spot, at, SET_UP if spot is StallSpot else GO_IN, true, taken)
+	if _person_radius() > SMALLEST_PERSON:
+		for quest in session.quest_people().filter(_shows_prompt):
+			var at := to_screen(quest.position) + Vector2(0, PROMPT_DROP)
+			_draw_clear(quest, at, TALK, true, taken)
+
+
+## Draws a label at a place, or under whatever is there already
+func _draw_clear(thing: MapSpot, at: Vector2, text: String, lit: bool, taken: Array[Rect2]) -> void:
+	taken.sort_custom(func(a: Rect2, b: Rect2) -> bool: return a.position.y < b.position.y)
+	var box := MapPainter.label_box(at, text)
+	for other in taken:
+		if box.intersects(other):
+			at.y += other.end.y + LABEL_GAP - box.position.y
+			box = MapPainter.label_box(at, text)
+	taken.append(box)
+	_draw_label(thing, at, text, lit)
 
 
 func _draw_people() -> void:
@@ -348,8 +383,6 @@ func _draw_people() -> void:
 			edge = CandlelitStyles.BRIGHT_GOLD
 		var tip := to_screen(quest.position)
 		var centre := MapPainter.pin(self, tip, person_radius, quest.person.face, edge)
-		if _shows_prompt(quest):
-			_draw_label(quest, tip + Vector2(0, PROMPT_DROP), TALK, true)
 		if not is_done and not shows_whole:
 			_draw_badge(quest, centre + Vector2(person_radius, -person_radius) * 0.8)
 	var radius := lerpf(PLAYER_RADIUS, SMALL_PLAYER_RADIUS, _out)

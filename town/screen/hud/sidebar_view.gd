@@ -72,6 +72,10 @@ func map_margins() -> Vector4:
 	return Vector4(0.0, 0.0, DRAWER_WIDTH * out, 0.0)
 
 
+func corner_size() -> Vector2:
+	return _corner.size + Vector2.ONE * MARGIN if part == Part.NONE else Vector2.ZERO
+
+
 func _lay_out() -> void:
 	if sidebar == null:
 		return

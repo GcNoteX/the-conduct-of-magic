@@ -52,22 +52,31 @@ func refresh() -> void:
 				else CandlelitStyles.INK_SOFT_LABEL
 			)
 		)
+	if not reason().is_empty():
+		CandlelitStyles.add_text(middle, reason(), CandlelitStyles.INK_SOFT_LABEL)
 	var replies := VBoxContainer.new()
 	words.add_child(replies)
 	add_replies(replies, REPLY_HEIGHT, CandlelitStyles.INK_BUTTON)
 	_build_goods()
 
 
+func news_margins() -> Vector4:
+	return Vector4(0.0, 0.0, 0.0, size.y * (1.0 - GOODS_TOP))
+
+
 func _build_goods() -> void:
 	CandlelitStyles.clear(_goods)
-	for carried in stall.wares():
+	var wares := stall.wares()
+	var gap := _goods.get_theme_constant("separation")
+	var widest := (size.x + gap) / maxi(wares.size(), 1) - gap
+	for carried in wares:
 		var tile := CandlelitStyles.add_button(
 			_goods, "", offer.bind(carried), CandlelitStyles.INK_BUTTON
 		)
-		tile.custom_minimum_size = TILE_SIZE
+		tile.custom_minimum_size = Vector2(minf(_big(TILE_SIZE.x), widest), TILE_SIZE.y)
 		tile.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		tile.disabled = not can_offer()
-		tile.tooltip_text = "Offer this" if can_offer() else ""
+		tile.tooltip_text = hint_for(carried)
 		var box := VBoxContainer.new()
 		box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		box.add_theme_constant_override("separation", 2)

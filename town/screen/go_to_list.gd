@@ -1,8 +1,8 @@
 class_name GoToList
 extends PanelContainer
 
-## Everywhere the player can walk to by name, nearest first, with what the walk takes. It opens
-## above the small buttons of the map.
+## Everywhere the player can walk to by name, with what the walk takes. It always has the same
+## order, so nothing is somewhere else the next time. It opens above the small buttons of the map.
 
 signal picked(spot: MapSpot)
 
@@ -32,7 +32,7 @@ func _ready() -> void:
 	_scroll.add_child(_rows)
 
 
-## Lists the places, the stalls and the people the player has met
+## Lists the places, then the stalls, then the people in the order the player met them
 func open(session: TownSession) -> void:
 	CandlelitStyles.clear(_rows)
 	var spots: Array[MapSpot] = []
@@ -41,14 +41,8 @@ func open(session: TownSession) -> void:
 	for quest in session.quests.met_quests():
 		if not session.quests.is_done(quest):
 			spots.append(quest)
-	var routes: Dictionary[MapSpot, TownRoute] = {}
 	for spot in spots:
-		routes[spot] = session.route_to(spot)
-	spots.sort_custom(
-		func(a: MapSpot, b: MapSpot) -> bool: return _minutes(routes[a]) < _minutes(routes[b])
-	)
-	for spot in spots:
-		_add_row(session, spot, routes[spot])
+		_add_row(session, spot, session.route_to(spot))
 	_scroll.custom_minimum_size.y = minf(_rows.get_combined_minimum_size().y, MOST_HEIGHT)
 	# Back to nothing, to grow up and to the left from its corner
 	offset_left = offset_right
@@ -81,7 +75,3 @@ static func name_of(spot: MapSpot) -> String:
 	if spot is QuestDefinition:
 		return (spot as QuestDefinition).person.display_name
 	return spot.get(&"display_name")
-
-
-func _minutes(route: TownRoute) -> float:
-	return route.total_minutes() if route != null else INF

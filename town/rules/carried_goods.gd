@@ -29,6 +29,15 @@ func describe() -> String:
 	return "%s with %s" % [goods.display_name, enchantments_text()]
 
 
+## What it is and what its traits mean, for a tooltip
+func explain() -> String:
+	var lines: PackedStringArray = [describe()]
+	if design != null:
+		for t in design.traits:
+			lines.append(t.explain())
+	return "\n".join(lines)
+
+
 ## The names of what is on it, or nothing if it's plain
 func enchantments_text() -> String:
 	if design == null:

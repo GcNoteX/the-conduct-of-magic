@@ -27,6 +27,7 @@ const PERSON_RETURNS := 600.0
 const NEED_RETURNS := 3
 ## People who need something the player can't make yet come this much less often
 const KNOWN_WEIGHT := 4
+const CAME_BACK := "Did you make it? You said you’d try."
 
 var session: TownSession
 var spot: StallSpot
@@ -41,12 +42,16 @@ var waiting_left := 0.0
 var tries_left := 0
 ## What the visitor bought something for, or 0
 var price_paid := 0
+## Why it was that much, in plain words
+var price_reason := ""
 var sold := 0
 var earned := 0
 ## Set when somebody was waited for and nobody came
 var is_quiet := false
 
 var _opened_at := 0.0
+## Whether somebody who came back has been here during this stay
+var _has_returned := false
 var _rng := RandomNumberGenerator.new()
 
 
@@ -110,6 +115,22 @@ func price_of(carried: CarriedGoods) -> int:
 	return roundi(price * (100.0 + more) / 100.0)
 
 
+## How the price of something comes about, starting from what it's worth to anybody
+func reason_for(carried: CarriedGoods) -> String:
+	var out := "Worth %d gold." % session.town.worth_of(carried)
+	var unasked: PackedStringArray = []
+	for shape in carried.design.shapes():
+		if shape not in visitor.wanted.wish.wanted:
+			unasked.append(shape.display_name)
+	if not unasked.is_empty():
+		out += " Only half for %s, which they didn’t ask for." % " and ".join(unasked)
+	if request != null:
+		out += " %d%% more, as you made it for them." % MADE_TO_ORDER
+	if visitor.tip > 0:
+		out += " They added %d%%." % visitor.tip
+	return out
+
+
 ## Shows the visitor something. Returns whether they bought it.
 func offer(carried: CarriedGoods) -> bool:
 	if phase != Phase.TALKING or carried not in wares():
@@ -159,7 +180,10 @@ func _arrive() -> void:
 	else:
 		phase = Phase.TALKING
 		tries_left = TRIES
-		speech = "Did you make it? You said you’d try." if request != null else visitor.words
+		# Once is enough in a stay; after that they say again what they need
+		var asks_back := request != null and not _has_returned
+		_has_returned = _has_returned or request != null
+		speech = CAME_BACK if asks_back else visitor.words
 		session.run.last_seen[visitor.person.id] = session.run.minutes
 	changed.emit()
 
@@ -198,6 +222,7 @@ func _may_come(need: VisitorNeed) -> bool:
 
 func _sell(carried: CarriedGoods) -> void:
 	var price := price_of(carried)
+	price_reason = reason_for(carried)
 	var run := session.run
 	run.bag.contents.erase(carried)
 	run.gold += price
@@ -230,5 +255,6 @@ func _clear_visitor() -> void:
 	visitor = null
 	request = null
 	price_paid = 0
+	price_reason = ""
 	speech = ""
 	can_write_down = false

@@ -4,7 +4,10 @@ extends StallView
 ## The stall without any windows: the visitor speaks in a bubble, the goods wait in an open bag,
 ## and the player drags one onto the cloth to offer it. A click on it does the same.
 
-const BUBBLE_AT := Vector2(0.45, 0.16)
+## The left edge of the bubble, and where its bottom is. It grows upwards, so the answers under it
+## stay in their place.
+const BUBBLE_AT := Vector2(0.45, 0.47)
+const REPLIES_GAP := 14.0
 const BUBBLE_WIDTH := 640.0
 const REPLY_HEIGHT := 54.0
 ## The part of the cloth to offer things on: left, top in the painting, right and bottom
@@ -12,11 +15,11 @@ const CLOTH_AREA: Array[float] = [0.10, 0.775, 0.56, 0.97]
 ## The inside of the bag
 const LINING := Color("6f4220")
 const ICON_SIZE := 108.0
+const PICTURE_HEIGHT := 82.0
 const BAG_MARGIN := 24.0
 const BAG_COLUMNS := 4
-const TILE := Vector2(140, 156)
-## The part of a tile left for the names of the enchantments
-const NAMES_HEIGHT := 56.0
+const TILE := Vector2(150, 178)
+const TILE_MARGIN := 7
 const MOVE_SECONDS := 0.3
 const POP_SECONDS := 0.22
 const INVITE := "Drag something here to offer it, or click it in your bag"
@@ -39,6 +42,8 @@ func _ready() -> void:
 	_build_cloth()
 	_build_bag()
 	resized.connect(_lay_out)
+	_bag.minimum_size_changed.connect(_lay_out)
+	Settings.changed.connect(_lay_out)
 	_lay_out()
 
 
@@ -49,7 +54,15 @@ func refresh() -> void:
 		CandlelitStyles.add_label(words, calling(), CandlelitStyles.INK_SOFT_LABEL)
 	CandlelitStyles.add_text(words, speech(), CandlelitStyles.INK_LABEL)
 	if not outcome().is_empty():
-		CandlelitStyles.add_text(words, outcome(), CandlelitStyles.INK_SOFT_LABEL)
+		var is_sold := stall.price_paid > 0
+		CandlelitStyles.add_text(
+			words,
+			outcome(),
+			CandlelitStyles.INK_LABEL if is_sold else CandlelitStyles.INK_SOFT_LABEL
+		)
+	if not reason().is_empty():
+		CandlelitStyles.add_text(words, reason(), CandlelitStyles.INK_SOFT_LABEL)
+	_bubble.has_tail = stall.visitor != null
 	CandlelitStyles.clear(_replies)
 	add_replies(_replies, REPLY_HEIGHT, CandlelitStyles.INK_BUTTON)
 	if speech() != _last_speech:
@@ -61,8 +74,16 @@ func refresh() -> void:
 
 
 func _lay_out() -> void:
+	for part: Control in [_bubble, _replies]:
+		part.custom_minimum_size.x = _big(BUBBLE_WIDTH)
 	var top := painted(CLOTH_AREA[1])
 	place(_cloth, Rect2(CLOTH_AREA[0], top, CLOTH_AREA[2] - CLOTH_AREA[0], CLOTH_AREA[3] - top))
+	var bag_left := size.x - BAG_MARGIN - _bag.get_combined_minimum_size().x
+	_cloth.offset_right = minf(0.0, bag_left - BAG_MARGIN - CLOTH_AREA[2] * size.x)
+
+
+func news_margins() -> Vector4:
+	return Vector4(0.0, 0.0, 0.0, _bag.get_combined_minimum_size().y + BAG_MARGIN)
 
 
 func show_offer(carried: CarriedGoods, is_bought: bool) -> void:
@@ -104,22 +125,19 @@ func _pop() -> void:
 
 
 func _build_bubble() -> void:
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 14)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.anchor_left = BUBBLE_AT.x
-	column.anchor_right = BUBBLE_AT.x
-	column.anchor_top = BUBBLE_AT.y
-	column.anchor_bottom = BUBBLE_AT.y
-	column.custom_minimum_size.x = BUBBLE_WIDTH
-	add_child(column)
 	_bubble = SpeechBubble.new()
-	column.add_child(_bubble)
+	_bubble.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	words = VBoxContainer.new()
 	words.add_theme_constant_override("separation", 6)
 	_bubble.add_child(words)
 	_replies = HBoxContainer.new()
-	column.add_child(_replies)
+	_replies.offset_top = REPLIES_GAP
+	for part: Control in [_bubble, _replies]:
+		add_child(part)
+		part.anchor_left = BUBBLE_AT.x
+		part.anchor_right = BUBBLE_AT.x
+		part.anchor_top = BUBBLE_AT.y
+		part.anchor_bottom = BUBBLE_AT.y
 
 
 func _build_cloth() -> void:
@@ -207,20 +225,21 @@ func _add_tile(carried: CarriedGoods) -> void:
 		tile.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	if carried == _dragged:
 		tile.modulate.a = 0.4
-	var picture := CandlelitStyles.add_picture(tile, carried.goods.icon, Vector2.ZERO)
-	picture.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, 0, 7)
-	picture.offset_bottom = -_big(NAMES_HEIGHT)
-	var label := CandlelitStyles.add_text(
-		tile, carried.enchantments_text(), CandlelitStyles.INK_SOFT_LABEL
+	tile.tooltip_text = hint_for(carried)
+	var box := VBoxContainer.new()
+	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_theme_constant_override("separation", 0)
+	box.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, TILE_MARGIN
 	)
-	label.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-	label.offset_top = -_big(NAMES_HEIGHT)
-	label.add_theme_constant_override("line_spacing", -4)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	label.max_lines_visible = 2
-	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(box)
+	CandlelitStyles.add_picture(box, carried.goods.icon, Vector2(0.0, PICTURE_HEIGHT))
+	for text: String in [carried.enchantments_text(), price_text(stall.session, carried)]:
+		var label := CandlelitStyles.add_text(box, text, CandlelitStyles.INK_SOFT_LABEL)
+		label.add_theme_constant_override("line_spacing", -4)
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_grow_with(tile, box, TILE_MARGIN)
 
 
 ## Says what the mouse is on, in the place of the title

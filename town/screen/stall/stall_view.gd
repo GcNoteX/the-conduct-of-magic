@@ -12,6 +12,10 @@ const NOTHING_TO_SELL := (
 	"You have nothing enchanted to sell. You can still hear what people need, and write it down"
 	+ " for next time."
 )
+const PRICE_HINT := (
+	"Worth this much to anybody. People add something for what suits them,\n"
+	+ "and pay only half for an enchantment they didn’t ask for."
+)
 const LAID_OUT := "Your things are laid out. When somebody stops, listen, then offer them one."
 
 ## Where the edge of the table is in its painting, which is made for this shape of screen
@@ -58,6 +62,11 @@ func right_margin() -> float:
 	return 0.0
 
 
+## The room that news has to stay out of: left, top, right and bottom
+func news_margins() -> Vector4:
+	return Vector4.ZERO
+
+
 ## Shows what came of an offer, with the picture where the offer was made
 func show_offer(_carried: CarriedGoods, _is_bought: bool) -> void:
 	pass
@@ -102,6 +111,16 @@ func outcome() -> String:
 	return ""
 
 
+## Why it sold for that much, or nothing
+func reason() -> String:
+	return stall.price_reason
+
+
+## What to say about something in a tooltip
+func hint_for(carried: CarriedGoods) -> String:
+	return "%s\n%s" % [carried.explain(), PRICE_HINT]
+
+
 ## Adds a button for each thing the player can answer. They wait a moment before they work, as
 ## the button before them may have been double clicked.
 func add_replies(parent: Control, height: float, plain: StringName) -> void:
@@ -116,7 +135,7 @@ func add_replies(parent: Control, height: float, plain: StringName) -> void:
 
 
 static func price_text(session: TownSession, carried: CarriedGoods) -> String:
-	return "About %d gold" % session.town.worth_of(carried)
+	return "Worth %d gold" % session.town.worth_of(carried)
 
 
 func _add_reply(
@@ -125,6 +144,17 @@ func _add_reply(
 	var button := CandlelitStyles.add_button(parent, text, PressGuard.wrap(action), variation)
 	button.custom_minimum_size.y = height
 	button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+
+## Keeps a button as tall as what is in it, which a button doesn't do by itself
+func _grow_with(button: Button, inside: Control, margin: float) -> void:
+	var least := button.custom_minimum_size.y
+	var fit := func() -> void:
+		button.custom_minimum_size.y = maxf(
+			least, inside.get_combined_minimum_size().y + margin * 2.0
+		)
+	inside.minimum_size_changed.connect(fit)
+	fit.call()
 
 
 ## Puts something on a part of the screen, given as fractions of it
