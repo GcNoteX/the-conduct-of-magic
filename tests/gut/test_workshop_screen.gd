@@ -122,3 +122,67 @@ func test_unsaved_work_comes_back_as_a_step_to_undo() -> void:
 	assert_eq(second.changed_items().size(), 0)
 	KeptDrafts.keep(second, DRAFTS)
 	assert_false(FileAccess.file_exists(DRAFTS), "nothing unsaved, nothing kept")
+
+
+## Turns ruby's fire into plain mana, which Flaming Blade can't be made without
+func _spoil_ruby(workshop: EnchantmentWorkshop) -> void:
+	var plain := workshop.library.plain()
+	workshop.library.history.edit(
+		workshop.library.find_id(WorkshopItem.Kind.REAGENT, &"ruby"),
+		"Its node",
+		func(r: ReagentDefinition) -> void: r.growth.element = plain
+	)
+	workshop.runner.finish_now()
+
+
+func test_the_binding_follows_when_a_reagent_is_undone() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var page := _page(workshop)
+	var blade := workshop.library.find_id(WorkshopItem.Kind.ENCHANTMENT, &"flaming_blade")
+	page.open(blade)
+	workshop.runner.finish_now()
+	_spoil_ruby(workshop)
+	var is_one_ruby := func(o: StudiedOrder) -> bool:
+		return o.reagents.size() == 1 and o.reagents[0].id == &"ruby"
+	var order: StudiedOrder = workshop.runner.study.orders.filter(is_one_ruby)[0]
+	page.show_order(order)
+	assert_string_contains(page._spot_label.text, "fire where plain mana grows")
+	workshop._step(true)
+	workshop.show_page(EnchantmentWorkshop.Page.ENCHANTMENTS)
+	assert_string_starts_with(page._spot_label.text, "Place 1 of 3.")
+	# The same order, clicked in a list made before the undo
+	page.show_order(order)
+	assert_string_starts_with(page._spot_label.text, "Place 1 of 3.")
+
+
+func test_the_status_line_is_honest_about_what_breaks() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var ruby := workshop.library.find_id(WorkshopItem.Kind.REAGENT, &"ruby")
+	var page: ReagentPage = workshop.find_children("*", "ReagentPage", true, false)[0]
+	workshop.show_page(EnchantmentWorkshop.Page.REAGENTS)
+	page.open(ruby)
+	assert_eq(page._problems.heading(), "All good")
+	_spoil_ruby(workshop)
+	assert_eq(page._problems.heading(), "Saving would break something")
+	workshop._step(true)
+	assert_eq(page._problems.heading(), "Checking what changes…", "not what was true before")
+	workshop.runner.finish_now()
+	assert_eq(page._problems.heading(), "All good")
+	workshop.library.history.edit(
+		ruby, "Name", func(r: ReagentDefinition) -> void: r.display_name = "Garnet"
+	)
+	workshop.runner.finish_now()
+	assert_eq(page._problems.heading(), "Ready to save")
+
+
+func test_undo_and_redo_say_what_they_did() -> void:
+	var workshop := _open()
+	_spoil_ruby(workshop)
+	workshop._step(true)
+	assert_eq(workshop._status.text, "Undid “Its node” on Ruby")
+	workshop._step(false)
+	assert_eq(workshop._status.text, "Did again: “Its node” on Ruby")
+	workshop._step(false)
+	assert_eq(workshop._status.text, "Nothing left to redo")

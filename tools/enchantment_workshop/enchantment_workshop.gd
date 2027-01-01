@@ -10,6 +10,8 @@ extends Control
 signal files_saved(files: Array[String])
 ## Somebody else should run this scene, because nothing but tools runs here
 signal play_asked(scene: String)
+## The editor's Story tab should open
+signal story_asked
 
 enum Page { ENCHANTMENTS, REAGENTS, ESSENCES, TABLE, TRY }
 
@@ -231,10 +233,15 @@ func _shortcut_input(event: InputEvent) -> void:
 func _step(back: bool) -> void:
 	if _sheet.visible or _is_trying or library.history.is_mid_step():
 		return
+	var words := library.history.undo_words() if back else library.history.redo_words()
+	if words.is_empty():
+		tell("Nothing left to undo" if back else "Nothing left to redo")
+		return
 	if back:
 		library.history.undo()
 	else:
 		library.history.redo()
+	tell("%s %s" % ["Undid" if back else "Did again:", words])
 
 
 func _keep_drafts() -> void:
@@ -305,6 +312,7 @@ func _build_bar(column: VBoxContainer) -> void:
 	var title := CandlelitStyles.add_label(bar, "Enchantment workshop", CandlelitStyles.TITLE_LABEL)
 	title.custom_minimum_size.x = WorkshopStyle.px(390)
 	_page_buttons = WorkshopStyle.add_choices(bar, PAGE_NAMES, 0, show_page)
+	_page_buttons[Page.ESSENCES].tooltip_text = PlainWords.ABOUT_ESSENCE
 	_status = CandlelitStyles.add_label(bar, "")
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
@@ -319,6 +327,8 @@ func _build_pages() -> void:
 	var enchantments := EnchantmentPage.new(library, runner, WorkshopItem.Kind.ENCHANTMENT)
 	var reagents := ReagentPage.new(library, runner, WorkshopItem.Kind.REAGENT)
 	var essences := EssencePage.new(library, runner, WorkshopItem.Kind.ESSENCE)
+	TownReport.has_story_tab = is_in_editor
+	enchantments.story_asked.connect(story_asked.emit)
 	for page: WorkshopPage in [enchantments, reagents, essences]:
 		page.delete_asked.connect(_ask_to_delete)
 	var table := TablePage.new(library, runner)
@@ -348,9 +358,9 @@ func _go_to(item: WorkshopItem) -> void:
 func _refresh_bar() -> void:
 	var history := library.history
 	_undo.disabled = not history.can_undo()
-	_undo.tooltip_text = "Undo: %s" % history.undo_label() if history.can_undo() else ""
+	_undo.tooltip_text = "Undo %s" % history.undo_words() if history.can_undo() else ""
 	_redo.disabled = not history.can_redo()
-	_redo.tooltip_text = "Redo: %s" % history.redo_label() if history.can_redo() else ""
+	_redo.tooltip_text = "Redo %s" % history.redo_words() if history.can_redo() else ""
 	var changes := library.changed_items().size()
 	_save.disabled = changes == 0
 	_status.text = "Everything is saved"

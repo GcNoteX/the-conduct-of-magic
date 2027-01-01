@@ -14,6 +14,8 @@ const MOST_KEPT := 4000
 static var _bindings: Dictionary[String, Binding] = {}
 ## The threads of every place a shape fits, by binding and by what the shape says
 static var _places: Dictionary[String, Array] = {}
+## The closest place of a shape that doesn't fit, by the same. Null if its outline doesn't either.
+static var _misses: Dictionary[String, NearMiss] = {}
 
 var study := ContentStudy.new()
 
@@ -22,6 +24,7 @@ var _focus: EnchantmentShape
 var _wishes: Array[TownWish] = []
 var _signatures: Dictionary[Resource, String] = {}
 var _rows: Array[StudiedOrder] = []
+var _can_make_focus := false
 var _next_row := 0
 var _next_shape := 0
 var _next_wish := 0
@@ -63,6 +66,7 @@ func _init(
 	if _bindings.size() > MOST_KEPT:
 		_bindings.clear()
 		_places.clear()
+		_misses.clear()
 
 
 func is_done() -> bool:
@@ -114,12 +118,36 @@ func _finish_row(order: StudiedOrder) -> void:
 	for t in order.essence.traits:
 		if _most_wells(binding, t.element) >= t.wells_needed:
 			order.traits.append(t)
-	if _focus == null or not order.allows(_focus):
+	if _focus == null or _focus not in study.shapes:
 		return
+	if not order.allows(_focus):
+		_look_closer(order)
+		return
+	_can_make_focus = true
+	study.closest = null
 	for other in study.shapes:
 		if order.allows(other) and other != _focus:
 			if _fit_together(_places_of(_focus, order), _places_of(other, order)):
 				order.beside[other] = true
+
+
+## Keeps the order that comes closest to the enchantment the study is about
+func _look_closer(order: StudiedOrder) -> void:
+	if _can_make_focus:
+		return
+	var key := "%s|%s" % [_key_of(order), _signatures[_focus]]
+	if not _misses.has(key):
+		_misses[key] = NearMiss.on(_binding_of(order), _focus)
+	var miss := _misses[key]
+	if miss == null:
+		return
+	var best := study.closest
+	var is_better := best == null or miss.wrong.size() < best.wrong.size()
+	if not is_better and miss.wrong.size() == best.wrong.size():
+		is_better = ContentStudy.is_shorter(order, best.order)
+	if is_better:
+		miss.order = order
+		study.closest = miss
 
 
 func _try_wish() -> void:

@@ -94,7 +94,7 @@ func _show_item(is_other: bool) -> void:
 
 
 func _fill_reports() -> void:
-	_problems.show_problems(ContentProblems.of(item, _library, _runner.study))
+	_show_problems()
 	_impact.show_impact(_runner.impact, _runner.is_busy())
 	CandlelitStyles.clear(_facts)
 	_fill_facts()
@@ -108,6 +108,11 @@ func _on_studied() -> void:
 func _on_study_moved() -> void:
 	if item != null and is_visible_in_tree():
 		_impact.show_impact(_runner.impact, _runner.is_busy())
+		_show_problems()
+
+
+func _show_problems() -> void:
+	_problems.show_state(ContentProblems.of(item, _library, _runner.study), item, _runner)
 
 
 ## A dropdown of the scripts that can do one job, such as the ways to grow

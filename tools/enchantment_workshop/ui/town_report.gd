@@ -6,8 +6,17 @@ extends VBoxContainer
 ## for it
 
 signal worth_changed(worth: int)
+## The Story tab, where quests are given something to teach, should open
+signal story_asked
 
+const HOW_TO_TEACH := (
+	"A quest can teach it: in the Story tab, give one of its answers something to teach."
+	+ " What places teach is set in the town’s file."
+)
 const MOST_WORTH := 500
+
+## Only the editor has a Story tab to open
+static var has_story_tab := false
 
 var _library: WorkshopLibrary
 var _rows: VBoxContainer
@@ -42,6 +51,10 @@ func refresh(item: WorkshopItem, wishes: Array[TownWish], study: ContentStudy) -
 		WorkshopStyle.add_small(_rows, "Nowhere yet.")
 	for lesson in lessons:
 		WorkshopStyle.add_small(_rows, lesson, CandlelitStyles.CREAM)
+	WorkshopStyle.add_small(_rows, HOW_TO_TEACH)
+	if has_story_tab:
+		var row := WorkshopStyle.add_row(_rows)
+		CandlelitStyles.add_button(row, "Open the Story tab", story_asked.emit)
 	_add_heading("Asked for")
 	var count := 0
 	for wish in wishes:

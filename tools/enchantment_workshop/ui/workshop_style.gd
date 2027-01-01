@@ -209,6 +209,13 @@ static func add_small(parent: Node, text: String, colour: Color = QUIET) -> Labe
 	return out
 
 
+## Tells more about some words while the mouse is on them
+static func explain(words: Control, text: String) -> void:
+	words.mouse_filter = Control.MOUSE_FILTER_STOP
+	words.mouse_default_cursor_shape = Control.CURSOR_HELP
+	words.tooltip_text = text
+
+
 static func add_space(parent: Node) -> Control:
 	var out := Control.new()
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL

@@ -76,12 +76,13 @@ func can_redo() -> bool:
 	return _done < _steps.size()
 
 
-func undo_label() -> String:
-	return _steps[_done - 1].label if can_undo() else ""
+## The step that undo would take back, in words, such as "“Colour” on Ruby"
+func undo_words() -> String:
+	return _in_words(_steps[_done - 1]) if can_undo() else ""
 
 
-func redo_label() -> String:
-	return _steps[_done].label if can_redo() else ""
+func redo_words() -> String:
+	return _in_words(_steps[_done]) if can_redo() else ""
 
 
 func undo() -> void:
@@ -102,6 +103,12 @@ func _go_to(item: WorkshopItem, to: Dictionary) -> void:
 	item.restore(to)
 	changed.emit(item)
 	returned_to.emit(item)
+
+
+func _in_words(step: Dictionary) -> String:
+	var title: String = step.item.title()
+	# "Delete Ruby" says it all
+	return "“%s”" % step.label + ("" if title in step.label else " on %s" % title)
 
 
 func _joins_last(step: Dictionary) -> bool:

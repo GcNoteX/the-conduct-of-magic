@@ -67,7 +67,7 @@ func _build_grid(study: ContentStudy) -> void:
 	_grid.columns = 1 + study.essences.size() + study.reagents.size()
 	_grid.add_child(Control.new())
 	for essence in study.essences:
-		_add_header(essence.display_name, null)
+		WorkshopStyle.explain(_add_header(essence.display_name, null), PlainWords.ABOUT_ESSENCE)
 	for reagent in study.reagents:
 		_add_header(reagent.display_name, reagent.icon)
 	for shape in study.shapes:
@@ -78,7 +78,7 @@ func _build_grid(study: ContentStudy) -> void:
 			_add_use(shape, reagent, study)
 
 
-func _add_header(text: String, picture: Texture2D) -> void:
+func _add_header(text: String, picture: Texture2D) -> Label:
 	var column := WorkshopStyle.add_column(_grid, 2)
 	column.alignment = BoxContainer.ALIGNMENT_END
 	column.custom_minimum_size.x = WorkshopStyle.px(CELL.x)
@@ -87,6 +87,7 @@ func _add_header(text: String, picture: Texture2D) -> void:
 	var label := CandlelitStyles.add_label(column, text)
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.add_theme_color_override("font_color", CandlelitStyles.GOLD)
+	return label
 
 
 func _add_name(shape: EnchantmentShape) -> void:

@@ -166,7 +166,7 @@ func test_a_changed_reagent_says_what_it_breaks() -> void:
 	)
 	var after := _study(null, wishes)
 	var report := ImpactReport.compare(before, after, wishes)
-	assert_true(report.has_losses())
+	assert_false(report.losses().is_empty())
 	var texts := report.lines.map(func(line: Dictionary) -> String: return line.text)
 	assert_has(texts, "Flaming Blade can’t be made on ice, iron and molten steel any more.")
 	assert_eq(report.lines[0].turn, ImpactReport.Turn.LOST, "the worst comes first")
@@ -190,3 +190,44 @@ func test_the_town_says_where_things_are_learned_and_sold() -> void:
 	assert_eq(TownUses.sellers(library.town, &"ruby").size(), 2)
 	var users := TownUses.files_needing(CONTENT + "enchantments/tempering.tres", library.town)
 	assert_has(users, "res://town/content/visitors/hob_temper.tres")
+
+
+func test_it_says_which_nodes_are_wrong_where_it_almost_fits() -> void:
+	var library := WorkshopLibrary.new()
+	var ice := library.find_id(WorkshopItem.Kind.ESSENCE, &"ice").draft as EssenceDefinition
+	var ruby := library.find_id(WorkshopItem.Kind.REAGENT, &"ruby").draft as ReagentDefinition
+	# One ruby has fire, plain and fire in a row along its edge, and no water anywhere
+	var shape := EnchantmentShape.new()
+	shape.id = &"near"
+	var fire: NodeType = ruby.growth.element
+	var is_water := func(t: NodeType) -> bool: return t.id == &"water"
+	var water: NodeType = library.node_types.filter(is_water)[0]
+	ShapeEditing.add_thread(shape, Vector2i(1, 0), Vector2i(0, 1), library.plain())
+	ShapeEditing.add_thread(shape, Vector2i(0, 1), Vector2i(-1, 1), water)
+	ShapeEditing.set_type(shape, Vector2i(1, 0), fire)
+	var miss := NearMiss.on(Binding.grown(ice, [ruby] as Array[ReagentDefinition]), shape)
+	assert_eq(miss.wrong.size(), 1)
+	assert_eq(miss.describe(), "It needs water where fire grows.")
+	var study := (
+		StudyJob
+		. new(
+			[shape] as Array[EnchantmentShape],
+			[ice] as Array[EssenceDefinition],
+			[ruby] as Array[ReagentDefinition],
+			{},
+			shape
+		)
+		. run_all()
+	)
+	assert_false(study.can_be_made(shape))
+	assert_eq(study.closest.order.reagents.size(), 1, "the shortest of the closest")
+	# What can be made has nothing that is closest
+	var blade := _shape(&"flaming_blade")
+	assert_null(_study(blade).closest)
+
+
+func test_how_hard_it_is_in_words() -> void:
+	assert_eq(PlainWords.difficulty(39.0), "easy")
+	assert_eq(PlainWords.difficulty(40.0), "tricky")
+	assert_eq(PlainWords.difficulty(70.0), "hard")
+	assert_eq(PlainWords.difficulty(-1.0), "can’t be made")

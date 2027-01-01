@@ -66,6 +66,7 @@ func _open() -> void:
 	_workshop.is_in_editor = true
 	_workshop.screen_scale = EditorInterface.get_editor_scale()
 	_workshop.play_asked.connect(EditorInterface.play_custom_scene)
+	_workshop.story_asked.connect(EditorInterface.set_main_screen_editor.bind("Story"))
 	_workshop.files_saved.connect(_on_files_saved)
 	_holder.add_child(_workshop)
 

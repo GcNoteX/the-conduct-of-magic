@@ -4,6 +4,9 @@ extends WorkshopPage
 
 ## Draws an enchantment, dresses it, and says whether it can be made
 
+## Somebody wants to set who teaches it
+signal story_asked
+
 const REPORTS: Array[String] = ["Can it be made?", "Beside the others", "In the town"]
 const VIEWS: Array[String] = ["Draw", "On a binding"]
 const RIGHT_WIDTH := 836.0
@@ -82,6 +85,7 @@ func _build() -> void:
 func _build_board(middle: VBoxContainer) -> void:
 	var top := WorkshopStyle.add_row(middle)
 	_views = WorkshopStyle.add_choices(top, VIEWS, 0, _show_view)
+	_views[1].tooltip_text = PlainWords.ABOUT_BINDING
 	WorkshopStyle.add_space(top)
 	_build_shape_tools(top)
 	_board = ShapeBoard.new()
@@ -200,6 +204,7 @@ func _build_reports(right: VBoxContainer) -> void:
 	card.add_child(_comparing)
 	_town = TownReport.new(_library)
 	_town.worth_changed.connect(_set_worth)
+	_town.story_asked.connect(story_asked.emit)
 	card.add_child(_town)
 	_show_report(0)
 
@@ -247,7 +252,7 @@ func _show_item(is_other: bool) -> void:
 	_looks.refresh(item)
 	_fill_reports()
 	if _order != null and _growth.visible:
-		show_order(_order)
+		show_order(_order, _spot)
 
 
 func _is_mid_stroke() -> bool:
@@ -261,7 +266,7 @@ func _fill_reports() -> void:
 	_making.refresh(shape, _runner.study)
 	_comparing.refresh(shape, _runner.study)
 	_town.refresh(item, _runner.wishes, _runner.study)
-	_problems.show_problems(ContentProblems.of(item, _library, _runner.study))
+	_problems.show_state(ContentProblems.of(item, _library, _runner.study), item, _runner, true)
 
 
 func _on_studied() -> void:
@@ -318,28 +323,51 @@ func _wake() -> void:
 	_board.wake()
 
 
-func show_order(order: StudiedOrder) -> void:
-	_order = order
-	_spot = 0
-	_growth.show_row(order.essence, order.reagents)
-	var board := EnchantingBoard.new(order.essence, [])
-	board.binding = Binding.grown(order.essence, order.reagents)
-	_spots = board.placements(item.draft, true)
+## Shows an order on the board, as its reagents and essence are now
+func show_order(order: StudiedOrder, spot: int = 0) -> void:
+	_order = _as_it_is_now(order)
+	_spots.clear()
 	if not _growth.visible:
 		_show_view(1)
+	if _order == null:
+		_growth.lay(null)
+		_spot_label.text = "Something in that order is gone, or isn’t finished."
+		return
+	_spot = spot
+	_growth.show_row(_order.essence, _order.reagents)
+	var board := EnchantingBoard.new(_order.essence, [])
+	board.binding = _growth.grown()
+	_spots = board.placements(item.draft, true)
 	_show_spot(0)
+
+
+## Undo and reading files put new copies in place of the old ones, so an order is looked up again
+func _as_it_is_now(order: StudiedOrder) -> StudiedOrder:
+	var out := StudiedOrder.new()
+	var essence := _library.find_id(WorkshopItem.Kind.ESSENCE, order.essence.id)
+	if essence == null or not ContentProblems.can_apply(essence.draft):
+		return null
+	out.essence = essence.draft
+	for reagent in order.reagents:
+		var found := _library.find_id(WorkshopItem.Kind.REAGENT, reagent.id)
+		if found == null or not ContentProblems.can_grow(found.draft):
+			return null
+		out.reagents.append(found.draft)
+	return out
 
 
 func _show_spot(by: int) -> void:
 	if _order == null:
 		return
+	var where := "%s: %s" % [_order.essence.display_name, _order.describe()]
 	if _spots.is_empty():
-		_growth.lay(null)
-		_spot_label.text = "It doesn’t fit on %s any more." % _order.describe()
+		var miss: NearMiss = null
+		if not item.draft.cells.is_empty():
+			miss = NearMiss.on(_growth.grown(), item.draft)
+		_growth.lay_almost(miss)
+		_spot_label.text = "%s. " % where
+		_spot_label.text += "It doesn’t fit here." if miss == null else miss.describe()
 		return
 	_spot = posmod(_spot + by, _spots.size())
 	_growth.lay(_spots[_spot])
-	_spot_label.text = (
-		"Place %d of %d. %s: %s"
-		% [_spot + 1, _spots.size(), _order.essence.display_name, _order.describe()]
-	)
+	_spot_label.text = "Place %d of %d. %s" % [_spot + 1, _spots.size(), where]

@@ -28,8 +28,8 @@ static func compare(
 	return out
 
 
-func has_losses() -> bool:
-	return lines.any(func(line: Dictionary) -> bool: return line.turn == Turn.LOST)
+func losses() -> Array[Dictionary]:
+	return lines.filter(func(line: Dictionary) -> bool: return line.turn == Turn.LOST)
 
 
 func _compare_shape(shape: EnchantmentShape, before: ContentStudy, after: ContentStudy) -> void:

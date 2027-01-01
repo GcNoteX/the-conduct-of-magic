@@ -51,13 +51,47 @@ func _add_verdict(shape: EnchantmentShape, study: ContentStudy) -> void:
 		(can if works else cannot).append(essence.display_name.to_lower())
 	var text := "Yes, on %s." % PlainWords.list(can)
 	if can.is_empty():
-		text = "No. Nothing grows the nodes it needs."
+		text = "No. No order of reagents makes it."
 	elif not cannot.is_empty():
 		text += " Not on %s." % PlainWords.list(cannot)
 	var label := CandlelitStyles.add_text(_rows, text)
 	label.add_theme_color_override(
 		"font_color", WorkshopStyle.BAD if can.is_empty() else WorkshopStyle.GOOD
 	)
+	if can.is_empty():
+		_add_closest(shape, study.closest)
+		return
+	var score := study.hardness(shape)
+	var hard := WorkshopStyle.add_small(
+		_rows, "How hard to make: %s (%d of 100)" % [PlainWords.difficulty(score), roundi(score)]
+	)
+	WorkshopStyle.explain(hard, PlainWords.ABOUT_DIFFICULTY)
+
+
+## Says which nodes are wrong where it almost fits, with a button that shows the place
+func _add_closest(shape: EnchantmentShape, closest: NearMiss) -> void:
+	if closest == null:
+		WorkshopStyle.add_small(
+			_rows, "Nothing grows a board its outline fits on. Try a smaller one."
+		)
+		return
+	var order := closest.order
+	WorkshopStyle.add_small(
+		_rows,
+		(
+			"Closest is %s on %s, with %d of %d nodes right."
+			% [
+				order.describe(),
+				order.essence.display_name.to_lower(),
+				shape.cells.size() - closest.wrong.size(),
+				shape.cells.size()
+			]
+		),
+		CandlelitStyles.CREAM
+	)
+	WorkshopStyle.add_small(_rows, closest.describe(), CandlelitStyles.GOLD)
+	var row := WorkshopStyle.add_row(_rows)
+	CandlelitStyles.add_button(row, "Show me where", order_picked.emit.bind(order))
 
 
 func _add_essence(shape: EnchantmentShape, essence: EssenceDefinition, study: ContentStudy) -> void:
@@ -67,6 +101,7 @@ func _add_essence(shape: EnchantmentShape, essence: EssenceDefinition, study: Co
 	var head := WorkshopStyle.add_row(block, 14)
 	var name := CandlelitStyles.add_label(head, essence.display_name)
 	name.add_theme_color_override("font_color", CandlelitStyles.GOLD)
+	WorkshopStyle.explain(name, PlainWords.ABOUT_ESSENCE)
 	_add_plain(head, "%d of %d reagent orders work" % [orders.size(), all])
 	if orders.is_empty():
 		return
