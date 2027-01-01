@@ -62,6 +62,10 @@ func _add_row(item: WorkshopItem, is_on: bool) -> void:
 		item.title(),
 		CandlelitStyles.BRIGHT_GOLD if is_on else CandlelitStyles.CREAM
 	)
+	button.tooltip_text = item.title()
+	var label: Label = words.get_child(0)
+	label.autowrap_mode = TextServer.AUTOWRAP_OFF
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	if item.is_changed():
 		WorkshopStyle.add_small(
 			words, "new, not saved" if item.is_new() else "not saved", CandlelitStyles.GOLD

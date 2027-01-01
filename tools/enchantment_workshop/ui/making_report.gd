@@ -71,14 +71,28 @@ func _add_essence(shape: EnchantmentShape, essence: EssenceDefinition, study: Co
 	if orders.is_empty():
 		return
 	WorkshopStyle.add_space(head)
+	var cheapest := ContentStudy.cheapest(orders)
+	if cheapest == orders[0]:
+		_add_plain(head, "Shortest and cheapest, %d gold" % cheapest.cost)
+		_add_order(head, cheapest, "")
+		_add_all(block, shape, essence, orders)
+		return
 	_add_plain(head, "Shortest")
 	_add_order(head, orders[0], "")
-	var cheapest := ContentStudy.cheapest(orders)
 	if cheapest == null:
 		_add_plain(head, "Not for sale")
 	else:
 		_add_plain(head, "Cheapest, %d gold" % cheapest.cost)
 		_add_order(head, cheapest, "")
+	_add_all(block, shape, essence, orders)
+
+
+func _add_all(
+	block: VBoxContainer,
+	shape: EnchantmentShape,
+	essence: EssenceDefinition,
+	orders: Array[StudiedOrder]
+) -> void:
 	var flow := WorkshopStyle.add_flow(block, 6)
 	var is_open := essence.id in _opened
 	for order in orders.slice(0, orders.size() if is_open else FEW):

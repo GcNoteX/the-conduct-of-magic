@@ -20,7 +20,7 @@ const NEWS_SECONDS := 4.0
 const KEEP_SECONDS := 1.0
 ## What the workshop looks best at, in the units `WorkshopStyle.px` takes
 const BEST_SIZE := Vector2(2042, 1148)
-const SMALLEST_SCALE := 0.64
+const SMALLEST_SCALE := 0.62
 ## A smaller change of size than this doesn't build everything again
 const SCALE_STEP := 0.04
 
@@ -34,7 +34,8 @@ var drafts_file := KeptDrafts.FILE
 var library: WorkshopLibrary
 var runner: StudyRunner
 
-## Everything on screen
+## Everything on screen, which scrolls where even the smallest size doesn't fit
+var _scroll: ScrollContainer
 var _frame: Control
 var _pages: Array[Control] = []
 var _page_buttons: Array[Button] = []
@@ -259,15 +260,20 @@ func _build_ui() -> void:
 	var items: Array[WorkshopItem] = []
 	for page in _pages:
 		items.append(page.item if page is WorkshopPage else null)
-	if _frame != null:
-		_frame.queue_free()
-		remove_child(_frame)
+	if _scroll != null:
+		_scroll.queue_free()
+		remove_child(_scroll)
 	theme = WorkshopStyle.make_theme()
-	_frame = Control.new()
-	_frame.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(_frame)
+	_scroll = ScrollContainer.new()
+	_scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_scroll)
 	# Under the trial, if one is open
-	move_child(_frame, 0)
+	move_child(_scroll, 0)
+	_frame = Control.new()
+	_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_frame.custom_minimum_size = (BEST_SIZE * SMALLEST_SCALE * screen_scale).floor()
+	_scroll.add_child(_frame)
 	var backdrop := ColorRect.new()
 	backdrop.color = WorkshopStyle.BACKDROP
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -398,9 +404,12 @@ func _users_of(item: WorkshopItem) -> PackedStringArray:
 	if shape != null:
 		for lesson in TownUses.lessons(library.town, shape):
 			out.append("Learned: %s" % lesson)
+		var people: PackedStringArray = []
 		for wish in runner.wishes:
-			if wish.wants(shape.id):
-				out.append("Asked for: %s, %s" % [wish.who, wish.where])
+			if wish.wants(shape.id) and wish.who not in people:
+				people.append(wish.who)
+		if not people.is_empty():
+			out.append("Asked for by %s" % PlainWords.list(people))
 	for file in TownUses.files_needing(item.path, library.town):
 		out.append("Its file is named in %s" % file.trim_prefix("res://"))
 	return out

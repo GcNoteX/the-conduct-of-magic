@@ -6,8 +6,12 @@ extends WorkshopPage
 
 const REPORTS: Array[String] = ["Can it be made?", "Beside the others", "In the town"]
 const VIEWS: Array[String] = ["Draw", "On a binding"]
-const RIGHT_WIDTH := 824.0
-const HINT := "Drag to draw. Click a node to change it, or a thread to remove it."
+const RIGHT_WIDTH := 836.0
+const OLD_ANSWER := 0.45
+const HINT := (
+	"Drag to draw. Click a node to change it, a thread to take it away. "
+	+ "Right click takes a node away."
+)
 
 var _board: ShapeBoard
 var _growth: GrowthView
@@ -95,21 +99,21 @@ func _build_board(middle: VBoxContainer) -> void:
 
 
 func _build_draw_tools(middle: VBoxContainer) -> void:
-	_draw_tools = WorkshopStyle.add_row(middle, 8)
+	_draw_tools = WorkshopStyle.add_column(middle, 6)
+	var row := WorkshopStyle.add_row(_draw_tools, 8)
 	var group := ButtonGroup.new()
-	for type: NodeType in _library.node_types + [null]:
+	for type: NodeType in _library.node_types + [WorkshopLibrary.ANY_NODE]:
 		var button := NodeButton.new(type)
 		button.button_group = group
 		button.button_pressed = type == _board.type
 		button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		button.tooltip_text = "New nodes are this, and nodes you click become this"
 		button.pressed.connect(func() -> void: _board.type = type)
-		_draw_tools.add_child(button)
+		row.add_child(button)
 		_node_buttons.append(button)
 	var hint := WorkshopStyle.add_small(_draw_tools, HINT)
-	hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hint.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
+	hint.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
 func _build_shape_tools(top: HBoxContainer) -> void:
@@ -269,6 +273,10 @@ func _on_study_moved() -> void:
 	_bar.value = _runner.progress()
 	_progress.visible = _runner.is_busy() or _runner.is_stopped
 	_bar.visible = not _runner.is_stopped
+	# What is shown is from before the last change
+	var is_old := _runner.is_busy() or _runner.is_stopped
+	_making.modulate.a = OLD_ANSWER if is_old else 1.0
+	_comparing.modulate.a = _making.modulate.a
 	_stop.text = "Look again" if _runner.is_stopped else "Stop"
 
 
