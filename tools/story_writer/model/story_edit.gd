@@ -16,9 +16,9 @@ func _init(new_name: String) -> void:
 	name = new_name
 
 
-## What was changed, or the first of it
+## What was changed, or null if it was several things
 func thing() -> Object:
-	return _parts[0][0] if not _parts.is_empty() else null
+	return _parts[0][0] if _parts.size() == 1 else null
 
 
 func is_empty() -> bool:

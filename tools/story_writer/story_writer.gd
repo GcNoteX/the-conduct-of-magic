@@ -183,11 +183,20 @@ func _has_own_window() -> bool:
 func _save_now() -> bool:
 	var count := _count_changed()
 	var is_saved := desk.document.save()
+	# Now, as the editor may be about to close
+	_keep()
 	if is_saved:
 		_tell("Saved %d file%s." % [count, "" if count == 1 else "s"])
 	else:
 		_tell("Not everything was saved. %s" % " ".join(desk.document.files.errors))
 	return is_saved
+
+
+func _open_first_changed() -> void:
+	for thing in desk.document.dirty_files():
+		if thing is QuestDefinition or thing is VisitorNeed or thing is PersonDefinition:
+			go_to(thing)
+			return
 
 
 func _count_changed() -> int:
@@ -282,6 +291,8 @@ func _on_went_back(edit: StoryEdit, is_redo: bool) -> void:
 	var where := StoryWorld.name_of(quest if quest != null else thing)
 	var text := ("Did “%s” again" if is_redo else "Undid “%s”") % edit.name
 	_tell(text + (" in %s." % where if not where.is_empty() else "."))
+	# It may have put back what was wrong, or right, all at once
+	desk.check()
 
 
 func _on_checked() -> void:
@@ -399,6 +410,7 @@ func _build() -> void:
 	desk.check()
 	if not brought_back.is_empty():
 		_tell(brought_back)
+		_open_first_changed()
 
 
 func _build_top(parent: Node) -> void:

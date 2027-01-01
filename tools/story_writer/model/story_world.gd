@@ -44,10 +44,10 @@ func spots() -> Array[MapSpot]:
 ## The quest a step or choice belongs to, or null
 func quest_of(thing: Object) -> QuestDefinition:
 	for quest in town.quests:
-		if thing == quest or thing in quest.steps:
+		if thing == quest or (thing is QuestStep and thing in quest.steps):
 			return quest
 		for step in quest.steps:
-			if thing in step.choices:
+			if thing is QuestChoice and thing in step.choices:
 				return quest
 	return null
 
