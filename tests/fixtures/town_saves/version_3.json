@@ -1,0 +1,426 @@
+{
+	"type": "Dictionary",
+	"args": [
+		"s:what",
+		"s:town run",
+		"s:version",
+		"i:3",
+		"s:saved_at",
+		"f:1798807639.8125",
+		"s:run",
+		{
+			"type": "Dictionary",
+			"args": [
+				"s:kind",
+				"s:TownRun",
+				"s:minutes",
+				"f:2000.5",
+				"s:gold",
+				"i:321",
+				"s:energy",
+				"f:55.25",
+				"s:position",
+				{
+					"type": "Vector2",
+					"args": [
+						851.5,
+						885.0
+					]
+				},
+				"s:bag",
+				{
+					"type": "Dictionary",
+					"args": [
+						"s:kind",
+						"s:TownBag",
+						"s:contents",
+						[
+							{
+								"type": "Dictionary",
+								"args": [
+									"s:kind",
+									"s:CarriedGoods",
+									"s:goods",
+									{
+										"type": "Dictionary",
+										"args": [
+											"s:at",
+											"s:res://town/content/goods/steel_dagger.tres",
+											"s:id",
+											"sn:steel_dagger"
+										]
+									},
+									"s:count",
+									"i:2",
+									"s:design",
+									{
+										"type": "Dictionary",
+										"args": [
+											"s:kind",
+											"s:EnchantingDesign",
+											"s:essence",
+											{
+												"type": "Dictionary",
+												"args": [
+													"s:at",
+													"s:res://enchanting/content/essences/molten_steel.tres",
+													"s:id",
+													"sn:molten_steel"
+												]
+											},
+											"s:reagents",
+											[
+												{
+													"type": "Dictionary",
+													"args": [
+														"s:at",
+														"s:res://enchanting/content/reagents/ruby.tres",
+														"s:id",
+														"sn:ruby"
+													]
+												}
+											],
+											"s:placed",
+											[
+												{
+													"type": "Dictionary",
+													"args": [
+														"s:kind",
+														"s:PlacedEnchantment",
+														"s:shape",
+														{
+															"type": "Dictionary",
+															"args": [
+																"s:at",
+																"s:res://enchanting/content/enchantments/flaming_blade.tres",
+																"s:id",
+																"sn:flaming_blade"
+															]
+														},
+														"s:turn",
+														"i:5",
+														"s:origin",
+														{
+															"type": "Vector2i",
+															"args": [
+																-1,
+																1
+															]
+														}
+													]
+												}
+											],
+											"s:traits",
+											[
+												{
+													"type": "Dictionary",
+													"args": [
+														"s:at",
+														"s:res://enchanting/content/essences/molten_steel.tres",
+														"s:part",
+														"sn:heated"
+													]
+												}
+											]
+										]
+									},
+									"s:draft",
+									{
+										"type": "Dictionary",
+										"args": [
+											"s:kind",
+											"s:EnchantingDraft",
+											"s:reagents",
+											[
+												{
+													"type": "Dictionary",
+													"args": [
+														"s:at",
+														"s:res://enchanting/content/reagents/ruby.tres",
+														"s:id",
+														"sn:ruby"
+													]
+												}
+											],
+											"s:placed",
+											[
+												{
+													"type": "Dictionary",
+													"args": [
+														"s:kind",
+														"s:PlacedEnchantment",
+														"s:shape",
+														{
+															"type": "Dictionary",
+															"args": [
+																"s:at",
+																"s:res://enchanting/content/enchantments/flaming_blade.tres",
+																"s:id",
+																"sn:flaming_blade"
+															]
+														},
+														"s:turn",
+														"i:5",
+														"s:origin",
+														{
+															"type": "Vector2i",
+															"args": [
+																-1,
+																1
+															]
+														}
+													]
+												}
+											],
+											"s:threads",
+											[
+												{
+													"type": "Vector4i",
+													"args": [
+														1,
+														-1,
+														1,
+														0
+													]
+												}
+											]
+										]
+									}
+								]
+							}
+						]
+					]
+				},
+				"s:shapes",
+				[
+					{
+						"type": "Dictionary",
+						"args": [
+							"s:at",
+							"s:res://enchanting/content/enchantments/flaming_blade.tres",
+							"s:id",
+							"sn:flaming_blade"
+						]
+					},
+					{
+						"type": "Dictionary",
+						"args": [
+							"s:at",
+							"s:res://enchanting/content/enchantments/mending.tres",
+							"s:id",
+							"sn:mending"
+						]
+					}
+				],
+				"s:designs",
+				[
+					{
+						"type": "Dictionary",
+						"args": [
+							"s:kind",
+							"s:EnchantingDesign",
+							"s:essence",
+							{
+								"type": "Dictionary",
+								"args": [
+									"s:at",
+									"s:res://enchanting/content/essences/molten_steel.tres",
+									"s:id",
+									"sn:molten_steel"
+								]
+							},
+							"s:reagents",
+							[
+								{
+									"type": "Dictionary",
+									"args": [
+										"s:at",
+										"s:res://enchanting/content/reagents/ruby.tres",
+										"s:id",
+										"sn:ruby"
+									]
+								}
+							],
+							"s:placed",
+							[
+								{
+									"type": "Dictionary",
+									"args": [
+										"s:kind",
+										"s:PlacedEnchantment",
+										"s:shape",
+										{
+											"type": "Dictionary",
+											"args": [
+												"s:at",
+												"s:res://enchanting/content/enchantments/flaming_blade.tres",
+												"s:id",
+												"sn:flaming_blade"
+											]
+										},
+										"s:turn",
+										"i:5",
+										"s:origin",
+										{
+											"type": "Vector2i",
+											"args": [
+												-1,
+												1
+											]
+										}
+									]
+								}
+							],
+							"s:traits",
+							[
+								{
+									"type": "Dictionary",
+									"args": [
+										"s:at",
+										"s:res://enchanting/content/essences/molten_steel.tres",
+										"s:part",
+										"sn:heated"
+									]
+								}
+							]
+						]
+					}
+				],
+				"s:requests",
+				[
+					{
+						"type": "Dictionary",
+						"args": [
+							"s:kind",
+							"s:StallRequest",
+							"s:need",
+							{
+								"type": "Dictionary",
+								"args": [
+									"s:at",
+									"s:res://town/content/visitors/bram_fingers.tres",
+									"s:id",
+									"sn:bram_fingers"
+								]
+							},
+							"s:spot",
+							{
+								"type": "Dictionary",
+								"args": [
+									"s:at",
+									"s:res://town/content/stalls/market_stall.tres",
+									"s:id",
+									"sn:market_stall"
+								]
+							},
+							"s:asked_at",
+							"f:700.0"
+						]
+					}
+				],
+				"s:last_seen",
+				{
+					"type": "Dictionary",
+					"args": [
+						"sn:ada",
+						"f:612.5"
+					]
+				},
+				"s:last_needed",
+				{
+					"type": "Dictionary",
+					"args": [
+						"sn:ada_rain",
+						"i:1"
+					]
+				},
+				"s:quest_answers",
+				{
+					"type": "Dictionary",
+					"args": [
+						"sn:bridge",
+						{
+							"type": "PackedInt32Array",
+							"args": [
+								0
+							]
+						}
+					]
+				},
+				"s:finished",
+				[
+					"sn:bridge"
+				],
+				"s:stock",
+				{
+					"type": "Dictionary",
+					"args": [
+						"sn:market",
+						{
+							"type": "PackedInt32Array",
+							"args": [
+								4,
+								4,
+								3,
+								2,
+								9,
+								9,
+								9
+							]
+						},
+						"sn:camp",
+						{
+							"type": "PackedInt32Array",
+							"args": [
+								1,
+								1,
+								0,
+								1,
+								1,
+								0,
+								5,
+								5,
+								9,
+								9
+							]
+						},
+						"sn:library",
+						{
+							"type": "PackedInt32Array",
+							"args": []
+						},
+						"sn:inn",
+						{
+							"type": "PackedInt32Array",
+							"args": []
+						},
+						"sn:house",
+						{
+							"type": "PackedInt32Array",
+							"args": []
+						},
+						"sn:singing_stones",
+						{
+							"type": "PackedInt32Array",
+							"args": [
+								4
+							]
+						}
+					]
+				},
+				"s:sold",
+				"i:3",
+				"s:earned",
+				"i:400",
+				"s:spent",
+				"i:200",
+				"s:house_bought_at",
+				"f:1999.0",
+				"s:luck",
+				"i:77",
+				"s:seconds_played",
+				"f:12.5"
+			]
+		}
+	]
+}

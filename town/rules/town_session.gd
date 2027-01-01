@@ -131,7 +131,7 @@ func learn(lesson: LessonDefinition) -> void:
 		return
 	_pay(lesson.price)
 	run.shapes.append(lesson.shape)
-	_boards.clear()
+	_put_boards_away()
 	announced.emit("You learned %s." % lesson.shape.display_name)
 	changed.emit()
 
@@ -171,7 +171,9 @@ func reagents_for(carried: CarriedGoods) -> Dictionary[ReagentDefinition, int]:
 func board_for(carried: CarriedGoods) -> EnchantingBoard:
 	if not _boards.has(carried):
 		_boards[carried] = EnchantingBoard.new(carried.goods.essence, run.shapes.duplicate())
-		if carried.design != null:
+		if carried.draft != null:
+			carried.draft.lay_on(_boards[carried])
+		elif carried.design != null:
 			_boards[carried].reopen(carried.design)
 	var board := _boards[carried]
 	# Reagents may have gone into something else since
@@ -193,11 +195,25 @@ func enchant(carried: CarriedGoods, design: EnchantingDesign) -> void:
 			cost[reagent] = maxi(cost[reagent] - used.get(reagent, 0), 0)
 	run.bag.take_reagents(cost)
 	carried.design = design
+	carried.draft = null
 	_boards.erase(carried)
 	var is_same := func(d: EnchantingDesign) -> bool: return d.same_result(design)
 	if not run.designs.any(is_same):
 		run.designs.append(design)
 	changed.emit()
+
+
+## Writes down what is half drawn on each item, so the run holds everything there is to save
+func note_drafts() -> void:
+	for carried in _boards:
+		carried.draft = EnchantingDraft.of(_boards[carried])
+
+
+## Boards opened earlier don't have a newly learned enchantment to draw, so they're set up again
+## with what was drawn on them
+func _put_boards_away() -> void:
+	note_drafts()
+	_boards.clear()
 
 
 func _new_run(luck: int) -> TownRun:
@@ -230,5 +246,4 @@ func _on_moved_on(_quest: QuestDefinition, choice: QuestChoice) -> void:
 	if not choice.marks.is_empty():
 		travel.paths.refresh(run.finished)
 	if choice.teaches != null:
-		# Boards opened earlier don't have the new enchantment to draw
-		_boards.clear()
+		_put_boards_away()

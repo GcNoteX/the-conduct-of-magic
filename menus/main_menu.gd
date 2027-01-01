@@ -38,6 +38,8 @@ func refresh() -> void:
 	_settings_button.visible = SettingsOverlay.is_available()
 	if game == null and SaveManager.has_save():
 		_status_label.text = "The saved run is from another version and can't be continued."
+	elif SaveManager.used_older_copy:
+		_status_label.text = "The last save was damaged, so this is the one before it."
 	else:
 		_status_label.text = ""
 

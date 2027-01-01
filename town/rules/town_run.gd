@@ -2,12 +2,9 @@ class_name TownRun
 extends Resource
 
 ## Everything about one run of the town prototype that has to be saved. Like SaveGame, its
-## exports are saved state rather than designer settings.
+## exports are saved state rather than designer settings. Every exported field is saved (see
+## TownSaveCodec). When one changes its meaning or its name, add a step to TownSaveSteps.
 
-## Bump when a change makes older saves unreadable. Saves from another version aren't loaded.
-const FORMAT_VERSION := 2
-
-@export var format_version: int = FORMAT_VERSION
 ## Minutes since midnight of day 1
 @export var minutes: float = TownClock.START
 @export var gold: int = 0
@@ -35,6 +32,8 @@ const FORMAT_VERSION := 2
 ## The time the house was bought, or 0
 @export var house_bought_at: float = 0.0
 @export var luck: int = 1
+## Real time spent playing, for the list of runs
+@export var seconds_played: float = 0.0
 
 
 func summary() -> String:
