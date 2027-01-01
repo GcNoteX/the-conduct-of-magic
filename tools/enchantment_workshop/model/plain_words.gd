@@ -16,6 +16,7 @@ const FIELDS: Dictionary[StringName, String] = {
 	&"element": "Its node",
 	&"plain": "The other nodes",
 	&"length": "How far",
+	&"display_name": "Name",
 	&"changes": "This node",
 	&"beside": "beside this one",
 	&"into": "turns into",
@@ -40,6 +41,11 @@ static func list(names: PackedStringArray) -> String:
 	if names.size() < 2:
 		return "".join(names)
 	return ", ".join(names.slice(0, -1)) + " and " + names[-1]
+
+
+## With a capital at the start
+static func sentence(text: String) -> String:
+	return text.left(1).to_upper() + text.substr(1)
 
 
 ## The scripts that can stand in for an abstract part of the rules, such as every GrowthPattern

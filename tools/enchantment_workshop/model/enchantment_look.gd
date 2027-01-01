@@ -54,6 +54,20 @@ func is_worn_by(shape: EnchantmentShape, part: Part) -> bool:
 	return _same(shape.heart_art, heart_art)
 
 
+## The same for two styles of which these parts look alike
+func signature(parts: Array[Part]) -> String:
+	var out: PackedStringArray = []
+	if Part.THREADS in parts:
+		out.append(ContentSignature.of(link_art))
+	if Part.ENDS in parts:
+		out.append("%s %s" % [ContentSignature.of(end_art), ends_on_corners])
+	if Part.NODES in parts:
+		out.append(ContentSignature.of_value(frame_art))
+	if Part.MIDDLE in parts:
+		out.append(ContentSignature.of(heart_art))
+	return " ".join(out)
+
+
 func _copy_frames() -> Dictionary[NodeType, StrokeArt]:
 	var out: Dictionary[NodeType, StrokeArt] = {}
 	for type in frame_art:

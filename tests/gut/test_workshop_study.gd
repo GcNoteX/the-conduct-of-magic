@@ -168,7 +168,7 @@ func test_a_changed_reagent_says_what_it_breaks() -> void:
 	var report := ImpactReport.compare(before, after, wishes)
 	assert_true(report.has_losses())
 	var texts := report.lines.map(func(line: Dictionary) -> String: return line.text)
-	assert_has(texts, "Flaming Blade on iron can’t be made any more.")
+	assert_has(texts, "Flaming Blade can’t be made on ice, iron and molten steel any more.")
 	assert_eq(report.lines[0].turn, ImpactReport.Turn.LOST, "the worst comes first")
 	assert_eq(ImpactReport.compare(before, before, wishes).lines.size(), 0)
 

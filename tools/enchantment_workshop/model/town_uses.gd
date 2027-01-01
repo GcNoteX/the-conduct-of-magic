@@ -24,7 +24,7 @@ static func wishes(town: TownDefinition) -> Array[TownWish]:
 			_add_wish(out, need.person, stall.display_name, need.wanted)
 	for order in practice_orders():
 		var practice := TownWish.new()
-		practice.who = "Practice"
+		practice.who = "the practice screen"
 		practice.where = "Enchanting practice"
 		practice.wish = order
 		if order.essence != null:

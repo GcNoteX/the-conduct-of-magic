@@ -74,7 +74,8 @@ static func _art(strokes: Array) -> StrokeArt:
 	for stroke: Dictionary in strokes:
 		var points: PackedVector2Array = []
 		for point: Vector2 in stroke.points:
-			points.append(point.snappedf(SNAP))
+			# Each number by itself, so the file gets 0.265 and not 0.26500002
+			points.append(Vector2(snappedf(point.x, SNAP), snappedf(point.y, SNAP)))
 		out.strokes.append(points)
 		out.widths.append(stroke.width)
 	return out

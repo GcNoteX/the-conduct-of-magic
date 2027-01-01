@@ -15,27 +15,16 @@ static func compare(
 	before: ContentStudy, after: ContentStudy, wishes: Array[TownWish]
 ) -> ImpactReport:
 	var out := ImpactReport.new()
-	for wish in wishes:
-		var was: bool = before.wishes.get(wish.key(), false)
-		var now: bool = after.wishes.get(wish.key(), false)
-		if was != now:
-			var end := "can be made now" if now else "can’t be made any more"
-			var ask := "%s (%s) asks for %s. That %s."
-			out._add(now, ask % [wish.who, wish.where, wish.describe(), end])
 	for shape in after.shapes:
-		var old := _by_id(before.shapes, shape.id) as EnchantmentShape
-		for essence in after.essences:
-			var old_essence := _by_id(before.essences, essence.id) as EssenceDefinition
-			if old == null or old_essence == null:
-				continue
-			out._compare_counts(
-				"%s on %s" % [shape.display_name, essence.display_name.to_lower()],
-				before.working(old, old_essence).size(),
-				after.working(shape, essence).size()
-			)
-	out.lines.sort_custom(
-		func(a: Dictionary, b: Dictionary) -> bool: return _rank(a.turn) < _rank(b.turn)
-	)
+		out._compare_shape(shape, before, after)
+	out._compare_wishes(before, after, wishes)
+	# Sorting would mix up lines that matter the same, so each kind is taken in turn
+	var sorted: Array[Dictionary] = []
+	for turn: Turn in [Turn.LOST, Turn.GAINED, Turn.SHIFTED]:
+		sorted.append_array(
+			out.lines.filter(func(line: Dictionary) -> bool: return line.turn == turn)
+		)
+	out.lines = sorted
 	return out
 
 
@@ -43,27 +32,61 @@ func has_losses() -> bool:
 	return lines.any(func(line: Dictionary) -> bool: return line.turn == Turn.LOST)
 
 
-func _compare_counts(name: String, was: int, now: int) -> void:
-	if was == now:
+func _compare_shape(shape: EnchantmentShape, before: ContentStudy, after: ContentStudy) -> void:
+	var old := _by_id(before.shapes, shape.id) as EnchantmentShape
+	if old == null:
 		return
-	if was == 0:
-		_add(true, "%s can be made now, with %s." % [name, _orders(now)])
-	elif now == 0:
-		_add(false, "%s can’t be made any more." % name)
-	else:
-		lines.append({turn = Turn.SHIFTED, text = "%s: %s, was %d." % [name, _orders(now), was]})
+	var lost: PackedStringArray = []
+	var gained: PackedStringArray = []
+	var shifted: PackedStringArray = []
+	for essence in after.essences:
+		var old_essence := _by_id(before.essences, essence.id) as EssenceDefinition
+		if old_essence == null:
+			continue
+		var was := before.working(old, old_essence).size()
+		var now := after.working(shape, essence).size()
+		var place := essence.display_name.to_lower()
+		if was > 0 and now == 0:
+			lost.append(place)
+		elif was == 0 and now > 0:
+			gained.append("%s (%s)" % [place, PlainWords.count(now, "reagent order")])
+		elif was != now:
+			shifted.append("%d reagent orders on %s, was %d" % [now, place, was])
+	if not lost.is_empty():
+		var text := "%s can’t be made on %s any more."
+		_add(Turn.LOST, text % [shape.display_name, PlainWords.list(lost)])
+	if not gained.is_empty():
+		_add(
+			Turn.GAINED, "%s can be made on %s now." % [shape.display_name, PlainWords.list(gained)]
+		)
+	if not shifted.is_empty():
+		_add(Turn.SHIFTED, "%s: %s." % [shape.display_name, "; ".join(shifted)])
 
 
-func _add(good: bool, text: String) -> void:
-	lines.append({turn = Turn.GAINED if good else Turn.LOST, text = text})
+## People who ask for the same thing share a line
+func _compare_wishes(before: ContentStudy, after: ContentStudy, wishes: Array[TownWish]) -> void:
+	for turn: Turn in [Turn.LOST, Turn.GAINED]:
+		var people: Dictionary[String, PackedStringArray] = {}
+		for wish in wishes:
+			var was: bool = before.wishes.get(wish.key(), false)
+			var now: bool = after.wishes.get(wish.key(), false)
+			if was == now or now != (turn == Turn.GAINED):
+				continue
+			var asked := wish.describe()
+			var who: PackedStringArray = people.get(asked, PackedStringArray())
+			if wish.who not in who:
+				who.append(wish.who)
+			people[asked] = who
+		var text := "%s could no longer get %s."
+		if turn == Turn.GAINED:
+			text = "%s could get %s now."
+		for asked in people:
+			var what := PlainWords.list(asked.split(", "))
+			_add(turn, PlainWords.sentence(text % [PlainWords.list(people[asked]), what]))
 
 
-static func _orders(count: int) -> String:
-	return PlainWords.count(count, "order", "orders")
-
-
-static func _rank(turn: Turn) -> int:
-	return [1, 0, 2][turn]
+func _add(turn: Turn, text: String) -> void:
+	lines.append({turn = turn, text = text})
 
 
 static func _by_id(from: Array, id: StringName) -> Resource:

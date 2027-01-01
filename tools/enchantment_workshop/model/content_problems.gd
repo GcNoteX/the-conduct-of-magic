@@ -82,9 +82,7 @@ static func _check_shape(
 		_stop(out, "It needs a line style.")
 	if not ShapeEditing.is_one_piece(shape):
 		_warn(out, "It is in separate pieces. They all have to be drawn before it wakes up.")
-	for other in library.shapes():
-		if other != shape and not other.links.is_empty():
-			_compare(shape, other, out)
+	_compare(shape, library, out)
 	if shape.colour.get_luminance() < DARK:
 		_note(out, "Its colour is dark, so it may be hard to see on the board.")
 	if study != null:
@@ -98,24 +96,39 @@ static func _check_shape(
 
 
 static func _compare(
-	shape: EnchantmentShape, other: EnchantmentShape, out: Array[WorkshopProblem]
+	shape: EnchantmentShape, library: WorkshopLibrary, out: Array[WorkshopProblem]
 ) -> void:
-	if ShapeCompare.same(shape, other):
-		_warn(
-			out,
-			(
-				"It is the same shape as %s, turned or flipped. Only one of them can wake up."
-				% other.display_name
+	var outline: PackedStringArray = []
+	var inside: PackedStringArray = []
+	var around: PackedStringArray = []
+	var coloured: PackedStringArray = []
+	for other in library.shapes():
+		if other == shape or other.links.is_empty():
+			continue
+		if ShapeCompare.same(shape, other):
+			_warn(
+				out,
+				(
+					"It is the same shape as %s, turned or flipped. Only one of them can wake up."
+					% other.display_name
+				)
 			)
-		)
-	elif ShapeCompare.same(shape, other, false):
-		_note(out, "It has the outline of %s with other nodes." % other.display_name)
-	elif ShapeCompare.contains(shape, other):
-		_note(out, "%s is part of it. Finishing it takes that in." % other.display_name)
-	elif ShapeCompare.contains(other, shape):
-		_note(out, "It is part of %s, which takes it in when finished." % other.display_name)
-	if _colour_gap(shape.colour, other.colour) < SAME_COLOUR:
-		_note(out, "Its colour is close to %s." % other.display_name)
+		elif ShapeCompare.same(shape, other, false):
+			outline.append(other.display_name)
+		elif ShapeCompare.contains(shape, other):
+			inside.append(other.display_name)
+		elif ShapeCompare.contains(other, shape):
+			around.append(other.display_name)
+		if _colour_gap(shape.colour, other.colour) < SAME_COLOUR:
+			coloured.append(other.display_name)
+	if not outline.is_empty():
+		_note(out, "It has the outline of %s with other nodes." % PlainWords.list(outline))
+	if not inside.is_empty():
+		_note(out, "Finishing it takes in %s, which it contains." % PlainWords.list(inside))
+	if not around.is_empty():
+		_note(out, "It is part of %s. Finishing that takes it in." % PlainWords.list(around))
+	if not coloured.is_empty():
+		_note(out, "Its colour is close to %s." % PlainWords.list(coloured))
 
 
 static func _check_makeable(

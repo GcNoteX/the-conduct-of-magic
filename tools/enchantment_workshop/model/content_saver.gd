@@ -13,9 +13,13 @@ var written: Array[String] = []
 
 ## Saves every changed item. Returns what went wrong, or "" if nothing did.
 func save_all(library: WorkshopLibrary) -> String:
+	return save(library, library.changed_items())
+
+
+func save(library: WorkshopLibrary, items: Array[WorkshopItem]) -> String:
 	written.clear()
 	var gone: Dictionary[EnchantmentShape, int] = {}
-	for item in library.changed_items():
+	for item in items:
 		if item.deleted and item.saved_worth != 0:
 			gone[item.saved as EnchantmentShape] = 0
 	# The town lets go of them first, so it never names a file that isn't there
@@ -24,7 +28,7 @@ func save_all(library: WorkshopLibrary) -> String:
 		return town_problem
 	var worths: Dictionary[EnchantmentShape, int] = {}
 	var priced: Array[WorkshopItem] = []
-	for item in library.changed_items():
+	for item in items:
 		var problem := ""
 		if item.deleted:
 			problem = _remove(library, item)

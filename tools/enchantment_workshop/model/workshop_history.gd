@@ -63,6 +63,11 @@ func commit() -> void:
 	changed.emit(item)
 
 
+## Whether something is being drawn right now
+func is_mid_step() -> bool:
+	return not _open_step.is_empty()
+
+
 func can_undo() -> bool:
 	return _done > 0
 
