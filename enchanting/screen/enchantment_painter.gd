@@ -8,6 +8,9 @@ extends RefCounted
 const ENDING_TURNS: Array[int] = [0, 60, -60, 120, -120]
 ## The room left for the node in the middle of the ending's art
 const ENDING_START := 0.13
+const PLAIN := &"plain"
+## How strongly a waiting element node is filled with its colour
+const ELEMENT_TINT := 0.22
 
 var canvas: CanvasItem
 var middle := Vector2.ZERO
@@ -41,6 +44,16 @@ func thread(t: Vector4i, width: float, colour: Color) -> void:
 	)
 
 
+## Short dashes along a thread, for showing where one could go
+func dashed_thread(t: Vector4i, width: float, colour: Color) -> void:
+	var ends := Binding.thread_ends(t)
+	var a := Binding.to_point(ends[0])
+	var b := Binding.to_point(ends[1])
+	for i in 4:
+		var from := a.lerp(b, 0.2 + i * 0.16)
+		stroke(PackedVector2Array([place(from), place(from + (b - a) * 0.1)]), width, colour)
+
+
 func dotted_thread(t: Vector4i, colour: Color) -> void:
 	var ends := Binding.thread_ends(t)
 	var a := Binding.to_point(ends[0])
@@ -49,12 +62,33 @@ func dotted_thread(t: Vector4i, colour: Color) -> void:
 		canvas.draw_circle(place(a.lerp(b, i / 12.0)), 0.013 * unit, colour, true, -1.0, true)
 
 
-func node(cell: Vector2i, type: NodeType, alpha: float = 1.0) -> void:
-	var at := Transform2D(0.0, Binding.to_point(cell))
+## A node waiting to be used. Its rune says what type it is, so it never depends on colour alone.
+func node(cell: Vector2i, type: NodeType, alpha: float = 1.0, size: float = 1.0) -> void:
+	var at := Transform2D(0.0, Vector2.ONE * size, 0.0, Binding.to_point(cell))
 	_fill(type.backing, at, Color(CandlelitStyles.NIGHT, alpha))
-	_outline(type.tile, at, 0.016, Color(type.colour, 0.6 * alpha))
-	var ink := type.glow if type.id == &"plain" else type.colour
-	_art(type.rune, at, 1.0, 0.022, Color(ink, alpha))
+	if type.id != PLAIN:
+		_fill(type.tile, at, Color(type.colour, ELEMENT_TINT * alpha))
+	_outline(type.tile, at, 0.02 * size, Color(type.colour, 0.85 * alpha))
+	var ink := type.glow if type.id == PLAIN else type.colour.lerp(type.glow, 0.35)
+	_art(type.rune, at, 0.026 * size, Color(ink, alpha))
+
+
+func ring(cell: Vector2i, radius: float, width: float, colour: Color) -> void:
+	var pixels := maxf(width * unit, 1.0)
+	canvas.draw_arc(
+		place(Binding.to_point(cell)), radius * unit, 0.0, TAU, 48, colour, pixels, true
+	)
+
+
+## Marks a node as wrong: a ring, and a small cross beside the rune so it doesn't hide it
+func cross(cell: Vector2i, colour: Color) -> void:
+	ring(cell, 0.28, 0.035, colour)
+	var at := Binding.to_point(cell) + Vector2(0.24, -0.24)
+	canvas.draw_circle(place(at), 0.1 * unit, CandlelitStyles.NIGHT, true, -1.0, true)
+	for side: Vector2 in [Vector2(1, 1), Vector2(1, -1)]:
+		stroke(
+			PackedVector2Array([place(at - side * 0.05), place(at + side * 0.05)]), 0.035, colour
+		)
 
 
 ## A well: the triangle between three nodes, with flattened corners
@@ -89,7 +123,7 @@ func enchantment(
 		var along := Transform2D(b - a, (b - a).orthogonal() * -1.0, a)
 		lines.append({art = shape.link_art, at = along, squash = Vector2(1, grown), w = grown})
 	if late > 0.001:
-		for at in _endings(p, cells, taken, late):
+		for at in endings(p, cells, taken, late):
 			lines.append({art = shape.end_art, at = at, squash = Vector2.ONE, w = late})
 		if shape.heart_art != null:
 			var centre := Vector2.ZERO
@@ -104,60 +138,65 @@ func enchantment(
 			{art = shape.frame_art[shape.types[i]], at = at, squash = Vector2.ONE, w = grown}
 		)
 	# A soft glow first, then the coloured lines, then their bright middles
-	_pass(lines + frames, 4.5, Color(shape.colour, 0.10 * grown))
-	_pass(lines + frames, 2.6, Color(shape.colour, 0.16 * grown))
-	_pass(lines, 1.1, shape.colour)
-	_pass(lines, 0.5, shape.glow)
+	var line_strokes := _strokes_of(lines)
+	var frame_strokes := _strokes_of(frames)
+	var all_strokes := line_strokes + frame_strokes
+	_pass(all_strokes, 4.5, Color(shape.colour, 0.10 * grown))
+	_pass(all_strokes, 2.6, Color(shape.colour, 0.16 * grown))
+	_pass(line_strokes, 1.1, shape.colour)
+	_pass(line_strokes, 0.5, shape.glow)
 	for i in cells.size():
 		var at := Transform2D(0.0, Vector2.ONE * minf(1.0, grown), 0.0, Binding.to_point(cells[i]))
 		_fill(shape.types[i].backing, at, CandlelitStyles.NIGHT)
-	_pass(frames, 1.1, shape.colour)
-	_pass(frames, 0.5, shape.glow)
+	_pass(frame_strokes, 1.1, shape.colour)
+	_pass(frame_strokes, 0.5, shape.glow)
 	for i in cells.size():
 		var at := Transform2D(0.0, Binding.to_point(cells[i]))
-		_art(shape.types[i].rune, at, 1.0, 0.05, shape.types[i].colour)
-		_art(shape.types[i].rune, at, 1.0, 0.022, shape.types[i].glow)
+		_art(shape.types[i].rune, at, 0.05, shape.types[i].colour)
+		_art(shape.types[i].rune, at, 0.022, shape.types[i].glow)
 
 
-func _pass(parts: Array[Dictionary], thickness: float, colour: Color) -> void:
+## Every stroke of some art, ready to draw: its points in pixels and its width in threads
+func _strokes_of(parts: Array[Dictionary]) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
 	for part in parts:
-		var at: Transform2D = part.at
 		var art: StrokeArt = part.art
-		var squash: Vector2 = part.squash
+		var to_pixels: Transform2D = _to_pixels() * part.at * Transform2D().scaled(part.squash)
 		for i in art.strokes.size():
-			var points: PackedVector2Array = []
-			for point in art.strokes[i]:
-				points.append(place(at * (point * squash)))
-			stroke(points, art.widths[i] * thickness * (0.4 + 0.6 * part.w), colour)
+			out.append(
+				{points = to_pixels * art.strokes[i], width = art.widths[i] * (0.4 + 0.6 * part.w)}
+			)
+	return out
 
 
-func _art(art: StrokeArt, at: Transform2D, size: float, width: float, colour: Color) -> void:
+func _pass(strokes: Array[Dictionary], thickness: float, colour: Color) -> void:
+	for line in strokes:
+		stroke(line.points, line.width * thickness, colour)
+
+
+func _to_pixels() -> Transform2D:
+	return Transform2D(0.0, Vector2.ONE * unit, 0.0, middle)
+
+
+func _art(art: StrokeArt, at: Transform2D, width: float, colour: Color) -> void:
 	for line in art.strokes:
-		var points: PackedVector2Array = []
-		for point in line:
-			points.append(place(at * (point * size)))
-		stroke(points, width, colour)
+		stroke(_to_pixels() * at * line, width, colour)
 
 
 func _fill(outline: PackedVector2Array, at: Transform2D, colour: Color) -> void:
-	var points: PackedVector2Array = []
-	for point in outline:
-		points.append(place(at * point))
 	if absf(at.determinant()) > 0.01:
-		canvas.draw_colored_polygon(points, colour)
+		canvas.draw_colored_polygon(_to_pixels() * at * outline, colour)
 
 
 func _outline(outline: PackedVector2Array, at: Transform2D, width: float, colour: Color) -> void:
-	var points: PackedVector2Array = []
-	for point in outline:
-		points.append(place(at * point))
+	var points := _to_pixels() * at * outline
 	points.append(points[0])
 	canvas.draw_polyline(points, colour, maxf(width * unit, 1.0), true)
 
 
 ## Where each loose end's flourish goes. It points away from the thread, and turns aside when
 ## another thread already runs that way.
-func _endings(
+func endings(
 	p: PlacedEnchantment, cells: Array[Vector2i], taken: Dictionary[Vector4i, bool], late: float
 ) -> Array[Transform2D]:
 	var out: Array[Transform2D] = []
