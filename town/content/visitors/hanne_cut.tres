@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/hanne.tres" id="1_sj2dh"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_mxgcf"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_b7ls7"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_ajxqd"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_5d58p"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_2svd5"]
+
+[sub_resource type="Resource" id="Resource_sj2dh"]
+script = ExtResource("4_ajxqd")
+wanted = Array[ExtResource("5_5d58p")]([ExtResource("6_2svd5")])
+
+[sub_resource type="Resource" id="Resource_mxgcf"]
+script = ExtResource("3_b7ls7")
+kinds = Array[int]([1])
+wish = SubResource("Resource_sj2dh")
+
+[resource]
+script = ExtResource("2_mxgcf")
+id = &"hanne_cut"
+person = ExtResource("1_sj2dh")
+words = "I cut stems from morning to night. I’d like a blade that stays as it is."
+hint = "It’s the edge I worry about. It has to come back by itself."
+thanks = "Look at that, good as new every time."
+wanted = SubResource("Resource_mxgcf")
+parts = 3

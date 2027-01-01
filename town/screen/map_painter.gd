@@ -1,7 +1,7 @@
 class_name MapPainter
 extends RefCounted
 
-## Draws the small things that stand on the town map: faces on pins, names, clocks and dashes
+## Draws the small things that stand on the town map: faces on pins, names and dashes
 
 const ROUND := 40
 const SHADOW := Color(0.05, 0.02, 0.05, 0.4)
@@ -53,36 +53,6 @@ static func badge(canvas: CanvasItem, at: Vector2, mark: String, colour: Color) 
 		-1,
 		21,
 		CandlelitStyles.INK
-	)
-
-
-## A badge with an hourglass, for somebody who can't wait
-static func hourglass_badge(canvas: CanvasItem, at: Vector2, colour: Color) -> void:
-	canvas.draw_circle(at, 17.0, CandlelitStyles.INK, true, -1.0, true)
-	canvas.draw_circle(at, 14.5, colour, true, -1.0, true)
-	for side: float in [-1.0, 1.0]:
-		canvas.draw_colored_polygon(
-			[at + Vector2(-6.0, 8.0 * side), at + Vector2(6.0, 8.0 * side), at], CandlelitStyles.INK
-		)
-		var bar := Vector2(0, 8.5 * side)
-		canvas.draw_line(
-			at + bar - Vector2(8, 0), at + bar + Vector2(8, 0), CandlelitStyles.INK, 3.0, true
-		)
-
-
-## A ring around a face that empties as time runs out
-static func clock_ring(canvas: CanvasItem, centre: Vector2, radius: float, left: float) -> void:
-	canvas.draw_arc(centre, radius + 6.0, 0.0, TAU, ROUND, CandlelitStyles.INK, 11.0, true)
-	var start := -PI / 2.0
-	canvas.draw_arc(
-		centre,
-		radius + 6.0,
-		start,
-		start + TAU * maxf(left, 0.01),
-		ROUND,
-		CandlelitStyles.WARNING,
-		6.0,
-		true
 	)
 
 

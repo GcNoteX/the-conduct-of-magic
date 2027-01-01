@@ -13,7 +13,7 @@ enum Shape { PATCH, STRIP }
 @export var width: float = 40.0
 ## How many times longer it takes than walking on a road. Below 1 means nobody can walk here.
 @export var slowness: float = 1.0
-## Only walkable once this is finished (see RequestDefinition.finishes); empty means always
+## Only walkable once this is finished (see QuestChoice.marks); empty means always
 @export var needs_finished: StringName = &""
 
 

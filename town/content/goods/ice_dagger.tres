@@ -9,4 +9,6 @@ script = ExtResource("3_juqqi")
 id = &"ice_dagger"
 display_name = "Ice dagger"
 icon = ExtResource("2_fswmf")
+kind = 1
+worth = 56
 essence = ExtResource("1_b0rfe")

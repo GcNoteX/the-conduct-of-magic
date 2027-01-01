@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/tomas.tres" id="1_22dib"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_1j60y"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_gk36q"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_sldii"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_uqrog"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_dklvp"]
+
+[sub_resource type="Resource" id="Resource_22dib"]
+script = ExtResource("4_sldii")
+wanted = Array[ExtResource("5_uqrog")]([ExtResource("6_dklvp")])
+
+[sub_resource type="Resource" id="Resource_1j60y"]
+script = ExtResource("3_gk36q")
+kinds = Array[int]([1])
+wish = SubResource("Resource_22dib")
+
+[resource]
+script = ExtResource("2_1j60y")
+id = &"tomas_road"
+person = ExtResource("1_22dib")
+words = "The road goes through Ashwood after dark. Wolves don’t mind steel. They do mind something else."
+hint = "A wolf wouldn’t blink at that."
+thanks = "That’ll keep them thinking."
+wanted = SubResource("Resource_1j60y")
+tip = 10
+parts = 2

@@ -9,4 +9,6 @@ script = ExtResource("3_3fiwb")
 id = &"iron_ring"
 display_name = "Iron ring"
 icon = ExtResource("2_utl6k")
+kind = 3
+worth = 18
 essence = ExtResource("1_3tman")

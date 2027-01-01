@@ -10,3 +10,5 @@ extends Resource
 @export var portrait: Texture2D
 ## Small picture for the map
 @export var face: Texture2D
+## Cut out from the waist up, for standing at the stall
+@export var figure: Texture2D

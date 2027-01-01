@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://town/art/face_rolf.webp" id="1_7q1oe"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_rolf.webp" id="2_0yi4a"]
+[ext_resource type="Texture2D" path="res://town/art/figure_rolf.webp" id="2_hch8d"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_hch8d"]
 
 [resource]
@@ -11,3 +12,4 @@ display_name = "Rolf"
 calling = "Guard at the keep"
 portrait = ExtResource("2_0yi4a")
 face = ExtResource("1_7q1oe")
+figure = ExtResource("2_hch8d")

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/ines.tres" id="1_javb1"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_w678a"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_lg45p"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_6mqxp"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_y8qmw"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_ckqv7"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_fv7h3"]
+
+[sub_resource type="Resource" id="Resource_javb1"]
+script = ExtResource("4_6mqxp")
+wanted = Array[ExtResource("5_y8qmw")]([ExtResource("6_ckqv7"), ExtResource("7_fv7h3")])
+
+[sub_resource type="Resource" id="Resource_w678a"]
+script = ExtResource("3_lg45p")
+kinds = Array[int]([1])
+wish = SubResource("Resource_javb1")
+
+[resource]
+script = ExtResource("2_w678a")
+id = &"ines_knife"
+person = ExtResource("1_javb1")
+words = "I’m in from the forest now the bridge is up. My knife chips, and the nights are cold."
+hint = "One knife for both, or I’ll carry none."
+thanks = "That’s a proper hunting knife."
+wanted = SubResource("Resource_w678a")
+tip = 10
+parts = 1
+needs_finished = &"bridge"

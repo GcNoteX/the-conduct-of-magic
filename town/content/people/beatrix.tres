@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://town/art/face_beatrix.webp" id="1_excar"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_beatrix.webp" id="2_18evk"]
+[ext_resource type="Texture2D" path="res://town/art/figure_beatrix.webp" id="2_vr1to"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_vr1to"]
 
 [resource]
@@ -11,3 +12,4 @@ display_name = "Beatrix"
 calling = "Tailor"
 portrait = ExtResource("2_18evk")
 face = ExtResource("1_excar")
+figure = ExtResource("2_vr1to")

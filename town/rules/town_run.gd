@@ -5,7 +5,7 @@ extends Resource
 ## exports are saved state rather than designer settings.
 
 ## Bump when a change makes older saves unreadable. Saves from another version aren't loaded.
-const FORMAT_VERSION := 1
+const FORMAT_VERSION := 2
 
 @export var format_version: int = FORMAT_VERSION
 ## Minutes since midnight of day 1
@@ -16,16 +16,20 @@ const FORMAT_VERSION := 1
 @export var bag: TownBag = TownBag.new()
 @export var shapes: Array[EnchantmentShape] = []
 @export var designs: Array[EnchantingDesign] = []
-## Requests somebody is asking for or that were agreed to
-@export var requests: Array[TownRequest] = []
-## The day each request last ended, by its id
-@export var last_ended: Dictionary[StringName, int] = {}
-## Work done for good, such as mending the bridge
+## Things visitors to a stall asked the player to make
+@export var requests: Array[StallRequest] = []
+## When each person last came to a stall, by their id
+@export var last_seen: Dictionary[StringName, float] = {}
+## The day each need last came up at a stall, by its id
+@export var last_needed: Dictionary[StringName, int] = {}
+## The answers given in each quest the player has come across, by its id: which choice of each step
+@export var quest_answers: Dictionary[StringName, PackedInt32Array] = {}
+## What is done for good, such as mending the bridge (see QuestChoice.marks)
 @export var finished: Array[StringName] = []
 ## How many of each thing places have left, by place id, in the order of their stock
 @export var stock: Dictionary[StringName, PackedInt32Array] = {}
-@export var helped: int = 0
-@export var missed: int = 0
+## How many things were sold at a stall
+@export var sold: int = 0
 @export var earned: int = 0
 @export var spent: int = 0
 ## The time the house was bought, or 0

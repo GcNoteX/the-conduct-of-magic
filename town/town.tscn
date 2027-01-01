@@ -10,6 +10,8 @@
 [ext_resource type="Resource" path="res://audio/music/enchanted_journey.tres" id="8_4tqqc"]
 [ext_resource type="Resource" path="res://audio/music/the_bards_tale.tres" id="9_3sdvu"]
 
+[ext_resource type="Texture2D" path="res://town/art/stall_table.webp" id="10_table"]
+
 [node name="Town" type="Control" unique_id=517544662]
 layout_mode = 3
 anchors_preset = 15
@@ -19,6 +21,7 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1")
 town = ExtResource("2")
+stall_table = ExtResource("10_table")
 
 [node name="Music" type="Node" parent="." unique_id=1239070230]
 script = ExtResource("3_t2wja")

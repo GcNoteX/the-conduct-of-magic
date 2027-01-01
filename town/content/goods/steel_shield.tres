@@ -9,5 +9,7 @@ script = ExtResource("3_bvlba")
 id = &"steel_shield"
 display_name = "Steel shield"
 icon = ExtResource("2_7aarj")
+kind = 2
+worth = 78
 essence = ExtResource("1_yxgbb")
 slots = 2

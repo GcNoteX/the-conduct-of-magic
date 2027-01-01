@@ -2,7 +2,7 @@ class_name TownPanel
 extends PanelContainer
 
 ## A sheet of parchment over the map with a portrait on the left and something to do on the
-## right. PlacePanel and RequestPanel fill it in.
+## right. PlacePanel and QuestPanel fill it in.
 
 signal closed
 

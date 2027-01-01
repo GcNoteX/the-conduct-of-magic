@@ -2,8 +2,8 @@ class_name TownSession
 extends RefCounted
 
 ## One run of the town prototype and the rules of it: time, shops, the bag and enchanting here,
-## walking and resting in TownTravel, requests in RequestBoard. It knows nothing about the
-## screen, so tests and bots can play it too.
+## walking and resting in TownTravel, quests in QuestLog, selling in StallSession. It knows
+## nothing about the screen, so tests and bots can play it too.
 
 signal changed
 ## Something the player should be told
@@ -16,7 +16,7 @@ const REACH := 32.0
 var town: TownDefinition
 var run: TownRun
 var travel: TownTravel
-var requests: RequestBoard
+var quests: QuestLog
 ## Boards of items the player started on, so half-drawn work is still there later
 var _boards: Dictionary[CarriedGoods, EnchantingBoard] = {}
 
@@ -27,32 +27,25 @@ func _init(new_town: TownDefinition, new_run: TownRun = null, luck: int = 0) -> 
 	travel = TownTravel.new(run, town.terrain)
 	travel.time_passed.connect(advance)
 	travel.changed.connect(changed.emit)
-	requests = RequestBoard.new(town, run)
-	requests.changed.connect(changed.emit)
-	requests.missed.connect(_on_missed)
-	requests.handed_over.connect(_on_handed_over)
+	quests = QuestLog.new(town, run)
+	quests.changed.connect(changed.emit)
+	quests.moved_on.connect(_on_moved_on)
 	if new_run == null:
 		_restock()
-		requests.open()
 
 
 func day() -> int:
 	return TownClock.day_of(run.minutes)
 
 
-## Lets time pass, with new mornings, new people and missed deadlines along the way
+## Lets time pass, with new mornings along the way
 func advance(minutes: float) -> void:
 	var end := run.minutes + minutes
 	while run.minutes < end:
 		var morning := TownClock.next_morning(run.minutes)
-		var arrivals := TownClock.next_arrivals(run.minutes)
-		run.minutes = minf(end, arrivals)
-		requests.expire()
+		run.minutes = minf(end, morning)
 		if run.minutes >= morning:
 			_restock()
-		if run.minutes >= arrivals:
-			requests.fill()
-		if run.minutes >= morning:
 			morning_came.emit()
 	changed.emit()
 
@@ -64,9 +57,18 @@ func is_at(point: Vector2) -> bool:
 	return run.position.distance_to(point) <= REACH
 
 
+## The places that are there by now
+func places() -> Array[PlaceDefinition]:
+	return town.places.filter(_is_there)
+
+
+func quest_people() -> Array[QuestDefinition]:
+	return town.quests.filter(_is_there)
+
+
 ## The place the player is standing at, or null
 func place_here() -> PlaceDefinition:
-	for place in town.places:
+	for place in places():
 		if is_at(place.position):
 			return place
 	return null
@@ -188,6 +190,10 @@ func _new_run(luck: int) -> TownRun:
 	return out
 
 
+func _is_there(spot: MapSpot) -> bool:
+	return spot.is_there(run.finished)
+
+
 func _pay(price: int) -> void:
 	run.gold -= price
 	run.spent += price
@@ -201,9 +207,9 @@ func _restock() -> void:
 		run.stock[place.id] = counts
 
 
-func _on_missed(request: TownRequest) -> void:
-	announced.emit("%s couldn’t wait any longer and left." % request.definition.person.display_name)
-
-
-func _on_handed_over(_request: TownRequest) -> void:
-	travel.paths.refresh(run.finished)
+func _on_moved_on(_quest: QuestDefinition, choice: QuestChoice) -> void:
+	if not choice.marks.is_empty():
+		travel.paths.refresh(run.finished)
+	if choice.teaches != null:
+		# Boards opened earlier don't have the new enchantment to draw
+		_boards.clear()

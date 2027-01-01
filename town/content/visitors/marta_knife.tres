@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/marta.tres" id="1_p5da4"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_ao6nb"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_1bl3t"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_n2ah5"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_50c2d"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_ujyuc"]
+
+[sub_resource type="Resource" id="Resource_p5da4"]
+script = ExtResource("4_n2ah5")
+wanted = Array[ExtResource("5_50c2d")]([ExtResource("6_ujyuc")])
+
+[sub_resource type="Resource" id="Resource_ao6nb"]
+script = ExtResource("3_1bl3t")
+kinds = Array[int]([1])
+wish = SubResource("Resource_p5da4")
+
+[resource]
+script = ExtResource("2_ao6nb")
+id = &"marta_knife"
+person = ExtResource("1_p5da4")
+words = "Crusts ruin a bread knife in a week. I’m tired of whetstones."
+hint = "It’d be blunt again by Sunday."
+thanks = "Worth its weight in rye."
+wanted = SubResource("Resource_ao6nb")
+parts = 3

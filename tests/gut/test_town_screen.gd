@@ -28,11 +28,11 @@ func test_the_map_shows_no_edges_and_points_match() -> void:
 func test_the_whole_map_leaves_out_the_people() -> void:
 	var screen := _open_screen()
 	var map := screen._map
-	var request := screen.session.run.requests[0]
-	assert_eq(map.thing_at(request.definition.position), request)
+	var quest := TOWN.quests[0]
+	assert_eq(map.thing_at(quest.position), quest)
 	screen._show_whole(true)
 	map._out = 1.0
-	assert_ne(map.thing_at(request.definition.position), request)
+	assert_ne(map.thing_at(quest.position), quest)
 	var market := _place(&"market")
 	assert_eq(map.thing_at(market.position), market)
 	assert_true(Rect2(Vector2.ZERO, map.size).encloses(map._map_rect()))
@@ -53,6 +53,41 @@ func test_arriving_opens_nothing_until_clicked() -> void:
 	screen._on_picked_thing(market)
 	assert_eq(screen._open_panel, screen._place_panel)
 	assert_eq(screen._place_panel.place, market)
+
+
+func test_talking_shows_what_came_of_it() -> void:
+	var screen := _open_screen()
+	var bridge := TOWN.quests[0]
+	screen.session.run.position = bridge.position
+	var choice := bridge.steps[0].choices[0]
+	screen.session.run.bag.add(choice.wanted.goods, choice.wanted.count)
+	screen._on_picked_thing(bridge)
+	assert_eq(screen._open_panel, screen._quest_panel)
+	assert_true(screen.session.quests.has_met(bridge))
+	screen._quest_panel._choose(choice)
+	assert_true(screen.session.quests.is_done(bridge))
+	await wait_process_frames(2)
+	assert_has(_texts(screen._quest_panel.content), choice.news)
+	screen._on_story_wanted(bridge)
+	assert_eq(screen._open_panel, screen._notice)
+
+
+func test_a_stall_is_set_up_and_packed_up() -> void:
+	var screen := _open_screen()
+	var spot := TOWN.stalls[0]
+	screen.session.run.position = spot.position
+	screen._on_picked_thing(spot)
+	assert_true(screen._stall.visible)
+	assert_false(screen._cursor.enabled)
+	var stall := screen._stall.stall
+	stall.wait()
+	while stall.phase == StallSession.Phase.WAITING:
+		screen._stall._process(0.1)
+	assert_has(_texts(screen._stall._words), "“%s”" % stall.visitor.words)
+	assert_eq(screen._stall._figure.texture, stall.visitor.person.figure)
+	screen._on_packed_up()
+	assert_false(screen._stall.visible)
+	assert_true(screen._cursor.enabled)
 
 
 func test_the_grid_stays_as_it_was_set() -> void:
@@ -88,6 +123,14 @@ func _open_screen() -> TownScreen:
 	add_child_autofree(screen)
 	screen._close_panel()
 	return screen
+
+
+## Everything written in a part of the screen
+func _texts(parent: Node) -> Array[String]:
+	var out: Array[String] = []
+	for label: Label in parent.find_children("*", "Label", true, false):
+		out.append(label.text)
+	return out
 
 
 func _place(id: StringName) -> PlaceDefinition:

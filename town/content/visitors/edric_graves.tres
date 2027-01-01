@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/edric.tres" id="1_dj8jk"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_30ls6"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_jo24r"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_0mo70"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_70r11"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_75nav"]
+
+[sub_resource type="Resource" id="Resource_dj8jk"]
+script = ExtResource("4_0mo70")
+wanted = Array[ExtResource("5_70r11")]([ExtResource("6_75nav")])
+
+[sub_resource type="Resource" id="Resource_30ls6"]
+script = ExtResource("3_jo24r")
+kinds = Array[int]([2, 4])
+wish = SubResource("Resource_dj8jk")
+
+[resource]
+script = ExtResource("2_30ls6")
+id = &"edric_graves"
+person = ExtResource("1_dj8jk")
+words = "The graveyard has been restless since the flood. I’d like something for the gate."
+hint = "I fear they’d walk right past that."
+thanks = "They’ve settled. So will I."
+wanted = SubResource("Resource_30ls6")
+tip = 10
+parts = 4

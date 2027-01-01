@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="StallSpot" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/stall_market.webp" id="1_f2l84"]
+[ext_resource type="Script" path="res://town/rules/stall_spot.gd" id="2_pqavu"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="3_cy3rq"]
+[ext_resource type="Resource" path="res://town/content/visitors/bram_fingers.tres" id="4_l3bky"]
+[ext_resource type="Resource" path="res://town/content/visitors/marta_oven.tres" id="5_87wq7"]
+[ext_resource type="Resource" path="res://town/content/visitors/marta_knife.tres" id="6_mokgy"]
+[ext_resource type="Resource" path="res://town/content/visitors/hanne_cut.tres" id="7_1cln4"]
+[ext_resource type="Resource" path="res://town/content/visitors/hanne_frost.tres" id="8_og37y"]
+[ext_resource type="Resource" path="res://town/content/visitors/lotte_wilt.tres" id="9_ef0vb"]
+[ext_resource type="Resource" path="res://town/content/visitors/beatrix_shears.tres" id="10_n2hss"]
+[ext_resource type="Resource" path="res://town/content/visitors/beatrix_thimble.tres" id="11_18xo3"]
+[ext_resource type="Resource" path="res://town/content/visitors/hob_show.tres" id="12_873gj"]
+[ext_resource type="Resource" path="res://town/content/visitors/dunstan_rats.tres" id="13_6mok2"]
+[ext_resource type="Resource" path="res://town/content/visitors/dunstan_pin.tres" id="14_mevxa"]
+[ext_resource type="Resource" path="res://town/content/visitors/wil_door.tres" id="15_ulkaa"]
+[ext_resource type="Resource" path="res://town/content/visitors/elsa_kitchen.tres" id="16_p584e"]
+[ext_resource type="Resource" path="res://town/content/visitors/agnes_damp.tres" id="17_qhuap"]
+[ext_resource type="Resource" path="res://town/content/visitors/agnes_whisper.tres" id="18_3j202"]
+[ext_resource type="Resource" path="res://town/content/visitors/rhea_scaffold.tres" id="19_r5erk"]
+[ext_resource type="Resource" path="res://town/content/visitors/rhea_hammer.tres" id="20_k4gd2"]
+[ext_resource type="Resource" path="res://town/content/visitors/jory_boar.tres" id="21_css2d"]
+[ext_resource type="Resource" path="res://town/content/visitors/jory_ring.tres" id="22_4th44"]
+[ext_resource type="Resource" path="res://town/content/visitors/felix_lamb.tres" id="23_hjg0m"]
+[ext_resource type="Resource" path="res://town/content/visitors/felix_bell.tres" id="24_rrdwy"]
+[ext_resource type="Resource" path="res://town/content/visitors/hanne_thanks.tres" id="25_c3ki7"]
+[ext_resource type="Resource" path="res://town/content/visitors/jory_scythe.tres" id="26_7at25"]
+[ext_resource type="Resource" path="res://town/content/visitors/dunstan_wheel.tres" id="27_1pruy"]
+[ext_resource type="Resource" path="res://town/content/visitors/ines_knife.tres" id="28_m24ch"]
+[ext_resource type="Resource" path="res://town/content/visitors/ines_sleep.tres" id="29_sx7dw"]
+[ext_resource type="Resource" path="res://town/content/visitors/osric_trap.tres" id="30_4vccu"]
+
+[resource]
+script = ExtResource("2_pqavu")
+display_name = "Market stall"
+backdrop = ExtResource("1_f2l84")
+visitors = Array[ExtResource("3_cy3rq")]([ExtResource("4_l3bky"), ExtResource("5_87wq7"), ExtResource("6_mokgy"), ExtResource("7_1cln4"), ExtResource("8_og37y"), ExtResource("9_ef0vb"), ExtResource("10_n2hss"), ExtResource("11_18xo3"), ExtResource("12_873gj"), ExtResource("13_6mok2"), ExtResource("14_mevxa"), ExtResource("15_ulkaa"), ExtResource("16_p584e"), ExtResource("17_qhuap"), ExtResource("18_3j202"), ExtResource("19_r5erk"), ExtResource("20_k4gd2"), ExtResource("21_css2d"), ExtResource("22_4th44"), ExtResource("23_hjg0m"), ExtResource("24_rrdwy"), ExtResource("25_c3ki7"), ExtResource("26_7at25"), ExtResource("27_1pruy"), ExtResource("28_m24ch"), ExtResource("29_sx7dw"), ExtResource("30_4vccu")])
+id = &"market_stall"
+position = Vector2(702, 808)

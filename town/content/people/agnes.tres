@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://town/art/face_agnes.webp" id="1_psqkq"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_agnes.webp" id="2_j6b77"]
+[ext_resource type="Texture2D" path="res://town/art/figure_agnes.webp" id="2_o4fud"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_o4fud"]
 
 [resource]
@@ -11,3 +12,4 @@ display_name = "Agnes"
 calling = "Librarian"
 portrait = ExtResource("2_j6b77")
 face = ExtResource("1_psqkq")
+figure = ExtResource("2_o4fud")

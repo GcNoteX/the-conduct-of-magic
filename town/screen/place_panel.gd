@@ -22,6 +22,8 @@ func refresh() -> void:
 	CandlelitStyles.clear(content)
 	CandlelitStyles.add_label(content, place.display_name, CandlelitStyles.INK_HEADING_LABEL)
 	CandlelitStyles.add_text(content, place.greeting, CandlelitStyles.INK_LABEL)
+	if place.has_rumours:
+		_add_rumour()
 	if not place.stock.is_empty():
 		_add_stock()
 	for lesson in place.lessons:
@@ -57,12 +59,24 @@ func _add_stock() -> void:
 			note += ", takes %d slots" % line.goods.slots
 		CandlelitStyles.add_label(words, note, CandlelitStyles.INK_SOFT_LABEL)
 		var buy := CandlelitStyles.add_button(
-			row, "%d gold" % line.price, session.buy.bind(place, i), CandlelitStyles.INK_BUTTON
+			row,
+			"%d gold" % line.price if line.price > 0 else "Take one",
+			session.buy.bind(place, i),
+			CandlelitStyles.INK_BUTTON
 		)
 		buy.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		buy.disabled = not session.can_buy(place, i)
 		if left > 0 and not session.run.bag.has_room_for(line.goods):
 			buy.text = "Bag full"
+
+
+func _add_rumour() -> void:
+	var quest := session.quests.next_unmet()
+	if quest != null:
+		var slip := PanelContainer.new()
+		slip.theme_type_variation = CandlelitStyles.SLIP_PANEL
+		content.add_child(slip)
+		CandlelitStyles.add_text(slip, "“%s”" % quest.rumour, CandlelitStyles.INK_LABEL)
 
 
 func _add_lesson(lesson: LessonDefinition) -> void:

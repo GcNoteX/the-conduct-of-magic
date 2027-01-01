@@ -1,0 +1,32 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/dunstan.tres" id="1_ugnty"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_ogqob"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_gxu8p"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="4_u8rpv"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="5_lofdf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="6_syjjs"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_nhyr4"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="8_kd63w"]
+
+[sub_resource type="Resource" id="Resource_ugnty"]
+script = ExtResource("5_lofdf")
+essence = ExtResource("4_u8rpv")
+wanted = Array[ExtResource("6_syjjs")]([ExtResource("7_nhyr4"), ExtResource("8_kd63w")])
+
+[sub_resource type="Resource" id="Resource_ogqob"]
+script = ExtResource("3_gxu8p")
+kinds = Array[int]([3])
+wish = SubResource("Resource_ugnty")
+
+[resource]
+script = ExtResource("2_ogqob")
+id = &"dunstan_wheel"
+person = ExtResource("1_ugnty")
+words = "The whole valley’s grinding at once. I need an axle ring as hard as they come, and if it cracks I want it to sort itself out."
+hint = "Steel, hard as anything, and it mends. All of that."
+thanks = "Listen to that. Not a creak."
+wanted = SubResource("Resource_ogqob")
+tip = 30
+parts = 2
+needs_finished = &"farms_helped"

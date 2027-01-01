@@ -9,4 +9,6 @@ script = ExtResource("3_lq6ni")
 id = &"ice_ring"
 display_name = "Ice ring"
 icon = ExtResource("2_teb8n")
+kind = 3
+worth = 56
 essence = ExtResource("1_66qe4")

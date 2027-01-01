@@ -1,14 +1,15 @@
 class_name TownSidebar
 extends PanelContainer
 
-## A drawer beside the map with everything: the time, gold, energy, what the player agreed to do,
-## and the bag. TownScreen slides it in and out.
+## A drawer beside the map with everything: the time, gold, energy, quests, what people asked for
+## at a stall, and the bag. TownScreen slides it in and out.
 
 signal wants_to_close
 signal wants_rest
 signal wants_menu
 signal wants_to_enchant(carried: CarriedGoods)
-signal wants_to_visit(request: TownRequest)
+signal wants_to_visit(spot: MapSpot)
+signal wants_story(quest: QuestDefinition)
 
 const BAG_COLUMNS := 4
 const TILE := 104.0
@@ -36,7 +37,7 @@ func _ready() -> void:
 	CandlelitStyles.add_button(_status.top, "Save and leave", wants_menu.emit)
 	CandlelitStyles.add_button(_status.top, "Close", wants_to_close.emit)
 	CandlelitStyles.add_button(box, "Rest here", wants_rest.emit)
-	CandlelitStyles.add_label(box, "You agreed to", CandlelitStyles.HEADING_LABEL)
+	CandlelitStyles.add_label(box, "Quests and requests", CandlelitStyles.HEADING_LABEL)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -72,34 +73,44 @@ func refresh() -> void:
 
 func _build_jobs() -> void:
 	CandlelitStyles.clear(_jobs)
-	var taken := session.run.requests.filter(
-		func(r: TownRequest) -> bool: return r.state == TownRequest.State.TAKEN
-	)
-	if taken.is_empty():
+	var quests := session.quests.met_quests()
+	if quests.is_empty() and session.run.requests.is_empty():
 		CandlelitStyles.add_text(
-			_jobs, "Nothing yet. Everybody on the map needs something.", CandlelitStyles.SOFT_LABEL
+			_jobs,
+			"Nothing yet. People with a “!” have something going on.",
+			CandlelitStyles.SOFT_LABEL
 		)
-	for request: TownRequest in taken:
-		var text := "%s, %d gold" % [request.definition.describe(), request.definition.pay]
-		if not session.requests.answers_to(request).is_empty():
-			text += ". Ready to hand over"
-		elif request.has_deadline():
-			text += ", by %s" % _moment_text(request.deadline())
-		var button := CandlelitStyles.add_button(_jobs, text, wants_to_visit.emit.bind(request))
-		button.icon = request.definition.person.face
-		button.add_theme_constant_override("icon_max_width", 52)
-		button.add_theme_font_size_override("font_size", 18)
-		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		button.custom_minimum_size.y = 64
+	var done: Array[QuestDefinition] = []
+	for quest in quests:
+		if session.quests.is_done(quest):
+			done.append(quest)
+			continue
+		var text := "%s. %s" % [quest.title, session.quests.step_of(quest).task]
+		if session.quests.is_ready(quest):
+			text += " You’re ready."
+		_add_job(text, quest.person, wants_to_visit.emit.bind(quest))
+	for request in session.run.requests:
+		var need := request.need
+		var text := "%s, for the %s" % [need.wanted.describe(), _stall_name(request)]
+		if session.run.bag.contents.any(need.wanted.is_met_by):
+			text += ". You have one"
+		_add_job(text, need.person, wants_to_visit.emit.bind(request.spot))
+	for quest in done:
+		_add_job("✓ %s" % quest.title, quest.person, wants_story.emit.bind(quest))
 
 
-func _moment_text(moment: float) -> String:
-	var day := TownClock.day_of(moment)
-	var out := TownClock.clock_text(moment)
-	if day == session.day():
-		return out
-	return "%s on day %d" % [out, day]
+func _add_job(text: String, person: PersonDefinition, action: Callable) -> void:
+	var button := CandlelitStyles.add_button(_jobs, text, action)
+	button.icon = person.face
+	button.add_theme_constant_override("icon_max_width", 52)
+	button.add_theme_font_size_override("font_size", 18)
+	button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	button.custom_minimum_size.y = 64
+
+
+func _stall_name(request: StallRequest) -> String:
+	return request.spot.display_name.to_lower()
 
 
 func _build_bag() -> void:

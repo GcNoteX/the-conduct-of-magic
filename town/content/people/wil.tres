@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://town/art/face_wil.webp" id="1_kvaer"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_wil.webp" id="2_6uhol"]
+[ext_resource type="Texture2D" path="res://town/art/figure_wil.webp" id="2_xcl4m"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_xcl4m"]
 
 [resource]
@@ -11,3 +12,4 @@ display_name = "Wil"
 calling = "House agent"
 portrait = ExtResource("2_6uhol")
 face = ExtResource("1_kvaer")
+figure = ExtResource("2_xcl4m")

@@ -5,12 +5,9 @@ extends RefCounted
 
 const HOUR := 60.0
 const DAY := 1440.0
-## When the next day's requests and stock arrive
+## When the next day's goods arrive
 const MORNING := 360.0
 const START := 480.0
-## New people come asking this often, from the morning until LAST_ARRIVALS
-const ARRIVALS_EVERY := 240.0
-const LAST_ARRIVALS := 1080.0
 ## The clock people see moves this many minutes at a time
 const TICK := 10.0
 ## Lengths of time are rounded to this many minutes
@@ -24,14 +21,6 @@ static func day_of(now: float) -> int:
 
 static func next_morning(now: float) -> float:
 	return day_of(now) * DAY + MORNING
-
-
-## When new people come asking next. Nobody new comes at night.
-static func next_arrivals(now: float) -> float:
-	var next := (floorf((now - MORNING) / ARRIVALS_EVERY) + 1.0) * ARRIVALS_EVERY + MORNING
-	var time := fposmod(next, DAY)
-	var is_day := time >= MORNING and time <= LAST_ARRIVALS
-	return next if is_day else next_morning(now)
 
 
 ## The time of day, rounded down to the last tick

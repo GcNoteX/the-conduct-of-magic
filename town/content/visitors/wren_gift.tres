@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/wren.tres" id="1_sdqr4"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_kmij8"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_5qbky"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_ux27s"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_jmcw1"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_nfw6u"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_7ux0s"]
+
+[sub_resource type="Resource" id="Resource_sdqr4"]
+script = ExtResource("4_ux27s")
+wanted = Array[ExtResource("5_jmcw1")]([ExtResource("6_nfw6u"), ExtResource("7_7ux0s")])
+
+[sub_resource type="Resource" id="Resource_kmij8"]
+script = ExtResource("3_5qbky")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_sdqr4")
+
+[resource]
+script = ExtResource("2_kmij8")
+id = &"wren_gift"
+person = ExtResource("1_sdqr4")
+words = "I’m buying a present for someone who’s always cold and always falling over."
+hint = "That would help with one of their troubles."
+thanks = "I’ll tell them it was hard to find."
+wanted = SubResource("Resource_kmij8")
+tip = 15
+parts = 2

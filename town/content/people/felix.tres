@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PersonDefinition" format=3]
 
 [ext_resource type="Texture2D" path="res://town/art/face_felix.webp" id="1_dt6cf"]
+[ext_resource type="Texture2D" path="res://town/art/figure_felix.webp" id="2_mhu45"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_felix.webp" id="2_urthw"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_mhu45"]
 
@@ -11,3 +12,4 @@ display_name = "Felix"
 calling = "Shepherd"
 portrait = ExtResource("2_urthw")
 face = ExtResource("1_dt6cf")
+figure = ExtResource("2_mhu45")

@@ -9,4 +9,6 @@ script = ExtResource("3_vpyy6")
 id = &"steel_dagger"
 display_name = "Steel dagger"
 icon = ExtResource("2_0dh7u")
+kind = 1
+worth = 52
 essence = ExtResource("1_pvh4o")

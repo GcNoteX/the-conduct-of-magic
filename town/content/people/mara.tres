@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PersonDefinition" format=3]
 
 [ext_resource type="Texture2D" path="res://town/art/face_mara.webp" id="1_m3tri"]
+[ext_resource type="Texture2D" path="res://town/art/figure_mara.webp" id="2_flqks"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_mara.webp" id="2_jyq7v"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_flqks"]
 
@@ -11,3 +12,4 @@ display_name = "Mara"
 calling = "Healer"
 portrait = ExtResource("2_jyq7v")
 face = ExtResource("1_m3tri")
+figure = ExtResource("2_flqks")

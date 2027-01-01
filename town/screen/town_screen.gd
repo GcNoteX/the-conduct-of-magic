@@ -1,7 +1,7 @@
 class_name TownScreen
 extends Control
 
-## The town prototype: walk the map, help people, and earn enough to buy the house. It passes
+## The town prototype: walk the map, follow quests, sell at a stall, and buy the house. It passes
 ## time, opens the right panel for what the player does, and saves each morning, after a rest
 ## and on leaving. The rules are in TownSession.
 
@@ -13,15 +13,17 @@ const SIDEBAR_WIDTH := 660.0
 const STATUS_WIDTH := 340.0
 const SLIDE_SECONDS := 0.25
 const INTRO := (
-	"You have a bag, a little gold and two enchantments. People around Hollowmere need things:"
-	+ " some want an item enchanted, some just want it brought to them. Earn 1,000 gold and buy"
-	+ " the house in town.\n\nClick the map to walk there, and press M to see all of it. Click"
-	+ " somebody to hear what they need. A “!” means there’s no rush. A red ring and an hourglass"
-	+ " mean they’ll leave when the ring runs out."
+	"You have a bag, a little gold and two enchantments. Buy plain things in the market, enchant"
+	+ " them from your bag, and sell them at a stall in the market or the plaza. With 1,000 gold"
+	+ " the house in town is yours.\n\nOut on the map, a “!” is somebody with something going on."
+	+ " There’s no rush, and every one of them leaves something changed.\n\nClick the map to walk"
+	+ " there, and press M to see all of it."
 )
 const ALREADY_ENCHANTED := "It already has %s. You can add to it or change it"
 
 @export var town: TownDefinition
+## The table and awning of the player's stall
+@export var stall_table: Texture2D
 
 var session: TownSession
 ## Off in tests, so they don't touch the player's save
@@ -46,22 +48,16 @@ var _sidebar_out := 0.0:
 		_lay_out()
 var _shade: ColorRect
 var _place_panel: PlacePanel
-var _request_panel: RequestPanel
+var _quest_panel: QuestPanel
 var _rest_panel: RestPanel
 var _notice: TownNotice
 var _enchanting: EnchantingScreen
+var _stall: StallScreen
 var _open_panel: Control
 var _enchanted_item: CarriedGoods
 var _refresh_queued := false
 
 @onready var _music: MusicPlaylist = $Music
-
-
-## Where somebody has to stand to use a place or talk to a person
-static func spot_of(thing: Resource) -> Vector2:
-	if thing is PlaceDefinition:
-		return (thing as PlaceDefinition).position
-	return (thing as TownRequest).definition.position
 
 
 func _ready() -> void:
@@ -122,17 +118,14 @@ func _refresh() -> void:
 		_place_panel.refresh()
 		if session.has_house() and session.run.minutes == session.run.house_bought_at:
 			_show_win()
-	elif _open_panel == _request_panel:
-		_request_panel.refresh()
+	elif _open_panel == _quest_panel:
+		_quest_panel.refresh()
 
 
 func _refresh_sidebar() -> void:
 	_sidebar.refresh()
 	_status.refresh()
-	var taken := session.run.requests.filter(
-		func(r: TownRequest) -> bool: return r.state == TownRequest.State.TAKEN
-	)
-	_open_button.text = "Bag and requests (%d)" % taken.size()
+	_open_button.text = "Bag and quests"
 
 
 func _on_announced(text: String) -> void:
@@ -188,21 +181,25 @@ func _lay_out() -> void:
 
 ## Clicking somebody in range talks to them, and clicking anybody else walks there. Arriving
 ## opens nothing by itself.
-func _on_picked_thing(thing: Resource) -> void:
-	if session.is_at(spot_of(thing)):
+func _on_picked_thing(thing: MapSpot) -> void:
+	if session.is_at(thing.position):
 		session.travel.stop_walking()
 		_use(thing)
 	else:
-		_walk_to(spot_of(thing))
+		_walk_to(thing.position)
 
 
-func _use(thing: Resource) -> void:
+func _use(thing: MapSpot) -> void:
 	if thing is PlaceDefinition:
 		_open(_place_panel)
 		_place_panel.open(session, thing)
-	elif (thing as TownRequest).is_open():
-		_open(_request_panel)
-		_request_panel.open(session, thing)
+	elif thing is QuestDefinition:
+		_open(_quest_panel)
+		_quest_panel.open(session, thing)
+	elif thing is StallSpot:
+		_cursor.enabled = false
+		_stall.show()
+		_stall.open(session, thing)
 
 
 func _walk_to(point: Vector2) -> void:
@@ -258,11 +255,31 @@ func _on_rest_closed() -> void:
 	_save()
 
 
-func _on_visit_wanted(request: TownRequest) -> void:
+func _on_visit_wanted(spot: MapSpot) -> void:
 	if _rest_panel.is_asleep():
 		return
 	_close_panel()
-	_on_picked_thing(request)
+	_on_picked_thing(spot)
+
+
+## What a finished quest was about, told again
+func _on_story_wanted(quest: QuestDefinition) -> void:
+	if _rest_panel.is_asleep():
+		return
+	var parts: PackedStringArray = []
+	for choice in session.quests.choices_made(quest):
+		for part: String in [choice.lore, choice.news]:
+			if not part.is_empty():
+				parts.append(part)
+	_open(_notice)
+	_notice.open(quest.title, "\n\n".join(parts), {"Close": _close_panel})
+
+
+func _on_packed_up() -> void:
+	_stall.hide()
+	_cursor.enabled = true
+	_queue_refresh()
+	_save()
 
 
 func _on_enchant_wanted(carried: CarriedGoods) -> void:
@@ -287,12 +304,21 @@ func _brief_for(carried: CarriedGoods) -> String:
 	var out: PackedStringArray = []
 	if carried.design != null:
 		out.append(ALREADY_ENCHANTED % carried.enchantments_text())
+	for quest in session.quests.met_quests():
+		var step := session.quests.step_of(quest)
+		if step != null:
+			for choice in step.choices:
+				_add_wish(out, quest.person, choice.wanted, carried)
 	for request in session.run.requests:
-		var definition := request.definition
-		var is_wanted := definition.goods == carried.goods and definition.wish != null
-		if request.state == TownRequest.State.TAKEN and is_wanted:
-			out.append("%s wants %s" % [definition.person.display_name, definition.wish.describe()])
+		_add_wish(out, request.need.person, request.need.wanted, carried)
 	return ". ".join(out) + "." if not out.is_empty() else ""
+
+
+func _add_wish(
+	lines: PackedStringArray, person: PersonDefinition, wanted: WantedGoods, carried: CarriedGoods
+) -> void:
+	if wanted != null and wanted.wish != null and wanted.is_right_kind(carried.goods):
+		lines.append("%s wants %s" % [person.display_name, wanted.wish.describe()])
 
 
 func _on_enchanted(design: EnchantingDesign) -> void:
@@ -310,19 +336,23 @@ func _close_enchanting() -> void:
 func _show_win() -> void:
 	var run := session.run
 	_open(_notice)
-	_notice.open(
-		"The house is yours",
-		(
-			"You bought it at %s on day %d. Requests done: %d. Missed: %d. Gold earned: %s."
-			% [
-				TownClock.clock_text(run.house_bought_at),
-				session.day(),
-				run.helped,
-				run.missed,
-				CandlelitStyles.number(run.earned)
-			]
-		),
-		{"Keep playing": _close_panel, "Start again from day 1": _start_again}
+	(
+		_notice
+		. open(
+			"The house is yours",
+			(
+				"You bought it at %s on day %d. Quests finished: %d of %d. Things sold: %d. Gold earned: %s."
+				% [
+					TownClock.clock_text(run.house_bought_at),
+					session.day(),
+					session.quests.done_count(),
+					town.quests.size(),
+					run.sold,
+					CandlelitStyles.number(run.earned)
+				]
+			),
+			{"Keep playing": _close_panel, "Start again from day 1": _start_again}
+		)
 	)
 	_save()
 
@@ -357,10 +387,10 @@ func _build_ui() -> void:
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_map.add_child(centre)
 	_place_panel = PlacePanel.new()
-	_request_panel = RequestPanel.new()
+	_quest_panel = QuestPanel.new()
 	_rest_panel = RestPanel.new()
 	_notice = TownNotice.new()
-	for panel: Control in [_place_panel, _request_panel, _rest_panel, _notice]:
+	for panel: Control in [_place_panel, _quest_panel, _rest_panel, _notice]:
 		centre.add_child(panel)
 		panel.hide()
 	_build_switches()
@@ -374,6 +404,10 @@ func _build_ui() -> void:
 	_enchanting = EnchantingScreen.new()
 	add_child(_enchanting)
 	_enchanting.hide()
+	_stall = StallScreen.new()
+	_stall.table = stall_table
+	add_child(_stall)
+	_stall.hide()
 	_cursor = TownCursor.new(_map)
 	add_child(_cursor)
 	_cursor.picked_thing.connect(_on_picked_thing)
@@ -387,9 +421,11 @@ func _build_ui() -> void:
 	_sidebar.wants_menu.connect(_leave)
 	_sidebar.wants_to_enchant.connect(_on_enchant_wanted)
 	_sidebar.wants_to_visit.connect(_on_visit_wanted)
+	_sidebar.wants_story.connect(_on_story_wanted)
 	_place_panel.closed.connect(_close_panel)
 	_place_panel.wants_rest.connect(_on_rest_wanted)
-	_request_panel.closed.connect(_close_panel)
+	_stall.packed_up.connect(_on_packed_up)
+	_quest_panel.closed.connect(_close_panel)
 	_rest_panel.closed.connect(_on_rest_closed)
 	_enchanting.enchanted.connect(_on_enchanted)
 	_enchanting.put_away.connect(_close_enchanting)

@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" path="res://town/art/face_orin.webp" id="1_ydgyl"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_orin.webp" id="2_5koms"]
+[ext_resource type="Texture2D" path="res://town/art/figure_orin.webp" id="2_qrhrt"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_qrhrt"]
 
 [resource]
@@ -11,3 +12,4 @@ display_name = "Orin"
 calling = "Astronomer"
 portrait = ExtResource("2_5koms")
 face = ExtResource("1_ydgyl")
+figure = ExtResource("2_qrhrt")

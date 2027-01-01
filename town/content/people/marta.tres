@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PersonDefinition" format=3]
 
 [ext_resource type="Texture2D" path="res://town/art/face_marta.webp" id="1_x2y47"]
+[ext_resource type="Texture2D" path="res://town/art/figure_marta.webp" id="2_i0evg"]
 [ext_resource type="Texture2D" path="res://town/art/portrait_marta.webp" id="2_upt0k"]
 [ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_i0evg"]
 
@@ -11,3 +12,4 @@ display_name = "Marta"
 calling = "Baker"
 portrait = ExtResource("2_upt0k")
 face = ExtResource("1_x2y47")
+figure = ExtResource("2_i0evg")

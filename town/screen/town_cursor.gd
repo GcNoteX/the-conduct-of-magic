@@ -4,7 +4,7 @@ extends Node
 ## The mouse on the town map. It decides what is being pointed at and what a click means; the map
 ## only shows it.
 
-signal picked_thing(thing: Resource)
+signal picked_thing(thing: MapSpot)
 signal picked_ground(point: Vector2)
 signal stopped
 ## The key that opens and closes the sidebar
@@ -96,11 +96,11 @@ func _pick(point: Vector2) -> void:
 		picked_ground.emit(point)
 
 
-func _hint_for(thing: Resource) -> String:
+func _hint_for(thing: MapSpot) -> String:
 	if thing == null:
 		return ""
 	var title := _title_of(thing)
-	var to := TownScreen.spot_of(thing)
+	var to := thing.position
 	if session.is_at(to):
 		# The map already says what a click does
 		return ""
@@ -115,16 +115,10 @@ func _hint_for(thing: Resource) -> String:
 	return hint
 
 
-func _title_of(thing: Resource) -> String:
-	if thing is PlaceDefinition:
-		return (thing as PlaceDefinition).display_name
-	if thing is TownRequest:
-		var request: TownRequest = thing
-		var person := request.definition.person.display_name
-		var out := "%s: %s" % [person, request.definition.describe()]
-		if request.state == TownRequest.State.ASKING:
-			out = "%s needs something" % person
-		if request.has_deadline():
-			out += "\n%s left" % TownClock.span_text(request.deadline() - session.run.minutes)
-		return out
-	return ""
+func _title_of(thing: MapSpot) -> String:
+	if thing is not QuestDefinition:
+		return thing.get(&"display_name")
+	var quest: QuestDefinition = thing
+	if not session.quests.has_met(quest):
+		return "%s looks troubled" % quest.person.display_name
+	return "%s: %s" % [quest.person.display_name, quest.title]

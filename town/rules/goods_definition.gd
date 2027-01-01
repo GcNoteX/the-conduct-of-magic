@@ -3,9 +3,22 @@ extends Resource
 
 ## Something that can be bought and carried: a plain item to enchant, a reagent, or timber
 
+enum Kind { NONE, DAGGER, SHIELD, RING, AMULET }
+
+const KIND_NAMES: Dictionary[Kind, String] = {
+	Kind.NONE: "something",
+	Kind.DAGGER: "a dagger",
+	Kind.SHIELD: "a shield",
+	Kind.RING: "a ring",
+	Kind.AMULET: "an amulet",
+}
+
 @export var id: StringName = &""
 @export var display_name: String = ""
 @export var icon: Texture2D
+@export var kind: Kind = Kind.NONE
+## What people at a stall pay for the item itself, before what was enchanted on it
+@export var worth: int = 0
 ## What the item is made of, if it can be enchanted
 @export var essence: EssenceDefinition
 ## Set if this is a reagent

@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/oskar.tres" id="1_sgted"]
+[ext_resource type="Script" path="res://town/rules/quest_definition.gd" id="2_koq8k"]
+[ext_resource type="Script" path="res://town/rules/quest_step.gd" id="3_slx3o"]
+[ext_resource type="Script" path="res://town/rules/quest_choice.gd" id="4_6c76o"]
+[ext_resource type="Resource" path="res://town/content/goods/timber.tres" id="5_jxj82"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="6_u176g"]
+
+[sub_resource type="Resource" id="Resource_sgted"]
+script = ExtResource("6_u176g")
+goods = ExtResource("5_jxj82")
+count = 4
+
+[sub_resource type="Resource" id="Resource_koq8k"]
+script = ExtResource("4_6c76o")
+label = "Give him the timber"
+wanted = SubResource("Resource_sgted")
+thanks = "That’ll hold. Tell anybody you meet: the forest road is open again."
+news = "The bridge is open. It’s the quick way to the forest and the old tower, and people from the far side can come to your stall."
+lore = "While the water was low, Oskar found marks cut into the oldest pier: a ring, and a triangle inside it. The bridge is two hundred years old. The marks, he says, were there before it."
+pay = 40
+marks = Array[StringName]([&"bridge"])
+
+[sub_resource type="Resource" id="Resource_slx3o"]
+script = ExtResource("3_slx3o")
+words = "The bridge went in last night’s flood. Four lengths of timber and I can mend it. Until then it’s the stepping stones to the south, and they’re slow going."
+task = "Bring Oskar 4 timber from the market."
+choices = Array[ExtResource("4_6c76o")]([SubResource("Resource_koq8k")])
+
+[resource]
+script = ExtResource("2_koq8k")
+title = "The broken bridge"
+person = ExtResource("1_sgted")
+rumour = "The flood took the bridge. Oskar’s down there by the river, looking at it as if it’ll get up by itself."
+steps = Array[ExtResource("3_slx3o")]([SubResource("Resource_slx3o")])
+id = &"bridge"
+position = Vector2(1195, 1005)
