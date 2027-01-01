@@ -136,7 +136,7 @@ func why_not(shape: EnchantmentShape) -> String:
 				]
 			)
 	if nearest_miss(shape) == null:
-		return "%s is too big for this binding." % shape.display_name
+		return "The shape of %s doesn’t fit on this binding." % shape.display_name
 	return "%s doesn’t fit: the crossed nodes are the wrong type." % shape.display_name
 
 

@@ -102,6 +102,18 @@ func test_every_layout_keeps_what_was_done() -> void:
 	assert_signal_emitted(_screen, "enchanted")
 
 
+func test_the_book_opens_at_the_picked_enchantment() -> void:
+	_hand.key(KEY_2)
+	_screen._pick(_mend)
+	await wait_process_frames(2)
+	EnchantingOptions.set_layout(2)
+	await wait_process_frames(2)
+	assert_true(_screen.parts.shelf._cards.has(_mend))
+	_screen._pick(_flame)
+	await wait_process_frames(2)
+	assert_true(_screen.parts.shelf._cards.has(_flame))
+
+
 func test_escape_stops_one_thing_at_a_time() -> void:
 	_hand.key(KEY_1)
 	await wait_process_frames(2)

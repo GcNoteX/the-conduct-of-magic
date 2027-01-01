@@ -100,7 +100,7 @@ func refuse(reagent: ReagentDefinition) -> void:
 
 ## Where the reagents are on the screen, for pointing at them
 func reagents_rect() -> Rect2:
-	return _grid.get_global_rect() if _grid != null else get_global_rect()
+	return get_global_rect() if _buttons.is_empty() else _grid.get_global_rect()
 
 
 ## "Take out ruby", or just a cross and the name on all of them if one is too narrow for that

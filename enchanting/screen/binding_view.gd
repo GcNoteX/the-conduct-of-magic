@@ -155,6 +155,7 @@ func place(new_unit: float, redraw: bool) -> void:
 	_unit = new_unit
 	if redraw:
 		_drawn_unit = new_unit
+		_sparks.scale = Vector2.ONE * (_drawn_unit / SpellSparks.UNIT)
 		refresh()
 	_world.position = _middle()
 	_world.scale = Vector2.ONE * (_unit / _drawn_unit)
@@ -281,7 +282,7 @@ func _draw_name(painter: EnchantmentPainter, cell: Vector2i) -> void:
 	var text := board.binding.nodes[cell].display_name
 	var font_size := maxi(roundi(NAME_SIZE * _drawn_unit * Settings.get_text_scale()), 12)
 	var width := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
-	var at := painter.place(Binding.to_point(cell) + Vector2(0.0, 0.3))
+	var at := painter.place(Binding.to_point(cell) + Vector2(0.0, 0.43))
 	at.x -= width / 2.0
 	var colour := Color(CandlelitStyles.CREAM, 0.9)
 	_ground.draw_string_outline(
@@ -356,7 +357,7 @@ func _on_completed(p: PlacedEnchantment) -> void:
 		return
 	_growing[p] = 0.02
 	set_process(true)
-	_sparks.burst(p, _drawn_unit)
+	_sparks.burst(p)
 
 
 func _fit_now() -> void:

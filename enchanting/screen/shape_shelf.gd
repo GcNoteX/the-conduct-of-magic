@@ -47,7 +47,6 @@ func show_states(
 	if new_picked != _picked:
 		_picked = new_picked
 		if form == ShapeCard.Form.PAGE and _picked != null and _shapes.find(_picked) != _page:
-			_page = _shapes.find(_picked)
 			_build()
 	_show_states()
 
@@ -70,6 +69,8 @@ func card_rect(shape: EnchantmentShape) -> Rect2:
 
 func _build() -> void:
 	CandlelitStyles.clear(self)
+	if _picked != null:
+		_page = maxi(_shapes.find(_picked), 0)
 	_cards.clear()
 	_tabs.clear()
 	if form == ShapeCard.Form.PAGE:
