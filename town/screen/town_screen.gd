@@ -15,8 +15,9 @@ const SLIDE_SECONDS := 0.25
 const INTRO := (
 	"You have a bag, a little gold and two enchantments. People around Hollowmere need things:"
 	+ " some want an item enchanted, some just want it brought to them. Earn 1,000 gold and buy"
-	+ " the house in town.\n\nClick the map to walk there. Click somebody with a “!” to hear what"
-	+ " they need."
+	+ " the house in town.\n\nClick the map to walk there, and press M to see all of it. Click"
+	+ " somebody to hear what they need. A “!” means there’s no rush. A red ring and an hourglass"
+	+ " mean they’ll leave when the ring runs out."
 )
 
 @export var town: TownDefinition
@@ -33,6 +34,7 @@ var _corner: PanelContainer
 var _status: TownStatus
 var _open_button: Button
 var _grid_button: Button
+var _whole_button: Button
 var _song_button: Button
 var _toast: TownToast
 var _sliding: Tween
@@ -165,6 +167,12 @@ func _on_grid_toggled() -> void:
 	_grid_button.set_pressed_no_signal(_map.shows_grid)
 
 
+func _show_whole(is_whole: bool) -> void:
+	if _map.shows_whole != is_whole:
+		_map.shows_whole = is_whole
+	_whole_button.set_pressed_no_signal(is_whole)
+
+
 ## The map takes whatever the sidebar leaves
 func _lay_out() -> void:
 	_map.offset_right = -SIDEBAR_WIDTH * _sidebar_out
@@ -197,6 +205,7 @@ func _use(thing: Resource) -> void:
 
 
 func _walk_to(point: Vector2) -> void:
+	_show_whole(false)
 	var route := session.travel.plan_route(point)
 	if route == null:
 		_toast.tell("There’s no way to walk there.")
@@ -368,6 +377,7 @@ func _build_ui() -> void:
 	_cursor.picked_ground.connect(_walk_to)
 	_cursor.stopped.connect(_on_stopped)
 	_cursor.wants_grid.connect(_on_grid_toggled)
+	_cursor.wants_whole.connect(_show_whole)
 	_cursor.wants_sidebar.connect(_on_toggle_wanted)
 	_sidebar.wants_to_close.connect(_on_toggle_wanted)
 	_sidebar.wants_rest.connect(_on_rest_wanted)
@@ -415,6 +425,11 @@ func _build_switches() -> void:
 	)
 	music_button.toggle_mode = true
 	music_button.set_pressed_no_signal(true)
+	_whole_button = CandlelitStyles.add_button(
+		row, "Whole map", func() -> void: _show_whole(not _map.shows_whole)
+	)
+	_whole_button.toggle_mode = true
+	_whole_button.tooltip_text = "M, or the mouse wheel. Click anywhere on it to walk there."
 	_grid_button = CandlelitStyles.add_button(row, "Grid", _on_grid_toggled)
 	_grid_button.toggle_mode = true
 	_grid_button.tooltip_text = "G. Each square is %d minutes on a road." % TownMap.GRID_MINUTES

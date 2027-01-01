@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/steel_shield.tres" id="1_tyn0g"]
+[ext_resource type="Resource" path="res://town/content/people/kofi.tres" id="2_wvxbk"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_sa0xt"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_xuhkj"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_jya7c"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_y1yqg"]
+
+[sub_resource type="Resource" id="Resource_devyg"]
+script = ExtResource("4_xuhkj")
+wanted = Array[ExtResource("5_jya7c")]([ExtResource("6_y1yqg")])
+
+[resource]
+script = ExtResource("3_sa0xt")
+id = &"kofi_ram"
+person = ExtResource("2_wvxbk")
+position = Vector2(1340, 840)
+words = "I want a warded steel plate for the keel, so nothing under the water gets ideas."
+thanks = "Now she’s a ship."
+goods = ExtResource("1_tyn0g")
+wish = SubResource("Resource_devyg")
+pay = 132
+first_day = 3

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_hob.webp" id="1_4vy7b"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_hob.webp" id="2_3013e"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_q174b"]
+
+[resource]
+script = ExtResource("3_q174b")
+id = &"hob"
+display_name = "Hob"
+calling = "Blacksmith"
+portrait = ExtResource("2_3013e")
+face = ExtResource("1_4vy7b")

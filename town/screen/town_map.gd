@@ -2,17 +2,26 @@ class_name TownMap
 extends Control
 
 ## Shows the town from above: places, people asking for something, the player, and the way being
-## walked. It always fills the space it has, and follows the player when that only fits part of
-## the town. TownCursor tells it what is being pointed at and when it's dragged.
+## walked. Up close it shows part of the town and follows the player. It can also show the whole
+## town at once, without the people. TownCursor tells it what is being pointed at and when it's
+## dragged.
 
-const PERSON_RADIUS := 25.0
-const PLAYER_RADIUS := 29.0
+const PERSON_RADIUS := 32.0
+const PLAYER_RADIUS := 36.0
+## On the map of the whole town, so less of it is covered
+const SMALL_PLAYER_RADIUS := 22.0
+## Screen pixels for each map unit up close
+const CLOSE_ZOOM := 2.2
+## How long it takes to go between up close and the whole town
+const ZOOM_SECONDS := 0.4
+## Room left around the whole town
+const WHOLE_MARGIN := 24.0
 ## Squares of the grid, as minutes of walking on a road
-const GRID_MINUTES := 15.0
+const GRID_MINUTES := 5.0
 const GRID_COLOUR := Color(0.2, 0.12, 0.06, 0.45)
 const NIGHT_COLOUR := Color(0.16, 0.14, 0.42, 0.5)
-## How close to a thing counts as pointing at it, in map units
-const POINTING := 42.0
+## How close to a thing counts as pointing at it, in screen pixels
+const POINTING := 50.0
 ## How quickly the view catches up with the player
 const FOLLOWING := 4.0
 const HINT_GAP := 12.0
@@ -27,11 +36,19 @@ var session: TownSession
 ## What is being pointed at: a TownRequest, a PlaceDefinition or null
 var hovered: Resource
 var shows_grid := false
+## Whether the whole town is shown, or is about to be
+var shows_whole := false:
+	set(value):
+		shows_whole = value
+		_start_zooming()
 
 ## The labels on the screen, which can be clicked too: what each is for, and where it is
 var _labels: Array[Array] = []
 ## The map point in the middle of the view
 var _looking_at := Vector2.ZERO
+## How far out the view is, from 0 up close to 1 for the whole town
+var _out := 0.0
+var _zooming: Tween
 var _hint: PanelContainer
 var _hint_text: Label
 
@@ -63,7 +80,12 @@ func _process(delta: float) -> void:
 
 
 func zoom() -> float:
-	return maxf(size.x / session.town.terrain.size.x, size.y / session.town.terrain.size.y)
+	var town := session.town.terrain.size
+	var close := maxf(CLOSE_ZOOM, maxf(size.x / town.x, size.y / town.y))
+	var room := size - Vector2.ONE * WHOLE_MARGIN * 2.0
+	var whole := minf(room.x / town.x, room.y / town.y)
+	# Steady steps to the eye are equal ratios, not equal amounts
+	return close * pow(whole / close, _out)
 
 
 func to_screen(point: Vector2) -> Vector2:
@@ -92,8 +114,8 @@ func thing_at(point: Vector2) -> Resource:
 		if box.has_point(to_screen(point)):
 			return _labels[i][0]
 	var best: Resource = null
-	var nearest := POINTING
-	for request in session.run.requests:
+	var nearest := POINTING / zoom()
+	for request in _people():
 		var face := request.definition.position - Vector2(0, PERSON_RADIUS * 1.5 / zoom())
 		var gap := point.distance_to(face)
 		if gap < nearest:
@@ -137,7 +159,29 @@ func _place_hint() -> void:
 ## The middle of the view, kept far enough from the edges that only the map shows
 func _view_middle() -> Vector2:
 	var half := size / 2.0 / zoom()
-	return _looking_at.clamp(half, (session.town.terrain.size - half).max(half))
+	var town := session.town.terrain.size
+	var out := _looking_at.clamp(half, (town - half).max(half))
+	for axis in 2:
+		if half[axis] * 2.0 > town[axis]:
+			out[axis] = town[axis] / 2.0
+	return out
+
+
+## The people to show: everybody up close, and nobody on the map of the whole town
+func _people() -> Array[TownRequest]:
+	var out: Array[TownRequest] = []
+	if not shows_whole:
+		out.assign(session.run.requests)
+	return out
+
+
+func _start_zooming() -> void:
+	point_at(null, "")
+	_looking_at = session.run.position
+	if _zooming != null:
+		_zooming.kill()
+	_zooming = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
+	_zooming.tween_property(self, "_out", 1.0 if shows_whole else 0.0, ZOOM_SECONDS)
 
 
 func _map_rect() -> Rect2:
@@ -156,8 +200,10 @@ func _draw() -> void:
 				Rect2(to_screen(patch.area.position), patch.area.size * zoom()),
 				false
 			)
+	if _out > 0.0:
+		draw_texture_rect(session.town.map_title, _map_rect(), false, Color(Color.WHITE, _out))
 	_draw_night()
-	if shows_grid:
+	if shows_grid and not shows_whole:
 		_draw_grid()
 	for place in session.town.places:
 		var at := to_screen(place.position)
@@ -177,7 +223,7 @@ func _draw() -> void:
 
 func _draw_people() -> void:
 	# Further down the map is nearer, so it goes on top
-	var requests := session.run.requests.duplicate()
+	var requests := _people()
 	requests.sort_custom(
 		func(a: TownRequest, b: TownRequest) -> bool:
 			return a.definition.position.y < b.definition.position.y
@@ -187,7 +233,10 @@ func _draw_people() -> void:
 		var person := request.definition.person
 		var spot := request.definition.position
 		is_beside_someone = is_beside_someone or session.is_at(spot)
-		var edge := CandlelitStyles.BRIGHT_GOLD if hovered == request else CandlelitStyles.PARCHMENT
+		var is_limited := request.definition.is_limited()
+		var edge := CandlelitStyles.WARNING if is_limited else CandlelitStyles.PARCHMENT
+		if hovered == request:
+			edge = CandlelitStyles.BRIGHT_GOLD
 		var centre := MapPainter.pin(self, to_screen(spot), PERSON_RADIUS, person.face, edge)
 		if _shows_prompt(request):
 			_draw_label(request, to_screen(spot) + Vector2(0, PROMPT_DROP), TALK, true)
@@ -196,14 +245,26 @@ func _draw_people() -> void:
 			MapPainter.clock_ring(
 				self, centre, PERSON_RADIUS, request.time_left(session.run.minutes)
 			)
-		if request.state == TownRequest.State.ASKING:
-			MapPainter.badge(self, corner, "!", CandlelitStyles.BRIGHT_GOLD)
-		elif not session.requests.answers_to(request).is_empty():
-			MapPainter.badge(self, corner, "✓", CandlelitStyles.READY)
+		_draw_badge(request, corner)
 	var at := to_screen(session.run.position)
 	if is_beside_someone:
 		at += Vector2(-PLAYER_RADIUS * 1.7, 6.0)
-	MapPainter.pin(self, at, PLAYER_RADIUS, session.town.player_face, CandlelitStyles.GOLD)
+	var radius := lerpf(PLAYER_RADIUS, SMALL_PLAYER_RADIUS, _out)
+	MapPainter.pin(self, at, radius, session.town.player_face, CandlelitStyles.GOLD)
+
+
+## An hourglass for limited time and a “!” for no rush, paler once it's agreed to. A tick when the
+## player has what they asked for.
+func _draw_badge(request: TownRequest, at: Vector2) -> void:
+	var is_taken := request.state == TownRequest.State.TAKEN
+	if is_taken and not session.requests.answers_to(request).is_empty():
+		MapPainter.badge(self, at, "✓", CandlelitStyles.READY)
+	elif request.definition.is_limited():
+		var colour := CandlelitStyles.PARCHMENT if is_taken else CandlelitStyles.WARNING
+		MapPainter.hourglass_badge(self, at, colour)
+	else:
+		var colour := CandlelitStyles.PARCHMENT if is_taken else CandlelitStyles.BRIGHT_GOLD
+		MapPainter.badge(self, at, "…" if is_taken else "!", colour)
 
 
 func _shows_prompt(thing: Resource) -> bool:

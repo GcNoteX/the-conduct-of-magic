@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/ice_dagger.tres" id="1_wfu04"]
+[ext_resource type="Resource" path="res://town/content/people/simeon.tres" id="2_iq8kq"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_4ao0c"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_2e6nd"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_h2axb"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_inw0m"]
+
+[sub_resource type="Resource" id="Resource_6yhnw"]
+script = ExtResource("4_2e6nd")
+wanted = Array[ExtResource("5_h2axb")]([ExtResource("6_inw0m")])
+
+[resource]
+script = ExtResource("3_4ao0c")
+id = &"simeon_sail"
+person = ExtResource("2_iq8kq")
+position = Vector2(1490, 740)
+words = "I carry fish. Fish needs cold. Ice that mends itself never runs out, does it?"
+thanks = "Fresh all the way to the sea."
+goods = ExtResource("1_wfu04")
+wish = SubResource("Resource_6yhnw")
+pay = 104
+first_day = 3

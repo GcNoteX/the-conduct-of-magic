@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="1_0a0im"]
+[ext_resource type="Resource" path="res://town/content/people/ada.tres" id="2_w04kb"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_8ckjh"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_k4gdk"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_b3ghl"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_fjgit"]
+
+[sub_resource type="Resource" id="Resource_5nbvt"]
+script = ExtResource("4_k4gdk")
+wanted = Array[ExtResource("5_b3ghl")]([ExtResource("6_fjgit")])
+
+[resource]
+script = ExtResource("3_8ckjh")
+id = &"ada_dagger"
+person = ExtResource("2_w04kb")
+position = Vector2(1030, 590)
+words = "My watch starts soon and the lantern’s broken. A burning dagger does for both."
+thanks = "Nobody’s sneaking past that."
+goods = ExtResource("1_0a0im")
+wish = SubResource("Resource_5nbvt")
+pay = 52
+hours = 22

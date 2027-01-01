@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_amulet.tres" id="1_mjk1i"]
+[ext_resource type="Resource" path="res://town/content/people/godwin.tres" id="2_tlto5"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_h4bts"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_ajmuh"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_8vfp0"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_tpk4a"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="7_m31s3"]
+
+[sub_resource type="Resource" id="Resource_5hy6n"]
+script = ExtResource("4_ajmuh")
+wanted = Array[ExtResource("5_8vfp0")]([ExtResource("6_tpk4a"), ExtResource("7_m31s3")])
+
+[resource]
+script = ExtResource("3_h4bts")
+id = &"godwin_stones"
+person = ExtResource("2_tlto5")
+position = Vector2(350, 790)
+words = "The old stones are cracking. Mending for the cracks, warding for what’s behind them."
+thanks = "They hum again. You can’t hear it? No matter."
+goods = ExtResource("1_mjk1i")
+wish = SubResource("Resource_5hy6n")
+pay = 100
+first_day = 2

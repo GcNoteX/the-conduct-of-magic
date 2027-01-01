@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_ring.tres" id="1_elh77"]
+[ext_resource type="Resource" path="res://town/content/people/sela.tres" id="2_6805d"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_a8vkt"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_qspfb"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_v2xue"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_iqwpd"]
+
+[sub_resource type="Resource" id="Resource_3dygr"]
+script = ExtResource("4_qspfb")
+wanted = Array[ExtResource("5_v2xue")]([ExtResource("6_iqwpd")])
+
+[resource]
+script = ExtResource("3_a8vkt")
+id = &"sela_ring"
+person = ExtResource("2_6805d")
+position = Vector2(935, 650)
+words = "I dance tonight, and I want fire on my hand. Only a little!"
+thanks = "They’ll talk about this for weeks."
+goods = ExtResource("1_elh77")
+wish = SubResource("Resource_3dygr")
+pay = 52
+hours = 20

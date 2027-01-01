@@ -12,7 +12,7 @@ signal ran_out_of_energy
 
 const FULL_ENERGY := 100.0
 ## Hours of walking a full bar of energy lasts
-const WALKING_HOURS := 6.0
+const WALKING_HOURS := 24.0
 ## Hours to go from empty to full in a bed
 const BED_HOURS := 7.0
 ## How much slower resting anywhere else is

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="1_ahjv2"]
+[ext_resource type="Resource" path="res://town/content/people/godwin.tres" id="2_6ih5t"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_7ui16"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_6tcae"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_q8rpq"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_ss0pj"]
+
+[sub_resource type="Resource" id="Resource_8gs4a"]
+script = ExtResource("4_6tcae")
+wanted = Array[ExtResource("5_q8rpq")]([ExtResource("6_ss0pj")])
+
+[resource]
+script = ExtResource("3_7ui16")
+id = &"godwin_fire"
+person = ExtResource("2_6ih5t")
+position = Vector2(1290, 1510)
+words = "I’ve no flint, and no patience. Bring me a dagger that burns and I’ll never be cold."
+thanks = "Ha! Supper."
+goods = ExtResource("1_ahjv2")
+wish = SubResource("Resource_8gs4a")
+pay = 50

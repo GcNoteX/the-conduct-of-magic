@@ -77,9 +77,7 @@ func _build_jobs() -> void:
 	)
 	if taken.is_empty():
 		CandlelitStyles.add_text(
-			_jobs,
-			"Nothing yet. People with a “!” on the map need something.",
-			CandlelitStyles.SOFT_LABEL
+			_jobs, "Nothing yet. Everybody on the map needs something.", CandlelitStyles.SOFT_LABEL
 		)
 	for request: TownRequest in taken:
 		var text := "%s, %d gold" % [request.definition.describe(), request.definition.pay]

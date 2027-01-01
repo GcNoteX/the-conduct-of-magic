@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/steel_dagger.tres" id="1_xrt1p"]
+[ext_resource type="Resource" path="res://town/content/people/hob.tres" id="2_6ph8w"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_gqel8"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_xg2up"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_em5p0"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_uwhxw"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_vt6pg"]
+
+[sub_resource type="Resource" id="Resource_vvy1n"]
+script = ExtResource("4_xg2up")
+wanted = Array[ExtResource("5_em5p0")]([ExtResource("6_uwhxw"), ExtResource("7_vt6pg")])
+
+[resource]
+script = ExtResource("3_gqel8")
+id = &"hob_steel"
+person = ExtResource("2_6ph8w")
+position = Vector2(890, 740)
+words = "I can forge it, but I can’t make it sing. Steel dagger, flame and mending. Show me how it’s done."
+thanks = "I hate how good that is."
+goods = ExtResource("1_xrt1p")
+wish = SubResource("Resource_vvy1n")
+pay = 138
+first_day = 2

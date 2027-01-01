@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_shield.tres" id="1_sfexn"]
+[ext_resource type="Resource" path="res://town/content/people/edric.tres" id="2_2rdlt"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_8pa88"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_d4l8h"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_cevxm"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_hs1te"]
+
+[sub_resource type="Resource" id="Resource_6qbl6"]
+script = ExtResource("4_d4l8h")
+wanted = Array[ExtResource("5_cevxm")]([ExtResource("6_hs1te")])
+
+[resource]
+script = ExtResource("3_8pa88")
+id = &"edric_graves"
+person = ExtResource("2_2rdlt")
+position = Vector2(965, 405)
+words = "The graveyard’s been restless. A warded shield at the gate, before the moon is full."
+thanks = "Quiet as it ought to be."
+goods = ExtResource("1_sfexn")
+wish = SubResource("Resource_6qbl6")
+pay = 88
+hours = 44
+first_day = 2

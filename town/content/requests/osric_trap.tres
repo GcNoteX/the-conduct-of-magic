@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="1_ugkb3"]
+[ext_resource type="Resource" path="res://town/content/people/osric.tres" id="2_aax45"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_ts3rt"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_40fph"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_sgyux"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_sg2x5"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_x4gfq"]
+
+[sub_resource type="Resource" id="Resource_cmoqq"]
+script = ExtResource("4_40fph")
+wanted = Array[ExtResource("5_sgyux")]([ExtResource("6_sg2x5"), ExtResource("7_x4gfq")])
+
+[resource]
+script = ExtResource("3_ts3rt")
+id = &"osric_trap"
+person = ExtResource("2_aax45")
+position = Vector2(1720, 1215)
+words = "Something in Ashwood bends my blades. I go back in soon, with one that burns and straightens itself."
+thanks = "Right. Round two."
+goods = ExtResource("1_ugkb3")
+wish = SubResource("Resource_cmoqq")
+pay = 84
+hours = 34

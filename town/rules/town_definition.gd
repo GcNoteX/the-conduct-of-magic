@@ -4,6 +4,8 @@ extends Resource
 ## Everything about one town: its map, places, people's requests, and how a run starts
 
 @export var map: Texture2D
+## The name and compass, drawn over the whole map but left out up close
+@export var map_title: Texture2D
 @export var patches: Array[MapPatch] = []
 @export var terrain: MapTerrain
 @export var places: Array[PlaceDefinition] = []

@@ -11,9 +11,12 @@ signal stopped
 signal wants_sidebar
 ## The key that shows and hides the grid
 signal wants_grid
+## The key or the wheel, to see the whole town or go back up close
+signal wants_whole(is_whole: bool)
 
 const SIDEBAR_KEY := KEY_TAB
 const GRID_KEY := KEY_G
+const WHOLE_KEY := KEY_M
 const HINT_COST := "%s\n%s, %d energy"
 const HINT_TIRED := "\nToo far without a rest"
 const HINT_BLOCKED := "%s\nYou can’t walk there yet"
@@ -46,6 +49,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			wants_sidebar.emit()
 		elif key.keycode == GRID_KEY:
 			wants_grid.emit()
+		elif key.keycode == WHOLE_KEY:
+			wants_whole.emit(not _map.shows_whole)
 	if not enabled or session == null or event is not InputEventMouse:
 		return
 	var mouse: InputEventMouse = event
@@ -56,6 +61,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	var button := event as InputEventMouseButton
 	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		stopped.emit()
+	elif button.button_index == MOUSE_BUTTON_WHEEL_DOWN and button.pressed:
+		wants_whole.emit(true)
+	elif button.button_index == MOUSE_BUTTON_WHEEL_UP and button.pressed:
+		wants_whole.emit(false)
 	elif button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
 		_is_pressed = _map.contains(point)
 		_is_dragging = false
@@ -111,7 +120,11 @@ func _title_of(thing: Resource) -> String:
 		return (thing as PlaceDefinition).display_name
 	if thing is TownRequest:
 		var request: TownRequest = thing
+		var person := request.definition.person.display_name
+		var out := "%s: %s" % [person, request.definition.describe()]
 		if request.state == TownRequest.State.ASKING:
-			return "%s needs something" % request.definition.person.display_name
-		return "%s: %s" % [request.definition.person.display_name, request.definition.describe()]
+			out = "%s needs something" % person
+		if request.has_deadline():
+			out += "\n%s left" % TownClock.span_text(request.deadline() - session.run.minutes)
+		return out
 	return ""

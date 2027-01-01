@@ -1,11 +1,12 @@
 class_name RequestBoard
 extends RefCounted
 
-## Who is asking for what: new requests each morning, agreeing to them, handing things over, and
-## people leaving when they can't wait any longer
+## Who is asking for what: new people through the day, agreeing to them, handing things over, and
+## people leaving when they can't wait any longer. Time runs from when they start asking.
 
 signal changed
 signal handed_over(request: TownRequest)
+## Something the player agreed to wasn't done in time
 signal missed(request: TownRequest)
 
 var town: TownDefinition
@@ -16,6 +17,9 @@ var _rng := RandomNumberGenerator.new()
 func _init(new_town: TownDefinition, new_run: TownRun) -> void:
 	town = new_town
 	run = new_run
+	for request in run.requests:
+		if request.asked_at < 0.0:
+			request.asked_at = run.minutes
 
 
 ## The requests of the first morning
@@ -28,7 +32,7 @@ func open() -> void:
 ## Lets new people ask until enough do. Nobody asks twice at once, and nobody stands on the same
 ## spot as somebody else.
 func fill() -> void:
-	_rng.seed = hash([run.luck, _day()])
+	_rng.seed = hash([run.luck, floori(run.minutes)])
 	var asking := run.requests.filter(
 		func(r: TownRequest) -> bool: return r.state == TownRequest.State.ASKING
 	)
@@ -43,14 +47,15 @@ func fill() -> void:
 func expire() -> void:
 	for request: TownRequest in run.requests.duplicate():
 		if request.has_deadline() and run.minutes > request.deadline():
+			var was_taken := request.state == TownRequest.State.TAKEN
 			_end(request, TownRequest.State.MISSED)
-			run.missed += 1
-			missed.emit(request)
+			if was_taken:
+				run.missed += 1
+				missed.emit(request)
 
 
 func agree_to(request: TownRequest) -> void:
 	request.state = TownRequest.State.TAKEN
-	request.taken_at = run.minutes
 	changed.emit()
 
 
@@ -104,6 +109,7 @@ func _may_ask(definition: RequestDefinition) -> bool:
 func _ask(definition: RequestDefinition) -> void:
 	var request := TownRequest.new()
 	request.definition = definition
+	request.asked_at = run.minutes
 	run.requests.append(request)
 
 

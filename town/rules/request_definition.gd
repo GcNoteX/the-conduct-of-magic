@@ -14,7 +14,7 @@ extends Resource
 ## What has to be done to the item, or null for plain goods
 @export var wish: EnchantingWish
 @export var pay: int = 20
-## Hours to finish it after agreeing, or 0 for no rush
+## Hours from when they start asking until it's too late, or 0 for no rush
 @export var hours: int = 0
 ## The first day somebody may ask for this
 @export var first_day: int = 1
@@ -30,6 +30,10 @@ func is_met_by(carried: CarriedGoods) -> bool:
 	if wish == null:
 		return carried.design == null
 	return wish.problem_with(carried.design).is_empty()
+
+
+func is_limited() -> bool:
+	return hours > 0
 
 
 func describe() -> String:

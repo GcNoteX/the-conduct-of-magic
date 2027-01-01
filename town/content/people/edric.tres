@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_edric.webp" id="1_joxsy"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_edric.webp" id="2_jl5oc"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_h4ovv"]
+
+[resource]
+script = ExtResource("3_h4ovv")
+id = &"edric"
+display_name = "Edric"
+calling = "Priest"
+portrait = ExtResource("2_jl5oc")
+face = ExtResource("1_joxsy")

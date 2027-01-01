@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_osric.webp" id="1_b8qko"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_osric.webp" id="2_oab1d"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_tkl15"]
+
+[resource]
+script = ExtResource("3_tkl15")
+id = &"osric"
+display_name = "Osric"
+calling = "Trapper"
+portrait = ExtResource("2_oab1d")
+face = ExtResource("1_b8qko")

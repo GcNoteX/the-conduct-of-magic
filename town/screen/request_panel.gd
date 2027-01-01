@@ -68,8 +68,6 @@ func _add_order() -> void:
 func _time_text() -> String:
 	if request.has_deadline():
 		return "%s left" % TownClock.span_text(request.deadline() - session.run.minutes)
-	if request.definition.hours > 0:
-		return "Within %d hours of agreeing" % request.definition.hours
 	return "No rush"
 
 

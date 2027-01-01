@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_amulet.tres" id="1_p5o5m"]
+[ext_resource type="Resource" path="res://town/content/people/hanne.tres" id="2_jjxf4"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_eg5kf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_r6lw0"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_e4acn"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_bj305"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_h1qf8"]
+
+[sub_resource type="Resource" id="Resource_kq4kg"]
+script = ExtResource("4_r6lw0")
+wanted = Array[ExtResource("5_e4acn")]([ExtResource("6_bj305"), ExtResource("7_h1qf8")])
+
+[resource]
+script = ExtResource("3_eg5kf")
+id = &"hanne_amulet"
+person = ExtResource("2_jjxf4")
+position = Vector2(1170, 1330)
+words = "Frost’s coming for my seedlings. An amulet with some fire in it, and mending for the ones it already bit."
+thanks = "They’re standing up again. Bless you."
+goods = ExtResource("1_p5o5m")
+wish = SubResource("Resource_kq4kg")
+pay = 88
+hours = 30
+first_day = 2

@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_ring.tres" id="1_tvlbp"]
+[ext_resource type="Resource" path="res://town/content/people/marta.tres" id="2_ssul7"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_tlw7c"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_43t5u"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_qyf5x"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_ow7xs"]
+
+[sub_resource type="Resource" id="Resource_1ur1o"]
+script = ExtResource("4_43t5u")
+wanted = Array[ExtResource("5_qyf5x")]([ExtResource("6_ow7xs")])
+
+[resource]
+script = ExtResource("3_tlw7c")
+id = &"marta_oven"
+person = ExtResource("2_ssul7")
+position = Vector2(830, 940)
+words = "The oven’s out and there are forty loaves waiting. A ring of flame would start it in a blink."
+thanks = "Smell that? Have a loaf."
+goods = ExtResource("1_tvlbp")
+wish = SubResource("Resource_1ur1o")
+pay = 50
+hours = 20

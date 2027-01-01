@@ -11,7 +11,7 @@ signal announced(text: String)
 signal morning_came
 
 ## How close the player has to be to do something at a spot
-const REACH := 60.0
+const REACH := 32.0
 
 var town: TownDefinition
 var run: TownRun
@@ -40,17 +40,20 @@ func day() -> int:
 	return TownClock.day_of(run.minutes)
 
 
-## Lets time pass, with new mornings and missed deadlines along the way
+## Lets time pass, with new mornings, new people and missed deadlines along the way
 func advance(minutes: float) -> void:
 	var end := run.minutes + minutes
 	while run.minutes < end:
 		var morning := TownClock.next_morning(run.minutes)
-		run.minutes = minf(end, morning)
+		var arrivals := TownClock.next_arrivals(run.minutes)
+		run.minutes = minf(end, arrivals)
+		requests.expire()
 		if run.minutes >= morning:
 			_restock()
+		if run.minutes >= arrivals:
 			requests.fill()
+		if run.minutes >= morning:
 			morning_came.emit()
-	requests.expire()
 	changed.emit()
 
 

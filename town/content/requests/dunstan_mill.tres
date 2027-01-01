@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/timber.tres" id="1_dnikf"]
+[ext_resource type="Resource" path="res://town/content/people/dunstan.tres" id="2_o4k27"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_3n4hp"]
+
+[resource]
+script = ExtResource("3_3n4hp")
+id = &"dunstan_mill"
+person = ExtResource("2_o4k27")
+position = Vector2(1265, 345)
+words = "One of the sails came down. Four lengths of timber, before the grain goes damp."
+thanks = "Up she goes. Mind the sails."
+goods = ExtResource("1_dnikf")
+count = 4
+pay = 48
+hours = 26

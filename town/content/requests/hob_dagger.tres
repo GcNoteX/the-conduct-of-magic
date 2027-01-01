@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="1_33g7e"]
+[ext_resource type="Resource" path="res://town/content/people/hob.tres" id="2_hlo5g"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_njn75"]
+
+[resource]
+script = ExtResource("3_njn75")
+id = &"hob_dagger"
+person = ExtResource("2_hlo5g")
+position = Vector2(560, 820)
+words = "I sold my last dagger and there’s a buyer at the door. I’ll pay you double for a plain one."
+thanks = "Ha! Don’t tell him where I got it."
+goods = ExtResource("1_33g7e")
+pay = 24

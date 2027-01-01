@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RequestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/goods/ice_ring.tres" id="1_utiba"]
+[ext_resource type="Resource" path="res://town/content/people/sela.tres" id="2_w3gu0"]
+[ext_resource type="Script" path="res://town/rules/request_definition.gd" id="3_o06d2"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_3ha1l"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_na17e"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_3i3hw"]
+
+[sub_resource type="Resource" id="Resource_ss4uo"]
+script = ExtResource("4_3ha1l")
+wanted = Array[ExtResource("5_na17e")]([ExtResource("6_3i3hw")])
+
+[resource]
+script = ExtResource("3_o06d2")
+id = &"sela_ice"
+person = ExtResource("2_w3gu0")
+position = Vector2(800, 1010)
+words = "Everyone’s seen fire. Nobody’s seen fire inside ice. I want to be first."
+thanks = "Oh, it’s beautiful."
+goods = ExtResource("1_utiba")
+wish = SubResource("Resource_ss4uo")
+pay = 92
+first_day = 2
