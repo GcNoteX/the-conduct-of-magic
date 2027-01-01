@@ -35,11 +35,23 @@ var enabled := true:
 var _map: TownMap
 var _is_pressed := false
 var _is_dragging := false
+## Where the mouse was last, on the screen
+var _mouse_at := Vector2.INF
+## After a click nothing is pointed at until the mouse moves, so hints don't follow a walk
+var _has_picked := false
 var _pressed_at := Vector2.ZERO
 
 
 func _init(map: TownMap) -> void:
 	_map = map
+
+
+## The map can move under a mouse that stays still, so what is under it is looked up again
+func _process(_delta: float) -> void:
+	if not enabled or session == null or _is_dragging or _has_picked:
+		return
+	var is_over_button := get_viewport().gui_get_hovered_control() != null
+	_look_at(null if is_over_button else _thing_under(_mouse_at))
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -56,7 +68,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	var mouse: InputEventMouse = event
 	var point := _map.map_point(mouse.position)
 	if event is InputEventMouseMotion:
-		_on_moved(event, point)
+		_on_moved(event)
 		return
 	var button := event as InputEventMouseButton
 	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
@@ -73,22 +85,34 @@ func _unhandled_input(event: InputEvent) -> void:
 		_is_pressed = false
 		if not _is_dragging:
 			_pick(point)
+		_is_dragging = false
 
 
-func _on_moved(motion: InputEventMouseMotion, point: Vector2) -> void:
+func _on_moved(motion: InputEventMouseMotion) -> void:
 	if _is_pressed and motion.position.distance_to(_pressed_at) > DRAG_DISTANCE:
 		_is_dragging = true
 	if _is_pressed and _is_dragging:
 		_map.point_at(null, "")
 		_map.pan(motion.relative)
 		return
-	var thing := _map.thing_at(point) if _map.contains(point) else null
+	_has_picked = false
+	_mouse_at = motion.position
+	_look_at(_thing_under(_mouse_at))
+
+
+func _thing_under(screen_position: Vector2) -> MapSpot:
+	var point := _map.map_point(screen_position)
+	return _map.thing_at(point) if _map.contains(point) else null
+
+
+func _look_at(thing: MapSpot) -> void:
 	if thing != _map.hovered:
 		_map.point_at(thing, _hint_for(thing))
 
 
 func _pick(point: Vector2) -> void:
 	var thing := _map.thing_at(point)
+	_has_picked = true
 	_map.point_at(null, "")
 	if thing != null:
 		picked_thing.emit(thing)
@@ -104,7 +128,7 @@ func _hint_for(thing: MapSpot) -> String:
 	if session.is_at(to):
 		# The map already says what a click does
 		return ""
-	var route := session.travel.plan_route(to)
+	var route := session.route_to(thing)
 	if route == null:
 		return HINT_BLOCKED % title
 	var minutes := route.total_minutes()

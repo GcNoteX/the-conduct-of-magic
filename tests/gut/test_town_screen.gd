@@ -36,7 +36,7 @@ func test_the_whole_map_leaves_out_the_people() -> void:
 	var market := _place(&"market")
 	assert_eq(map.thing_at(market.position), market)
 	assert_true(Rect2(Vector2.ZERO, map.size).encloses(map._map_rect()))
-	screen._walk_to(market.position)
+	screen._on_picked_ground(market.position)
 	assert_false(map.shows_whole, "setting off goes back up close")
 
 
@@ -53,6 +53,44 @@ func test_arriving_opens_nothing_until_clicked() -> void:
 	screen._on_picked_thing(market)
 	assert_eq(screen._open_panel, screen._place_panel)
 	assert_eq(screen._place_panel.place, market)
+
+
+func test_stopping_beside_someone_does_not_move_the_player() -> void:
+	var screen := _open_screen()
+	var bridge := TOWN.quests[0]
+	for side: Vector2 in [Vector2.LEFT, Vector2.DOWN]:
+		var from := bridge.position + side * 120.0
+		if not screen.session.travel.can_reach(from):
+			continue
+		screen.session.run.position = from
+		screen._map.show_session(screen.session)
+		screen._on_picked_thing(bridge)
+		var before := screen._map._player_at
+		var largest := 0.0
+		for i in 400:
+			if screen.session.travel.is_walking():
+				screen._process(0.02)
+			screen._map._process(0.02)
+			largest = maxf(largest, screen._map._player_at.distance_to(before))
+			before = screen._map._player_at
+		assert_lt(largest, 4.0, "no jump along the way or on arriving")
+		assert_almost_eq(before, screen.session.run.position, Vector2.ONE)
+		assert_true(screen.session.is_at(bridge.position))
+		var stood := before - bridge.position
+		assert_almost_eq(stood.length(), TownSession.BESIDE, 1.0)
+		assert_almost_eq(screen._map._looking_at, before, Vector2.ONE)
+
+
+func test_dragging_the_map_stops_following_until_the_next_walk() -> void:
+	var screen := _open_screen()
+	var map := screen._map
+	map.pan(Vector2(-200, 0))
+	var looked := map._looking_at
+	map._process(0.5)
+	assert_eq(map._looking_at, looked)
+	screen._on_picked_thing(_place(&"market"))
+	map._process(0.5)
+	assert_ne(map._looking_at, looked)
 
 
 func test_talking_shows_what_came_of_it() -> void:
@@ -94,7 +132,7 @@ func test_the_grid_stays_as_it_was_set() -> void:
 	var screen := _open_screen()
 	assert_false(screen._map.shows_grid)
 	screen._on_grid_toggled()
-	screen._walk_to(_place(&"market").position)
+	screen._on_picked_ground(_place(&"market").position)
 	assert_true(screen._map.shows_grid)
 	screen._on_stopped()
 	assert_true(screen._map.shows_grid)

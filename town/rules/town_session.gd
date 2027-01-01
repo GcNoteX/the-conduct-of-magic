@@ -11,7 +11,9 @@ signal announced(text: String)
 signal morning_came
 
 ## How close the player has to be to do something at a spot
-const REACH := 32.0
+const REACH := 40.0
+## How far from somebody the player stops, so they stand side by side
+const BESIDE := 32.0
 
 var town: TownDefinition
 var run: TownRun
@@ -55,6 +57,23 @@ func advance(minutes: float) -> void:
 
 func is_at(point: Vector2) -> bool:
 	return run.position.distance_to(point) <= REACH
+
+
+## The way to a spot, or null if there is none. It stops just short of a person, on the side the
+## player comes from.
+func route_to(spot: MapSpot) -> TownRoute:
+	var out := travel.plan_route(spot.position)
+	if out != null and spot is QuestDefinition:
+		out = out.cut_short(BESIDE)
+	return out
+
+
+## The way to a point on the ground. A point right at somebody's feet means beside them.
+func route_to_ground(point: Vector2) -> TownRoute:
+	for quest in quest_people():
+		if quest.position.distance_to(point) < BESIDE and not is_at(quest.position):
+			return route_to(quest)
+	return travel.plan_route(point)
 
 
 ## The places that are there by now

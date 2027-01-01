@@ -25,6 +25,23 @@ func at(time: float) -> Vector2:
 	return points[-1]
 
 
+## The same way, but stopping a distance before its end
+func cut_short(distance: float) -> TownRoute:
+	var out := TownRoute.new()
+	out.points = points.duplicate()
+	out.minutes = minutes.duplicate()
+	var left := distance
+	while out.points.size() > 2 and out.points[-1].distance_to(out.points[-2]) <= left:
+		left -= out.points[-1].distance_to(out.points[-2])
+		out.points.remove_at(out.points.size() - 1)
+		out.minutes.remove_at(out.minutes.size() - 1)
+	var last := out.points[-2].distance_to(out.points[-1])
+	var part := clampf(1.0 - left / last, 0.0, 1.0) if last > 0.0 else 0.0
+	out.points[-1] = out.points[-2].lerp(out.points[-1], part)
+	out.minutes[-1] = lerpf(out.minutes[-2], out.minutes[-1], part)
+	return out
+
+
 ## The points still ahead after walking for a while, starting with where you are
 func ahead(time: float) -> PackedVector2Array:
 	var out: PackedVector2Array = [at(time)]

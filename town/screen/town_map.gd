@@ -25,6 +25,8 @@ const NIGHT_COLOUR := Color(0.16, 0.14, 0.42, 0.5)
 const POINTING := 50.0
 ## How quickly the view catches up with the player
 const FOLLOWING := 4.0
+## How quickly the drawn player catches up with where they are, which rounds off the corners
+const STEADYING := 14.0
 const HINT_GAP := 12.0
 ## Shown under whatever a click would open
 const TALK := "Click to talk"
@@ -48,6 +50,10 @@ var shows_whole := false:
 var _labels: Array[Array] = []
 ## The map point in the middle of the view
 var _looking_at := Vector2.ZERO
+## Whether the view keeps going to the player. Dragging the map stops it until the next walk.
+var _is_following := true
+## Where the player is drawn
+var _player_at := Vector2.ZERO
 ## How far out the view is, from 0 up close to 1 for the whole town
 var _out := 0.0
 var _zooming: Tween
@@ -70,13 +76,16 @@ func _ready() -> void:
 func show_session(new_session: TownSession) -> void:
 	session = new_session
 	_looking_at = session.run.position
+	_player_at = session.run.position
+	_is_following = true
 	point_at(null, "")
 
 
 func _process(delta: float) -> void:
 	if session != null and is_visible_in_tree():
-		if session.travel.is_walking():
-			_looking_at = _looking_at.lerp(session.run.position, 1.0 - exp(-FOLLOWING * delta))
+		_player_at = _player_at.lerp(session.run.position, 1.0 - exp(-STEADYING * delta))
+		if _is_following:
+			_looking_at = _looking_at.lerp(_player_at, 1.0 - exp(-FOLLOWING * delta))
 		_place_hint()
 		queue_redraw()
 
@@ -102,7 +111,13 @@ func map_point(screen_position: Vector2) -> Vector2:
 
 ## Moves the view by a distance on the screen
 func pan(by: Vector2) -> void:
+	_is_following = false
 	_looking_at = _view_middle() - by / zoom()
+
+
+## Brings the view back to the player, and keeps it there
+func follow_player() -> void:
+	_is_following = true
 
 
 func contains(point: Vector2) -> bool:
@@ -185,7 +200,11 @@ func _labelled() -> Array[MapSpot]:
 
 func _start_zooming() -> void:
 	point_at(null, "")
-	_looking_at = session.run.position
+	if _out >= 1.0:
+		# The whole town fills the view, so nobody can see it move
+		_looking_at = session.run.position
+	if not shows_whole:
+		follow_player()
 	if _zooming != null:
 		_zooming.kill()
 	_zooming = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
@@ -244,9 +263,7 @@ func _draw_people() -> void:
 	people.sort_custom(
 		func(a: QuestDefinition, b: QuestDefinition) -> bool: return a.position.y < b.position.y
 	)
-	var is_beside_someone := false
 	for quest in people:
-		is_beside_someone = is_beside_someone or session.is_at(quest.position)
 		var is_done := session.quests.is_done(quest)
 		var edge := CandlelitStyles.PARCHMENT if is_done else CandlelitStyles.GOLD
 		if hovered == quest:
@@ -257,11 +274,10 @@ func _draw_people() -> void:
 			_draw_label(quest, tip + Vector2(0, PROMPT_DROP), TALK, true)
 		if not is_done:
 			_draw_badge(quest, centre + Vector2(PERSON_RADIUS, -PERSON_RADIUS) * 0.8)
-	var at := to_screen(session.run.position)
-	if is_beside_someone:
-		at += Vector2(-PLAYER_RADIUS * 1.7, 6.0)
 	var radius := lerpf(PLAYER_RADIUS, SMALL_PLAYER_RADIUS, _out)
-	MapPainter.pin(self, at, radius, session.town.player_face, CandlelitStyles.GOLD)
+	MapPainter.pin(
+		self, to_screen(_player_at), radius, session.town.player_face, CandlelitStyles.GOLD
+	)
 
 
 ## A “!” before the player has heard about it, dots while it's going on, and a tick when the

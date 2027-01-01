@@ -186,7 +186,7 @@ func _on_picked_thing(thing: MapSpot) -> void:
 		session.travel.stop_walking()
 		_use(thing)
 	else:
-		_walk_to(thing.position)
+		_walk(session.route_to(thing))
 
 
 func _use(thing: MapSpot) -> void:
@@ -202,15 +202,20 @@ func _use(thing: MapSpot) -> void:
 		_stall.open(session, thing)
 
 
-func _walk_to(point: Vector2) -> void:
+func _on_picked_ground(point: Vector2) -> void:
+	_walk(session.route_to_ground(point))
+
+
+## Starts walking, or says why not if `route` is null
+func _walk(route: TownRoute) -> void:
 	_show_whole(false)
-	var route := session.travel.plan_route(point)
 	if route == null:
 		_toast.tell("There’s no way to walk there.")
 	elif session.run.energy < 1.0:
 		_on_rest_wanted()
 	else:
 		session.travel.start_walking(route)
+		_map.follow_player()
 
 
 func _on_stopped() -> void:
@@ -411,7 +416,7 @@ func _build_ui() -> void:
 	_cursor = TownCursor.new(_map)
 	add_child(_cursor)
 	_cursor.picked_thing.connect(_on_picked_thing)
-	_cursor.picked_ground.connect(_walk_to)
+	_cursor.picked_ground.connect(_on_picked_ground)
 	_cursor.stopped.connect(_on_stopped)
 	_cursor.wants_grid.connect(_on_grid_toggled)
 	_cursor.wants_whole.connect(_show_whole)
