@@ -11,6 +11,8 @@ const PLAN_PATH := "user://story_writer/try.json"
 const STARTED_PATH := "user://story_writer/started"
 const EVENING_START := 1090.0
 const AFTERNOON_START := 740.0
+## For trying a place, so that anything in it can be bought
+const PLENTY := 5000
 
 var world: StoryWorld
 var session: TownSession
@@ -30,6 +32,8 @@ func _init(new_world: StoryWorld, thing: Resource, is_ready: bool = true) -> voi
 		_stand_beside(spot)
 	if thing is VisitorNeed:
 		session.run.minutes = _time_for(thing)
+	if thing is PlaceDefinition:
+		session.run.gold = PLENTY
 	if is_ready:
 		for wanted in _wanted_in(thing):
 			_get_ready(wanted)
@@ -69,16 +73,28 @@ static func write_plan(thing: Resource) -> bool:
 	var file := FileAccess.open(PLAN_PATH, FileAccess.WRITE)
 	if file == null:
 		return false
-	file.store_string(JSON.stringify({"path": thing.resource_path}))
+	var plan := {"path": thing.resource_path}
+	if thing is PlaceDefinition:
+		# It has no file of its own
+		plan = {"path": StoryFiles.TOWN_FOLDER.path_join(StoryFiles.TOWN_FILE), "place": thing.id}
+	file.store_string(JSON.stringify(plan))
 	return true
 
 
-## The path of what the game should start with, or "" if nothing was written down
-static func read_plan() -> String:
+## What the game should start with, or null if nothing was written down or it's gone
+static func read_plan() -> Resource:
 	if not FileAccess.file_exists(PLAN_PATH):
-		return ""
+		return null
 	var plan: Variant = JSON.parse_string(FileAccess.get_file_as_string(PLAN_PATH))
-	return String(plan.get("path", "")) if plan is Dictionary else ""
+	if plan is not Dictionary or not ResourceLoader.exists(plan.get("path", "")):
+		return null
+	var out := load(plan.path)
+	if not plan.has("place"):
+		return out
+	for place in (out as TownDefinition).places:
+		if place.id == StringName(plan.place):
+			return place
+	return null
 
 
 static func note_started() -> void:

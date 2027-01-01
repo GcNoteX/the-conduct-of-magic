@@ -196,9 +196,9 @@ func test_trying_in_the_real_town() -> void:
 
 
 func test_fields_nobody_listed_show_by_themselves() -> void:
-	var goods := document.world.goods[0]
-	var names := StoryFields.more(goods).map(func(f: StoryField) -> StringName: return f.property)
-	for expected: StringName in [&"display_name", &"icon", &"worth"]:
+	var reagent := document.world.reagents[0]
+	var names := StoryFields.more(reagent).map(func(f: StoryField) -> StringName: return f.property)
+	for expected: StringName in [&"display_name", &"icon", &"summary"]:
 		assert_has(names, expected)
 	for thing in document.world.files():
 		for field in StoryFields.of(thing):

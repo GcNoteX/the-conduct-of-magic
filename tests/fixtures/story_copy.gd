@@ -4,7 +4,7 @@ extends RefCounted
 ## A copy of the town's story files in the user folder, for tests that change and save them
 
 const FOLDER := "user://story_test/content"
-const KINDS: Array[String] = ["", "people", "visitors", "quests", "stalls"]
+const KINDS: Array[String] = ["", "people", "visitors", "quests", "stalls", "goods"]
 
 
 ## Makes a fresh copy and opens it

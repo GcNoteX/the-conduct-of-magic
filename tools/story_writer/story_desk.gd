@@ -17,6 +17,7 @@ signal told(text: String)
 
 var document: StoryDocument
 var maker: StoryMaker
+var shop_maker: StoryShopMaker
 var checker: StoryChecker
 var problems: Array[StoryProblem] = []
 
@@ -24,6 +25,7 @@ var problems: Array[StoryProblem] = []
 func _init(new_document: StoryDocument) -> void:
 	document = new_document
 	maker = StoryMaker.new(document)
+	shop_maker = StoryShopMaker.new(maker)
 	checker = StoryChecker.new(document.world)
 
 

@@ -3,8 +3,8 @@ class_name StoryWorld
 extends RefCounted
 
 ## Everything the story tool can change: the town with its quests, stalls, places and map, and
-## every person and visitor, also the ones nothing uses yet. Goods and enchantments are only
-## there to pick from.
+## all people, visitors and goods, also the ones nothing uses yet. Enchantments, and what items are
+## made of, are only there to pick from.
 
 var town: TownDefinition
 var people: Array[PersonDefinition] = []
@@ -12,11 +12,13 @@ var visitors: Array[VisitorNeed] = []
 var goods: Array[GoodsDefinition] = []
 var shapes: Array[EnchantmentShape] = []
 var essences: Array[EssenceDefinition] = []
+var reagents: Array[ReagentDefinition] = []
 
 
 ## Every resource that has a file of its own. What others point to comes first, and the town last.
 func files() -> Array[Resource]:
 	var out: Array[Resource] = []
+	out.append_array(goods)
 	out.append_array(people)
 	out.append_array(visitors)
 	out.append_array(town.quests)
@@ -52,6 +54,47 @@ func quest_of(thing: Object) -> QuestDefinition:
 	return null
 
 
+## The place something for sale or a lesson belongs to, or null
+func place_of(thing: Object) -> PlaceDefinition:
+	for place in town.places:
+		if thing == place or (thing is StockLine and thing in place.stock):
+			return place
+		if thing is LessonDefinition and thing in place.lessons:
+			return place
+	return null
+
+
+## The places that sell something
+func sellers_of(item: GoodsDefinition) -> Array[PlaceDefinition]:
+	return town.places.filter(
+		func(p: PlaceDefinition) -> bool:
+			return p.stock.any(func(l: StockLine) -> bool: return l.goods == item)
+	)
+
+
+## Everything that is asked for, as [the quest or visitor, what they want]
+func wants() -> Array[Array]:
+	var out: Array[Array] = []
+	for quest in town.quests:
+		for step in quest.steps:
+			for choice in step.choices:
+				if choice.wanted != null:
+					out.append([quest, choice.wanted])
+	for visitor in visitors:
+		if visitor.wanted != null:
+			out.append([visitor, visitor.wanted])
+	return out
+
+
+## The quests and visitors that ask for exactly this
+func askers_for(item: GoodsDefinition) -> Array[Resource]:
+	var out: Array[Resource] = []
+	for want in wants():
+		if want[1].goods == item and want[0] not in out:
+			out.append(want[0])
+	return out
+
+
 ## The stalls somebody comes to
 func stalls_of(visitor: VisitorNeed) -> Array[StallSpot]:
 	return town.stalls.filter(func(s: StallSpot) -> bool: return visitor in s.visitors)
@@ -72,17 +115,26 @@ static func title_of(thing: Object) -> String:
 		return thing.title if not thing.title.is_empty() else "A quest without a name"
 	if thing is VisitorNeed:
 		return first_words(thing.words) if not thing.words.is_empty() else "A visitor without words"
-	if thing is PersonDefinition or thing is PlaceDefinition or thing is StallSpot:
-		return (
-			thing.display_name if not thing.display_name.is_empty() else "Somebody without a name"
-		)
+	if thing is PersonDefinition:
+		return _name_or(thing, "Somebody without a name")
+	if thing is MapSpot or thing is GoodsDefinition:
+		return _name_or(thing, "Something without a name")
+	return _title_on_map(thing)
+
+
+static func _title_on_map(thing: Object) -> String:
+	if thing is TownDefinition:
+		return "The town"
 	if thing is TerrainArea:
 		return thing.display_name
-	if thing is MapPatch and not thing.display_name.is_empty():
-		return thing.display_name
-	if thing is MapPatch:
+	if thing is MapPatch and thing.display_name.is_empty():
 		return file_words(thing.texture.resource_path) if thing.texture != null else "No picture"
-	return ""
+	return thing.display_name if thing is MapPatch else ""
+
+
+static func _name_or(thing: Object, none: String) -> String:
+	var name: String = thing.get(&"display_name")
+	return name if not name.is_empty() else none
 
 
 ## The same, but a visitor goes by their own name with the start of what they say

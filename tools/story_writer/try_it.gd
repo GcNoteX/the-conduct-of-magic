@@ -8,18 +8,18 @@ const MAIN_MENU := "res://menus/main_menu.tscn"
 
 
 func _ready() -> void:
-	var path := StoryTrial.read_plan()
-	if not OS.is_debug_build() or not ResourceLoader.exists(path):
+	var thing := StoryTrial.read_plan()
+	if not OS.is_debug_build() or thing == null:
 		push_warning("There is nothing to try. Use “Try it in the game” in the story tool.")
 		get_tree().change_scene_to_file.call_deferred(MAIN_MENU)
 		return
-	start(load(path))
+	start(thing)
 	await get_tree().process_frame
 	StoryTrial.note_started()
 
 
-## Opens the town for one quest or visitor. The town in memory is changed to let them in, which
-## is fine because this game is only for trying.
+## Opens the town for one quest, visitor, place or stall. The town in memory is changed to let
+## them in, which is fine because this game is only for trying.
 func start(thing: Resource) -> TownScreen:
 	var screen := (load(TOWN_SCENE) as PackedScene).instantiate() as TownScreen
 	screen.saves_progress = false

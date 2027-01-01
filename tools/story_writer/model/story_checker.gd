@@ -54,6 +54,7 @@ func check() -> Array[StoryProblem]:
 	for area in world.town.terrain.areas:
 		_home = area
 		_check_mark(area, &"needs_finished")
+	_found.append_array(StoryShopChecker.new(world, recipes).check())
 	var out: Array[StoryProblem] = []
 	for is_serious: bool in [true, false]:
 		out.append_array(
@@ -237,7 +238,7 @@ func _check_mark(thing: Resource, property: StringName) -> void:
 
 
 func _check_ids() -> void:
-	var lists: Array[Array] = [world.spots(), world.visitors, world.people]
+	var lists: Array[Array] = [world.spots(), world.visitors, world.people, world.goods]
 	for list in lists:
 		var seen: Dictionary[StringName, Resource] = {}
 		for thing: Resource in list:

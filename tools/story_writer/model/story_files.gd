@@ -7,13 +7,15 @@ extends RefCounted
 ## files are kept, so saving changes only the lines that are different.
 
 const TOWN_FOLDER := "res://town/content"
-const GOODS_FOLDER := "res://town/content/goods"
 const SHAPES_FOLDER := "res://enchanting/content/enchantments"
 const ESSENCES_FOLDER := "res://enchanting/content/essences"
+const REAGENTS_FOLDER := "res://enchanting/content/reagents"
 const TOWN_FILE := "town.tres"
 const PEOPLE := "people"
 const VISITORS := "visitors"
 const QUESTS := "quests"
+const STALLS := "stalls"
+const GOODS := "goods"
 
 var folder: String
 ## What went wrong with the last load or save, in plain words
@@ -38,9 +40,10 @@ func read() -> StoryWorld:
 		return null
 	world.people.assign(_all_in(PEOPLE))
 	world.visitors.assign(_all_in(VISITORS))
-	world.goods.assign(_shared_in(GOODS_FOLDER))
+	world.goods.assign(_all_in(GOODS))
 	world.shapes.assign(_shared_in(SHAPES_FOLDER))
 	world.essences.assign(_shared_in(ESSENCES_FOLDER))
+	world.reagents.assign(_shared_in(REAGENTS_FOLDER))
 	_loaded.clear()
 	return world
 
@@ -87,7 +90,7 @@ func free_path(kind: String, id: StringName, taken: Array[String]) -> String:
 func texts() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	var paths: Array[String] = [folder.path_join(TOWN_FILE), folder.path_join("terrain.tres")]
-	for kind: String in [PEOPLE, VISITORS, QUESTS, "stalls"]:
+	for kind: String in [PEOPLE, VISITORS, QUESTS, STALLS, GOODS]:
 		paths.append_array(_paths_in(folder.path_join(kind)))
 	for path in paths:
 		out[path] = FileAccess.get_file_as_string(path)
@@ -158,7 +161,7 @@ func _copy_of(thing: Resource) -> Resource:
 
 
 func _is_story(path: String) -> bool:
-	return path.begins_with(folder + "/") and path.get_base_dir().get_file() != "goods"
+	return path.begins_with(folder + "/")
 
 
 ## The editor adds its own ids when it writes a file. Files that had none stay that way, so the

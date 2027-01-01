@@ -21,7 +21,7 @@ func add_quest(title: String, position: Vector2) -> QuestDefinition:
 	out.is_draft = true
 	out.position = position
 	out.steps = [_new_step()]
-	_name_file(out, StoryFiles.QUESTS, title, "quest")
+	name_file(out, StoryFiles.QUESTS, title, "quest")
 	document.insert(document.world.town, &"quests", out, -1, "New quest")
 	return out
 
@@ -31,7 +31,7 @@ func copy_quest(quest: QuestDefinition) -> QuestDefinition:
 	out.title = "%s (copy)" % quest.title
 	out.is_draft = true
 	out.position = quest.position + Vector2(60, 0)
-	_name_file(out, StoryFiles.QUESTS, String(quest.id), "quest")
+	name_file(out, StoryFiles.QUESTS, String(quest.id), "quest")
 	var at := document.world.town.quests.find(quest) + 1
 	document.insert(document.world.town, &"quests", out, at, "Copy quest")
 	return out
@@ -99,7 +99,7 @@ func set_at_stall(visitor: VisitorNeed, stall: StallSpot, is_there: bool) -> voi
 func add_person(display_name: String) -> PersonDefinition:
 	var out := PersonDefinition.new()
 	out.display_name = display_name
-	_name_file(out, StoryFiles.PEOPLE, display_name, "person")
+	name_file(out, StoryFiles.PEOPLE, display_name, "person")
 	document.insert(document.world, &"people", out, -1, "New person")
 	return out
 
@@ -125,6 +125,32 @@ func add_patch(texture: Texture2D, at: Vector2, mark: StringName, is_until: bool
 	out.display_name = _spare_name(StoryWorld.title_of(out))
 	document.insert(document.world.town, &"patches", out, -1, "New picture")
 	return out
+
+
+## Gives something new its id and the file it will be saved to
+func name_file(thing: Resource, kind: String, words: String, fallback: String) -> void:
+	var id := free_id(words, fallback)
+	thing.set(&"id", id)
+	thing.set_path_cache(document.files.free_path(kind, id, document.world.paths()))
+
+
+## An id made of some words that nothing else has
+func free_id(words: String, fallback: String) -> StringName:
+	var base := StoryMarks.id_from(words)
+	if base == &"":
+		base = StringName(fallback)
+	var ids: Array[StringName] = []
+	for file in document.world.files():
+		if &"id" in file:
+			ids.append(file.get(&"id"))
+	for place in document.world.town.places:
+		ids.append(place.id)
+	var id := base
+	var number := 2
+	while id in ids:
+		id = StringName("%s_%d" % [base, number])
+		number += 1
+	return id
 
 
 ## A copy with copies of everything that belongs to it, pointing to the same people and goods.
@@ -153,33 +179,12 @@ static func _inner_copy(value: Variant, keep_ids: bool) -> Variant:
 func _add_visitor(
 	visitor: VisitorNeed, base: String, stalls: Array[StallSpot], name: String
 ) -> void:
-	_name_file(visitor, StoryFiles.VISITORS, base, "visitor")
+	name_file(visitor, StoryFiles.VISITORS, base, "visitor")
 	document.begin(name)
 	document.insert(document.world, &"visitors", visitor)
 	for stall in stalls:
 		document.insert(stall, &"visitors", visitor)
 	document.end()
-
-
-## Gives something new its id and the file it will be saved to
-func _name_file(thing: Resource, kind: String, words: String, fallback: String) -> void:
-	var base := StoryMarks.id_from(words)
-	if base == &"":
-		base = StringName(fallback)
-	var taken := document.world.paths()
-	var ids: Array[StringName] = []
-	for file in document.world.files():
-		if &"id" in file:
-			ids.append(file.get(&"id"))
-	for place in document.world.town.places:
-		ids.append(place.id)
-	var id := base
-	var number := 2
-	while id in ids:
-		id = StringName("%s_%d" % [base, number])
-		number += 1
-	thing.set(&"id", id)
-	thing.set_path_cache(document.files.free_path(kind, id, taken))
 
 
 ## Nothing if no other picture goes by this name, or else the name with a number

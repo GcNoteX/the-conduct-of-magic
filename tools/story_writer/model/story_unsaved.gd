@@ -95,6 +95,8 @@ static func _new_thing(document: StoryDocument, entry: Dictionary) -> Resource:
 		document.insert(document.world, &"people", out)
 	elif out is VisitorNeed:
 		document.insert(document.world, &"visitors", out)
+	elif out is GoodsDefinition:
+		document.insert(document.world, &"goods", out)
 	return out
 
 
@@ -103,6 +105,8 @@ static func _take_out(document: StoryDocument, thing: Resource) -> void:
 		document.remove(document.world, &"people", thing)
 	elif thing is VisitorNeed:
 		document.remove(document.world, &"visitors", thing)
+	elif thing is GoodsDefinition:
+		document.remove(document.world, &"goods", thing)
 
 
 static func _new_from(entry: Dictionary) -> Resource:

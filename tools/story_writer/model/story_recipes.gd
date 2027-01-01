@@ -132,7 +132,9 @@ func _missing_item(wanted: WantedGoods) -> String:
 		if essence != null and wanted.goods.essence != essence:
 			var words := [wanted.goods.display_name, essence.display_name.to_lower()]
 			return "%s isn’t made of %s." % words
-		return "Nobody sells %s." % wanted.goods.counted(1)
+		var is_single := wanted.goods.stack == 1
+		var name := wanted.goods.counted(1) if is_single else wanted.goods.display_name.to_lower()
+		return "Nobody sells %s." % name
 	return "Nobody sells anything that would do."
 
 
