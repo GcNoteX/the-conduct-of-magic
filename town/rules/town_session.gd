@@ -136,13 +136,25 @@ func throw_away(carried: CarriedGoods) -> void:
 	changed.emit()
 
 
+## The reagents that can go into an item: what's in the bag, and what is in the item already
+func reagents_for(carried: CarriedGoods) -> Dictionary[ReagentDefinition, int]:
+	var out := run.bag.reagents()
+	if carried.design != null:
+		var used := carried.design.cost()
+		for reagent in used:
+			out[reagent] = out.get(reagent, 0) + used[reagent]
+	return out
+
+
 ## The board for an item, with anything already drawn on it
 func board_for(carried: CarriedGoods) -> EnchantingBoard:
 	if not _boards.has(carried):
 		_boards[carried] = EnchantingBoard.new(carried.goods.essence, run.shapes.duplicate())
+		if carried.design != null:
+			_boards[carried].reopen(carried.design)
 	var board := _boards[carried]
 	# Reagents may have gone into something else since
-	var have := run.bag.reagents()
+	var have := reagents_for(carried)
 	for i in range(board.reagents.size() - 1, -1, -1):
 		var needed := EnchantingDesign.count(board.reagents)
 		if needed[board.reagents[i]] > have.get(board.reagents[i], 0):
@@ -150,8 +162,15 @@ func board_for(carried: CarriedGoods) -> EnchantingBoard:
 	return board
 
 
+## Puts a design on an item, in place of any it had. Reagents already in it don't have to be paid
+## for again, and any the new design leaves out are lost.
 func enchant(carried: CarriedGoods, design: EnchantingDesign) -> void:
-	run.bag.take_reagents(design.cost())
+	var cost := design.cost()
+	if carried.design != null:
+		var used := carried.design.cost()
+		for reagent in cost:
+			cost[reagent] = maxi(cost[reagent] - used.get(reagent, 0), 0)
+	run.bag.take_reagents(cost)
 	carried.design = design
 	_boards.erase(carried)
 	var is_same := func(d: EnchantingDesign) -> bool: return d.same_result(design)

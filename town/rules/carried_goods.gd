@@ -17,15 +17,22 @@ static func create(new_goods: GoodsDefinition, new_count: int = 1) -> CarriedGoo
 
 
 func can_be_enchanted() -> bool:
-	return goods.essence != null and design == null
+	return goods.essence != null
 
 
 func describe() -> String:
 	if design == null:
 		return goods.display_name
+	return "%s with %s" % [goods.display_name, enchantments_text()]
+
+
+## The names of what is on it, or nothing if it's plain
+func enchantments_text() -> String:
+	if design == null:
+		return ""
 	var names: PackedStringArray = []
 	for shape in design.shapes():
 		names.append(shape.display_name)
 	for t in design.traits:
 		names.append(t.display_name)
-	return "%s with %s" % [goods.display_name, ", ".join(names)]
+	return ", ".join(names)

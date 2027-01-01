@@ -7,7 +7,7 @@ extends Control
 
 const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 ## Game minutes that pass each second
-const WALKING_SPEED := 10.0
+const WALKING_SPEED := 2.5
 const ENCHANTING_SPEED := 0.5
 const SIDEBAR_WIDTH := 660.0
 const STATUS_WIDTH := 340.0
@@ -19,6 +19,7 @@ const INTRO := (
 	+ " somebody to hear what they need. A “!” means there’s no rush. A red ring and an hourglass"
 	+ " mean they’ll leave when the ring runs out."
 )
+const ALREADY_ENCHANTED := "It already has %s. You can add to it or change it"
 
 @export var town: TownDefinition
 
@@ -276,14 +277,16 @@ func _on_enchant_wanted(carried: CarriedGoods) -> void:
 		carried.goods.display_name,
 		_brief_for(carried),
 		session.board_for(carried),
-		session.run.bag.reagents(),
+		session.reagents_for(carried),
 		session.run.designs
 	)
 
 
-## What people who asked for this kind of item want on it
+## What is on an item already, and what people who asked for this kind of item want on it
 func _brief_for(carried: CarriedGoods) -> String:
 	var out: PackedStringArray = []
+	if carried.design != null:
+		out.append(ALREADY_ENCHANTED % carried.enchantments_text())
 	for request in session.run.requests:
 		var definition := request.definition
 		var is_wanted := definition.goods == carried.goods and definition.wish != null

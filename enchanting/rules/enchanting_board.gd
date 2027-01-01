@@ -26,6 +26,16 @@ func _init(new_essence: EssenceDefinition, new_known: Array[EnchantmentShape]) -
 	known = new_known
 
 
+## Starts from something that was enchanted before, just as it was left
+func reopen(design: EnchantingDesign) -> void:
+	reagents = design.reagents.duplicate()
+	threads.clear()
+	placed.clear()
+	_regrow()
+	placed = design.placed.duplicate()
+	changed.emit()
+
+
 func can_insert() -> bool:
 	return reagents.size() < essence.max_reagents
 

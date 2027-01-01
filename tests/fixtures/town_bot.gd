@@ -115,7 +115,7 @@ func _do_job(request: TownRequest, plan: Array[Array]) -> bool:
 	if definition.wish != null:
 		session.advance(DRAWING_MINUTES)
 		for carried in session.run.bag.contents:
-			if carried.goods == definition.goods and carried.can_be_enchanted():
+			if carried.goods == definition.goods and carried.design == null:
 				var cost := design_for(definition).cost()
 				var have := session.run.bag.reagents()
 				if cost.keys().all(

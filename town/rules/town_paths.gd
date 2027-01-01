@@ -4,7 +4,7 @@ extends RefCounted
 ## Finds the quickest way across a map, around water and walls
 
 ## Minutes to walk one map unit of road
-const ROAD_MINUTES := 0.08
+const ROAD_MINUTES := 0.02
 
 var _terrain: MapTerrain
 var _grid := AStarGrid2D.new()

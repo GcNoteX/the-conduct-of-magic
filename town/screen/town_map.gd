@@ -17,7 +17,7 @@ const ZOOM_SECONDS := 0.4
 ## Room left around the whole town
 const WHOLE_MARGIN := 24.0
 ## Squares of the grid, as minutes of walking on a road
-const GRID_MINUTES := 5.0
+const GRID_MINUTES := 2.0
 const GRID_COLOUR := Color(0.2, 0.12, 0.06, 0.45)
 const NIGHT_COLOUR := Color(0.16, 0.14, 0.42, 0.5)
 ## How close to a thing counts as pointing at it, in screen pixels

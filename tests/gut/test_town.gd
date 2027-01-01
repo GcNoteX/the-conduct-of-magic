@@ -131,6 +131,28 @@ func test_handing_over_needs_the_right_enchantment() -> void:
 	assert_eq(session.run.designs.size(), 1, "the design can be repeated")
 
 
+func test_an_enchanted_item_can_be_enchanted_again() -> void:
+	var bot := TownBot.new(session)
+	var flame := bot.design_for(_definition(&"flame_dagger"))
+	var both := bot.design_for(_definition(&"both_dagger"))
+	session.run.bag.add(_definition(&"flame_dagger").goods)
+	var dagger := session.run.bag.contents[0]
+	for reagent in both.cost():
+		session.run.bag.add(_goods_of(reagent), 2)
+	session.enchant(dagger, flame)
+	assert_true(dagger.can_be_enchanted())
+	var board := session.board_for(dagger)
+	assert_eq(board.reagents, flame.reagents, "it opens as it was left")
+	assert_eq(board.placed.size(), flame.placed.size())
+	assert_true(board.to_design().same_result(flame))
+	session.enchant(dagger, both)
+	assert_true(_definition(&"both_dagger").is_met_by(dagger))
+	var left := session.run.bag.reagents()
+	var cost := both.cost()
+	for reagent in cost:
+		assert_eq(left.get(reagent, 0), 2 - cost[reagent], "only what was added is paid for")
+
+
 func test_bag_slots() -> void:
 	var bag := TownBag.new()
 	var shield := _definition(&"shield_plain").goods
