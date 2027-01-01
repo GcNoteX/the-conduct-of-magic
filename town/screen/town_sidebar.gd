@@ -1,8 +1,10 @@
 class_name TownSidebar
-extends VBoxContainer
+extends PanelContainer
 
-## The column beside the map: the time, gold, energy, what the player agreed to do, and the bag
+## A drawer beside the map with everything: the time, gold, energy, what the player agreed to do,
+## and the bag. TownScreen slides it in and out.
 
+signal wants_to_close
 signal wants_rest
 signal wants_menu
 signal wants_to_enchant(carried: CarriedGoods)
@@ -13,109 +15,59 @@ const TILE := 104.0
 
 var session: TownSession
 
-var _time: Label
-var _day: Label
-var _gold_bar: ProgressBar
-var _gold_label: Label
-var _energy_bar: ProgressBar
-var _energy_label: Label
+var _status: TownStatus
 var _jobs: VBoxContainer
 var _bag_title: Label
 var _bag: GridContainer
 var _item_row: HBoxContainer
-var _news: Label
 var _picked: CarriedGoods
-var _goal := 0
 
 
 func _ready() -> void:
-	add_theme_constant_override("separation", 12)
-	var top := HBoxContainer.new()
-	add_child(top)
-	_time = CandlelitStyles.add_label(top, "", CandlelitStyles.TITLE_LABEL)
-	_day = CandlelitStyles.add_label(top, "", CandlelitStyles.SOFT_LABEL)
-	_day.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	CandlelitStyles.add_button(top, "Save and leave", wants_menu.emit)
-	var gold := _add_bar(Color("c98a2b"))
-	_gold_bar = gold[0]
-	_gold_label = gold[1]
-	var energy := _add_bar(Color("4f9a63"))
-	_energy_bar = energy[0]
-	_energy_label = energy[1]
-	_energy_bar.max_value = TownTravel.FULL_ENERGY
-	CandlelitStyles.add_button(self, "Rest here", wants_rest.emit)
-	CandlelitStyles.add_label(self, "You agreed to", CandlelitStyles.HEADING_LABEL)
+	var back := StyleBoxFlat.new()
+	back.bg_color = CandlelitStyles.NIGHT
+	back.set_content_margin_all(24)
+	add_theme_stylebox_override("panel", back)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 12)
+	add_child(box)
+	_status = TownStatus.new()
+	box.add_child(_status)
+	CandlelitStyles.add_button(_status.top, "Save and leave", wants_menu.emit)
+	CandlelitStyles.add_button(_status.top, "Close", wants_to_close.emit)
+	CandlelitStyles.add_button(box, "Rest here", wants_rest.emit)
+	CandlelitStyles.add_label(box, "You agreed to", CandlelitStyles.HEADING_LABEL)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	add_child(scroll)
+	box.add_child(scroll)
 	_jobs = VBoxContainer.new()
 	_jobs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_jobs)
-	_bag_title = CandlelitStyles.add_label(self, "", CandlelitStyles.HEADING_LABEL)
+	_bag_title = CandlelitStyles.add_label(box, "", CandlelitStyles.HEADING_LABEL)
 	_bag = GridContainer.new()
 	_bag.columns = BAG_COLUMNS
-	add_child(_bag)
+	box.add_child(_bag)
 	_item_row = HBoxContainer.new()
 	_item_row.custom_minimum_size.y = 52
-	add_child(_item_row)
-	_news = CandlelitStyles.add_text(self, "", CandlelitStyles.SOFT_LABEL)
-	_news.custom_minimum_size.y = 54
+	box.add_child(_item_row)
 
 
 func show_session(new_session: TownSession) -> void:
 	session = new_session
 	_picked = null
-	for place in session.town.places:
-		_goal = maxi(_goal, place.house_price)
-	_gold_bar.max_value = _goal
+	_status.show_session(session)
 	refresh()
 
 
-func tell(text: String) -> void:
-	_news.text = text
-
-
-## Shows the time and bars, which change all the time
-func refresh_bars() -> void:
-	var run := session.run
-	_time.text = TownClock.clock_text(run.minutes)
-	_day.text = "Day %d" % session.day()
-	_gold_bar.value = run.gold
-	_gold_label.text = (
-		"%s gold" % CandlelitStyles.number(run.gold)
-		if session.has_house()
-		else "%s of %s gold" % [CandlelitStyles.number(run.gold), CandlelitStyles.number(_goal)]
-	)
-	_energy_bar.value = run.energy
-	_energy_label.text = "%d energy" % run.energy
+func pass_time(tick: float) -> void:
+	_status.pass_time(tick)
 
 
 func refresh() -> void:
-	refresh_bars()
+	_status.refresh()
 	_build_jobs()
 	_build_bag()
-
-
-func _add_bar(colour: Color) -> Array:
-	var bar := ProgressBar.new()
-	bar.show_percentage = false
-	bar.custom_minimum_size.y = 38
-	bar.step = 0.1
-	var fill := StyleBoxFlat.new()
-	fill.bg_color = colour
-	fill.set_corner_radius_all(10)
-	bar.add_theme_stylebox_override("fill", fill)
-	var back := StyleBoxFlat.new()
-	back.bg_color = CandlelitStyles.DUSK
-	back.set_corner_radius_all(10)
-	bar.add_theme_stylebox_override("background", back)
-	add_child(bar)
-	var label := CandlelitStyles.add_label(bar, "")
-	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	return [bar, label]
 
 
 func _build_jobs() -> void:

@@ -10,6 +10,8 @@ const STEP_HOURS := 0.5
 const MOST_HOURS := 14.0
 ## Game minutes that pass each second while asleep
 const SLEEP_SPEED := 100.0
+## Time flies while asleep, so the clock moves a whole hour at a time
+const TICK := 60.0
 
 var session: TownSession
 
@@ -112,10 +114,9 @@ func _refresh() -> void:
 	_leave_button.visible = not _asleep
 	if _asleep:
 		_rest_button.text = "Wake up now"
-		_outcome.text = (
-			"Asleep. It’s %s, and you have %d energy."
-			% [TownClock.clock_text(session.run.minutes), session.run.energy]
-		)
+		var time := TownClock.clock_text(session.run.minutes, TICK)
+		if not _outcome.text.contains(" %s," % time):
+			_outcome.text = "Asleep. It’s %s, and you have %d energy." % [time, session.run.energy]
 		return
 	var minutes := _slider.value * TownClock.HOUR
 	_rest_button.text = "Rest for %s" % TownClock.span_text(minutes)

@@ -2,24 +2,29 @@ class_name TownMap
 extends Control
 
 ## Shows the town from above: places, people asking for something, the player, and the way being
-## walked or considered. TownCursor tells it what is being pointed at.
+## walked. It always fills the space it has, and follows the player when that only fits part of
+## the town. TownCursor tells it what is being pointed at and when it's dragged.
 
 const PERSON_RADIUS := 25.0
 const PLAYER_RADIUS := 29.0
-## Squares of the grid shown while planning a walk, as minutes of walking on a road
+## Squares of the grid shown while walking, as minutes of walking on a road
 const GRID_MINUTES := 15.0
 const GRID_COLOUR := Color(0.2, 0.12, 0.06, 0.45)
 const NIGHT_COLOUR := Color(0.16, 0.14, 0.42, 0.5)
 ## How close to a thing counts as pointing at it, in map units
 const POINTING := 42.0
-const TIP_OFFSET := Vector2(18, 22)
+## How quickly the view catches up with the player
+const FOLLOWING := 4.0
+const HINT_GAP := 12.0
+## How far under its dot a place has its name
+const LABEL_DROP := 30.0
 
 var session: TownSession
 ## What is being pointed at: a TownRequest, a PlaceDefinition or null
 var hovered: Resource
-## The walk being considered, or null
-var planned: TownRoute
 
+## The map point in the middle of the view
+var _looking_at := Vector2.ZERO
 var _hint: PanelContainer
 var _hint_text: Label
 
@@ -38,25 +43,35 @@ func _ready() -> void:
 
 func show_session(new_session: TownSession) -> void:
 	session = new_session
-	forget_plan()
+	_looking_at = session.run.position
+	point_at(null, "")
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if session != null and is_visible_in_tree():
+		if session.travel.is_walking():
+			_looking_at = _looking_at.lerp(session.run.position, 1.0 - exp(-FOLLOWING * delta))
+		_place_hint()
 		queue_redraw()
 
 
 func zoom() -> float:
-	return minf(size.x / session.town.terrain.size.x, size.y / session.town.terrain.size.y)
+	return maxf(size.x / session.town.terrain.size.x, size.y / session.town.terrain.size.y)
 
 
 func to_screen(point: Vector2) -> Vector2:
-	return point * zoom()
+	return (point - _view_middle()) * zoom() + size / 2.0
 
 
 ## The map point under a position on the whole screen
 func map_point(screen_position: Vector2) -> Vector2:
-	return (get_global_transform().affine_inverse() * screen_position) / zoom()
+	var here := get_global_transform().affine_inverse() * screen_position
+	return (here - size / 2.0) / zoom() + _view_middle()
+
+
+## Moves the view by a distance on the screen
+func pan(by: Vector2) -> void:
+	_looking_at = _view_middle() - by / zoom()
 
 
 func contains(point: Vector2) -> bool:
@@ -86,47 +101,58 @@ func thing_at(point: Vector2) -> Resource:
 	return best
 
 
-## Shows a walk being considered, with how long it takes
-func consider(thing: Resource, route: TownRoute, screen_position: Vector2, hint: String) -> void:
+## Marks a place or person and says something about it, or nothing if `thing` is null
+func point_at(thing: Resource, hint: String) -> void:
 	hovered = thing
-	planned = route
 	_hint_text.text = hint
-	_hint.visible = not hint.is_empty()
+	_hint.visible = thing != null
 	_hint.reset_size()
-	var at := screen_position - global_position + TIP_OFFSET
-	_hint.position = at.min(size - _hint.size - Vector2(8, 8))
+	if thing != null:
+		_place_hint()
 
 
-func forget_plan() -> void:
-	hovered = null
-	planned = null
-	_hint.hide()
+## Keeps the hint just under what it's about
+func _place_hint() -> void:
+	if hovered is TownRequest and not (hovered as TownRequest).is_open():
+		point_at(null, "")
+	if hovered == null:
+		return
+	var at := to_screen(TownScreen.spot_of(hovered)) + Vector2(-_hint.size.x / 2.0, HINT_GAP)
+	if hovered is PlaceDefinition:
+		at.y += LABEL_DROP + HINT_GAP
+	_hint.position = at.clamp(Vector2.ZERO, (size - _hint.size).max(Vector2.ZERO))
+
+
+## The middle of the view, kept far enough from the edges that only the map shows
+func _view_middle() -> Vector2:
+	var half := size / 2.0 / zoom()
+	return _looking_at.clamp(half, (session.town.terrain.size - half).max(half))
+
+
+func _map_rect() -> Rect2:
+	return Rect2(to_screen(Vector2.ZERO), session.town.terrain.size * zoom())
 
 
 func _draw() -> void:
 	if session == null:
 		return
-	draw_texture_rect(
-		session.town.map, Rect2(Vector2.ZERO, to_screen(session.town.terrain.size)), false
-	)
+	draw_texture_rect(session.town.map, _map_rect(), false)
 	for patch in session.town.patches:
 		if patch.until_finished not in session.run.finished:
 			draw_texture_rect(
 				patch.texture,
-				Rect2(to_screen(patch.area.position), to_screen(patch.area.size)),
+				Rect2(to_screen(patch.area.position), patch.area.size * zoom()),
 				false
 			)
 	_draw_night()
-	if planned != null:
+	if session.travel.is_walking():
 		_draw_grid()
 	for place in session.town.places:
 		var at := to_screen(place.position)
 		draw_circle(at, 8.0, CandlelitStyles.INK, true, -1.0, true)
 		draw_circle(at, 5.0, CandlelitStyles.BRIGHT_GOLD, true, -1.0, true)
-		MapPainter.label(self, at + Vector2(0, 30), place.display_name, hovered == place)
-	if planned != null:
-		_draw_route(planned.points, planned, 0.0)
-	elif session.travel.is_walking():
+		MapPainter.label(self, at + Vector2(0, LABEL_DROP), place.display_name, hovered == place)
+	if session.travel.is_walking():
 		_draw_route(
 			session.travel.route.ahead(session.travel.walked),
 			session.travel.route,
@@ -185,7 +211,7 @@ func _draw_route(points: PackedVector2Array, whole: TownRoute, walked: float) ->
 
 func _draw_grid() -> void:
 	var step := GRID_MINUTES / TownPaths.ROAD_MINUTES * zoom()
-	var inside := Rect2(Vector2.ZERO, to_screen(session.town.terrain.size)).grow(-62.0 * zoom())
+	var inside := _map_rect().grow(-62.0 * zoom())
 	var from := to_screen(session.run.position)
 	var x := inside.position.x + fposmod(from.x - inside.position.x, step)
 	while x < inside.end.x:
@@ -200,4 +226,4 @@ func _draw_grid() -> void:
 func _draw_night() -> void:
 	var colour := NIGHT_COLOUR
 	colour.a *= TownClock.darkness(session.run.minutes)
-	draw_rect(Rect2(Vector2.ZERO, to_screen(session.town.terrain.size)), colour)
+	draw_rect(_map_rect(), colour)

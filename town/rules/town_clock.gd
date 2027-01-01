@@ -8,6 +8,10 @@ const DAY := 1440.0
 ## When the next day's requests and stock arrive
 const MORNING := 360.0
 const START := 480.0
+## The clock people see moves this many minutes at a time
+const TICK := 10.0
+## Lengths of time are rounded to this many minutes
+const SPAN_STEP := 5.0
 
 
 ## Days are counted from morning to morning, so 2:00 still belongs to the day before
@@ -19,13 +23,14 @@ static func next_morning(now: float) -> float:
 	return day_of(now) * DAY + MORNING
 
 
-static func clock_text(now: float) -> String:
-	var minute := floori(fposmod(now, DAY))
+## The time of day, rounded down to the last tick
+static func clock_text(now: float, tick: float = TICK) -> String:
+	var minute := floori(floorf(fposmod(now, DAY) / tick) * tick)
 	return "%d:%02d" % [floori(minute / HOUR), minute % 60]
 
 
 static func span_text(minutes: float) -> String:
-	var whole := ceili(minutes)
+	var whole := maxi(roundi(minutes / SPAN_STEP), 1) * int(SPAN_STEP)
 	if whole < 60:
 		return "%d min" % whole
 	if whole % 60 == 0:

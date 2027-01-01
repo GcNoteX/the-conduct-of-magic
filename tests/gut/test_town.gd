@@ -156,11 +156,33 @@ func test_a_bot_can_buy_the_house() -> void:
 		assert_true(run.has_house())
 
 
+func test_the_clock_moves_ten_minutes_at_a_time() -> void:
+	assert_eq(TownClock.clock_text(489.9), "8:00")
+	assert_eq(TownClock.clock_text(490.0), "8:10")
+	assert_eq(TownClock.clock_text(TownClock.DAY + 59.0, RestPanel.TICK), "0:00")
+
+
+func test_the_sidebar_gives_its_space_to_the_map() -> void:
+	var screen := _open_screen()
+	assert_false(screen.is_sidebar_open())
+	var wide := screen._map.size.x
+	screen._sidebar_out = 1.0
+	assert_true(screen.is_sidebar_open())
+	assert_almost_eq(screen._map.size.x, wide - TownScreen.SIDEBAR_WIDTH, 1.0)
+
+
+func test_the_map_shows_no_edges_and_points_match() -> void:
+	var screen := _open_screen()
+	var map := screen._map
+	for by: Vector2 in [Vector2.ZERO, Vector2(9999, 9999), Vector2(-9999, -9999)]:
+		map.pan(by)
+		assert_true(map._map_rect().grow(0.5).encloses(Rect2(Vector2.ZERO, map.size)))
+		var point := map.map_point(map.global_position + Vector2(200, 300))
+		assert_almost_eq(map.to_screen(point), Vector2(200, 300), Vector2(0.1, 0.1))
+
+
 func test_the_screen_opens_a_place_on_arrival() -> void:
-	var screen: TownScreen = SCENE.instantiate()
-	screen.saves_progress = false
-	add_child_autofree(screen)
-	screen._close_panel()
+	var screen := _open_screen()
 	screen._go_to(_place(&"market"))
 	assert_true(screen.session.travel.is_walking())
 	for i in 100:
@@ -168,6 +190,14 @@ func test_the_screen_opens_a_place_on_arrival() -> void:
 			screen._process(0.1)
 	assert_true(screen._place_panel.visible)
 	assert_eq(screen._place_panel.place, _place(&"market"))
+
+
+func _open_screen() -> TownScreen:
+	var screen: TownScreen = SCENE.instantiate()
+	screen.saves_progress = false
+	add_child_autofree(screen)
+	screen._close_panel()
+	return screen
 
 
 func _walk_to(point: Vector2) -> void:

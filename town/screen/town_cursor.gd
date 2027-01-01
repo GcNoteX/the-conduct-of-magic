@@ -7,10 +7,15 @@ extends Node
 signal picked_thing(thing: Resource)
 signal picked_ground(point: Vector2)
 signal stopped
+## The key that opens and closes the sidebar
+signal wants_sidebar
 
-const HINT_COST := "%s, %d energy"
-const HINT_TIRED := "%s\nToo far without a rest"
-const HINT_BLOCKED := "You can’t walk there"
+const SIDEBAR_KEY := KEY_TAB
+const HINT_COST := "%s\n%s, %d energy"
+const HINT_TIRED := "\nToo far without a rest"
+const HINT_BLOCKED := "%s\nYou can’t walk there yet"
+## How far the mouse moves with the button down before it's a drag and not a click
+const DRAG_DISTANCE := 8.0
 
 var session: TownSession
 ## Off while a panel is open
@@ -18,9 +23,13 @@ var enabled := true:
 	set(value):
 		enabled = value
 		if not enabled:
-			_map.forget_plan()
+			_is_pressed = false
+			_map.point_at(null, "")
 
 var _map: TownMap
+var _is_pressed := false
+var _is_dragging := false
+var _pressed_at := Vector2.ZERO
 
 
 func _init(map: TownMap) -> void:
@@ -28,49 +37,66 @@ func _init(map: TownMap) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if enabled and key != null and key.pressed and key.keycode == SIDEBAR_KEY and not key.echo:
+		wants_sidebar.emit()
 	if not enabled or session == null or event is not InputEventMouse:
 		return
 	var mouse: InputEventMouse = event
 	var point := _map.map_point(mouse.position)
-	if not _map.contains(point):
-		_map.forget_plan()
-		return
-	var thing := _map.thing_at(point)
 	if event is InputEventMouseMotion:
-		_point_at(thing, point, mouse.position)
+		_on_moved(event, point)
 		return
 	var button := event as InputEventMouseButton
-	if button == null or not button.pressed:
-		return
-	if button.button_index == MOUSE_BUTTON_RIGHT:
+	if button.button_index == MOUSE_BUTTON_RIGHT and button.pressed:
 		stopped.emit()
-	elif button.button_index == MOUSE_BUTTON_LEFT:
-		_map.forget_plan()
-		if thing != null:
-			picked_thing.emit(thing)
-		elif session.travel.can_reach(point):
-			picked_ground.emit(point)
+	elif button.button_index == MOUSE_BUTTON_LEFT and button.pressed:
+		_is_pressed = _map.contains(point)
+		_is_dragging = false
+		_pressed_at = mouse.position
+	elif button.button_index == MOUSE_BUTTON_LEFT and _is_pressed:
+		_is_pressed = false
+		if not _is_dragging:
+			_pick(point)
 
 
-func _point_at(thing: Resource, point: Vector2, screen_position: Vector2) -> void:
-	var to := TownScreen.spot_of(thing) if thing != null else point
-	var title := _title_of(thing)
-	if session.is_at(to):
-		_map.consider(thing, null, screen_position, title)
+func _on_moved(motion: InputEventMouseMotion, point: Vector2) -> void:
+	if _is_pressed and motion.position.distance_to(_pressed_at) > DRAG_DISTANCE:
+		_is_dragging = true
+	if _is_pressed and _is_dragging:
+		_map.point_at(null, "")
+		_map.pan(motion.relative)
 		return
+	var thing := _map.thing_at(point) if _map.contains(point) else null
+	if thing != _map.hovered:
+		_map.point_at(thing, _hint_for(thing))
+
+
+func _pick(point: Vector2) -> void:
+	var thing := _map.thing_at(point)
+	_map.point_at(null, "")
+	if thing != null:
+		picked_thing.emit(thing)
+	else:
+		picked_ground.emit(point)
+
+
+func _hint_for(thing: Resource) -> String:
+	if thing == null:
+		return ""
+	var title := _title_of(thing)
+	var to := TownScreen.spot_of(thing)
+	if session.is_at(to):
+		return title
 	var route := session.travel.plan_route(to)
 	if route == null:
-		_map.consider(thing, null, screen_position, HINT_BLOCKED)
-		return
+		return HINT_BLOCKED % title
 	var minutes := route.total_minutes()
-	var hint := (
-		HINT_COST % [TownClock.span_text(minutes), ceili(session.travel.energy_for(minutes))]
-	)
+	var cost := ceili(session.travel.energy_for(minutes))
+	var hint := HINT_COST % [title, TownClock.span_text(minutes), cost]
 	if minutes > session.travel.walking_left():
-		hint = HINT_TIRED % hint
-	if not title.is_empty():
-		hint = title + "\n" + hint
-	_map.consider(thing, route, screen_position, hint)
+		hint += HINT_TIRED
+	return hint
 
 
 func _title_of(thing: Resource) -> String:

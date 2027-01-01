@@ -9,6 +9,9 @@ const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 ## Game minutes that pass each second
 const WALKING_SPEED := 10.0
 const ENCHANTING_SPEED := 0.5
+const SIDEBAR_WIDTH := 660.0
+const STATUS_WIDTH := 340.0
+const SLIDE_SECONDS := 0.25
 const INTRO := (
 	"You have a bag, a little gold and two enchantments. People around Hollowmere need things:"
 	+ " some want an item enchanted, some just want it brought to them. Earn 1,000 gold and buy"
@@ -25,6 +28,17 @@ var saves_progress := true
 var _map: TownMap
 var _cursor: TownCursor
 var _sidebar: TownSidebar
+## What stays visible while the sidebar is closed
+var _corner: PanelContainer
+var _status: TownStatus
+var _open_button: Button
+var _toast: TownToast
+var _sliding: Tween
+## How far the sidebar is out, from 0 to 1
+var _sidebar_out := 0.0:
+	set(value):
+		_sidebar_out = value
+		_lay_out()
 var _shade: ColorRect
 var _place_panel: PlacePanel
 var _request_panel: RequestPanel
@@ -69,6 +83,7 @@ func start(run: TownRun) -> void:
 	_cursor.session = session
 	_map.show_session(session)
 	_sidebar.show_session(session)
+	_status.show_session(session)
 
 
 func _process(delta: float) -> void:
@@ -87,7 +102,9 @@ func _start_again() -> void:
 func _queue_refresh() -> void:
 	# The clock changes every frame; the lists only need it when something else did
 	if session.travel.is_walking() or _enchanting.visible or _rest_panel.is_asleep():
-		_sidebar.refresh_bars()
+		var tick := RestPanel.TICK if _rest_panel.is_asleep() else TownClock.TICK
+		_sidebar.pass_time(tick)
+		_status.pass_time(tick)
 	elif not _refresh_queued:
 		_refresh_queued = true
 		_refresh.call_deferred()
@@ -95,7 +112,7 @@ func _queue_refresh() -> void:
 
 func _refresh() -> void:
 	_refresh_queued = false
-	_sidebar.refresh()
+	_refresh_sidebar()
 	if _open_panel == _place_panel:
 		_place_panel.refresh()
 		if session.has_house() and session.run.minutes == session.run.house_bought_at:
@@ -104,14 +121,50 @@ func _refresh() -> void:
 		_request_panel.refresh()
 
 
+func _refresh_sidebar() -> void:
+	_sidebar.refresh()
+	_status.refresh()
+	var taken := session.run.requests.filter(
+		func(r: TownRequest) -> bool: return r.state == TownRequest.State.TAKEN
+	)
+	_open_button.text = "Bag and requests (%d)" % taken.size()
+
+
 func _on_announced(text: String) -> void:
-	_sidebar.tell(text)
-	_sidebar.refresh.call_deferred()
+	_toast.tell(text)
+	_refresh_sidebar.call_deferred()
 
 
 func _save() -> void:
 	if saves_progress:
 		TownSaves.write(session.run)
+
+
+# The sidebar
+
+
+func is_sidebar_open() -> bool:
+	return _sidebar_out > 0.5
+
+
+func open_sidebar(is_open: bool) -> void:
+	if _sliding != null:
+		_sliding.kill()
+	_sliding = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_sliding.tween_property(self, "_sidebar_out", 1.0 if is_open else 0.0, SLIDE_SECONDS)
+
+
+func _on_toggle_wanted() -> void:
+	open_sidebar(not is_sidebar_open())
+
+
+## The map takes whatever the sidebar leaves
+func _lay_out() -> void:
+	_map.offset_right = -SIDEBAR_WIDTH * _sidebar_out
+	_sidebar.offset_left = -SIDEBAR_WIDTH * _sidebar_out
+	_sidebar.offset_right = SIDEBAR_WIDTH * (1.0 - _sidebar_out)
+	_sidebar.visible = _sidebar_out > 0.0
+	_corner.visible = not is_sidebar_open()
 
 
 # Walking
@@ -134,7 +187,7 @@ func _walk_to(point: Vector2) -> void:
 		return
 	var route := session.travel.plan_route(point)
 	if route == null:
-		_sidebar.tell("There’s no way to walk there.")
+		_toast.tell("There’s no way to walk there.")
 	elif session.run.energy < 1.0:
 		_on_rest_wanted()
 	else:
@@ -159,7 +212,7 @@ func _on_stopped() -> void:
 
 
 func _on_morning() -> void:
-	_sidebar.tell("It’s the morning of day %d. There are fresh goods." % session.day())
+	_toast.tell("It’s the morning of day %d. There are fresh goods." % session.day())
 	_save()
 
 
@@ -234,7 +287,7 @@ func _brief_for(carried: CarriedGoods) -> String:
 func _on_enchanted(design: EnchantingDesign) -> void:
 	_close_enchanting()
 	session.enchant(_enchanted_item, design)
-	_sidebar.tell("You made this: %s." % _enchanted_item.describe().to_lower())
+	_toast.tell("You made this: %s." % _enchanted_item.describe().to_lower())
 
 
 func _close_enchanting() -> void:
@@ -276,29 +329,18 @@ func _build_ui() -> void:
 	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(backdrop)
-	var columns := HBoxContainer.new()
-	columns.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	columns.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	columns.add_theme_constant_override("separation", 0)
-	add_child(columns)
 	_map = TownMap.new()
-	# As tall as the screen, and as wide as the picture then is
-	_map.custom_minimum_size.x = 1260
-	_map.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_map.size_flags_stretch_ratio = 2.0
-	columns.add_child(_map)
-	var margin := MarginContainer.new()
-	for side: String in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 24)
-	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	columns.add_child(margin)
+	_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_map)
 	_sidebar = TownSidebar.new()
-	margin.add_child(_sidebar)
+	_sidebar.set_anchors_and_offsets_preset(Control.PRESET_RIGHT_WIDE)
+	add_child(_sidebar)
 	_shade = ColorRect.new()
 	_shade.color = Color(CandlelitStyles.NIGHT, 0.6)
 	_shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_shade.hide()
 	_map.add_child(_shade)
+	_build_corner()
 	var centre := CenterContainer.new()
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -310,6 +352,13 @@ func _build_ui() -> void:
 	for panel: Control in [_place_panel, _request_panel, _rest_panel, _notice]:
 		centre.add_child(panel)
 		panel.hide()
+	_toast = TownToast.new()
+	_toast.set_anchors_and_offsets_preset(
+		Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 40
+	)
+	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_toast.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_map.add_child(_toast)
 	_enchanting = EnchantingScreen.new()
 	add_child(_enchanting)
 	_enchanting.hide()
@@ -318,6 +367,8 @@ func _build_ui() -> void:
 	_cursor.picked_thing.connect(_go_to)
 	_cursor.picked_ground.connect(_on_picked_ground)
 	_cursor.stopped.connect(_on_stopped)
+	_cursor.wants_sidebar.connect(_on_toggle_wanted)
+	_sidebar.wants_to_close.connect(_on_toggle_wanted)
 	_sidebar.wants_rest.connect(_on_rest_wanted)
 	_sidebar.wants_menu.connect(_leave)
 	_sidebar.wants_to_enchant.connect(_on_enchant_wanted)
@@ -328,3 +379,21 @@ func _build_ui() -> void:
 	_rest_panel.closed.connect(_on_rest_closed)
 	_enchanting.enchanted.connect(_on_enchanted)
 	_enchanting.put_away.connect(_close_enchanting)
+	_lay_out()
+
+
+func _build_corner() -> void:
+	_corner = PanelContainer.new()
+	_corner.custom_minimum_size.x = STATUS_WIDTH
+	_corner.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 20
+	)
+	_corner.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_map.add_child(_corner)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_corner.add_child(box)
+	_status = TownStatus.new()
+	box.add_child(_status)
+	_open_button = CandlelitStyles.add_button(box, "", _on_toggle_wanted)
+	_open_button.tooltip_text = "Tab"
