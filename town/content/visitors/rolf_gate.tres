@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/rolf.tres" id="1_nuvg4"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_31khg"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_bj51s"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_xkdvu"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_6lrt4"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_s5tyn"]
+
+[sub_resource type="Resource" id="Resource_nuvg4"]
+script = ExtResource("4_xkdvu")
+wanted = Array[ExtResource("5_6lrt4")]([ExtResource("6_s5tyn")])
+
+[sub_resource type="Resource" id="Resource_31khg"]
+script = ExtResource("3_bj51s")
+kinds = Array[int]([3])
+wish = SubResource("Resource_nuvg4")
+
+[resource]
+script = ExtResource("2_31khg")
+id = &"rolf_gate"
+person = ExtResource("1_nuvg4")
+words = "Standing still all night, your fingers go first."
+hint = "My fingers wouldn’t thank me."
+thanks = "That’s the stuff."
+wanted = SubResource("Resource_31khg")
+parts = 5

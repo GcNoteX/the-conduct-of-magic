@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_granny_0_0.webp" id="1_6qlcb"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_0_1.webp" id="2_7jkgt"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_1_0.webp" id="3_mry8j"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_1_1.webp" id="4_2x8se"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_2_0.webp" id="5_8m6fv"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_2_1.webp" id="6_fthep"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_jg57h"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_0_0.webp" id="8_hayyg"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_0_1.webp" id="9_fny73"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_1_0.webp" id="10_o71gm"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_1_1.webp" id="11_wqxvv"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_2_0.webp" id="12_cgt3j"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_granny_2_1.webp" id="13_x5wxv"]
+
+[resource]
+script = ExtResource("7_jg57h")
+drawings = Array[Texture2D]([ExtResource("1_6qlcb"), ExtResource("2_7jkgt"), ExtResource("3_mry8j"), ExtResource("4_2x8se"), ExtResource("5_8m6fv"), ExtResource("6_fthep")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-118, -159)
+neck = 139.32
+small_drawings = Array[Texture2D]([ExtResource("8_hayyg"), ExtResource("9_fny73"), ExtResource("10_o71gm"), ExtResource("11_wqxvv"), ExtResource("12_cgt3j"), ExtResource("13_x5wxv")])
+small_offset = Vector2(-62, -202.5)
+small_neck = 196.0

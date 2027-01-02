@@ -1,0 +1,842 @@
+[gd_resource type="Resource" script_class="VillageDefinition" format=3]
+
+[ext_resource type="Script" path="res://village/rules/village_day_plan.gd" id="1_u6c8e"]
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="2_lnlfb"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_tool.tres" id="3_j00xq"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_weapon.tres" id="4_7wob4"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_weapon.tres" id="5_lpwn6"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_flaming_tool.tres" id="6_shwxo"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_weapon_care.tres" id="7_3jelc"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_tool.tres" id="8_llwf8"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_without_item.tres" id="9_ffyk1"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_dressed_as_garrison.tres" id="10_6gjlv"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_weapon_care.tres" id="11_bh7yx"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_in_plain_clothes.tres" id="12_fhkdr"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="13_2uw6d"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="14_b56ld"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="15_vsexm"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="16_k0el1"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="17_atq53"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="18_gp1gv"]
+[ext_resource type="Resource" path="res://village/content/people/body_ada.tres" id="19_4wiqh"]
+[ext_resource type="Resource" path="res://village/content/people/body_rolf.tres" id="20_254h0"]
+[ext_resource type="Resource" path="res://village/content/people/body_yusuf.tres" id="21_b7lna"]
+[ext_resource type="Resource" path="res://village/content/people/body_ines.tres" id="22_iwlyf"]
+[ext_resource type="Resource" path="res://village/content/people/head_ada.tres" id="23_c24i5"]
+[ext_resource type="Resource" path="res://village/content/people/head_rolf.tres" id="24_1ivcg"]
+[ext_resource type="Resource" path="res://village/content/people/head_yusuf.tres" id="25_m0ga0"]
+[ext_resource type="Resource" path="res://village/content/people/head_ines.tres" id="26_6rgh0"]
+[ext_resource type="Script" path="res://town/rules/terrain_area.gd" id="27_2rplu"]
+[ext_resource type="Script" path="res://town/rules/map_terrain.gd" id="28_53n0n"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="29_fi28v"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="30_e3tny"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="31_s8lqp"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="32_rk0sb"]
+[ext_resource type="Resource" path="res://village/content/items/sword.tres" id="33_o5bv3"]
+[ext_resource type="Resource" path="res://village/content/items/spear.tres" id="34_texgd"]
+[ext_resource type="Resource" path="res://village/content/items/bow.tres" id="35_6g1dx"]
+[ext_resource type="Resource" path="res://village/content/items/steel_sword.tres" id="36_pil1e"]
+[ext_resource type="Resource" path="res://village/content/items/sickle.tres" id="37_ulwdf"]
+[ext_resource type="Resource" path="res://village/content/items/bucket.tres" id="38_rlm1j"]
+[ext_resource type="Resource" path="res://village/content/items/lantern.tres" id="39_yrcem"]
+[ext_resource type="Resource" path="res://village/content/items/pan.tres" id="40_0gfy4"]
+[ext_resource type="Resource" path="res://village/content/items/boots.tres" id="41_jiyxx"]
+[ext_resource type="Resource" path="res://village/content/items/horseshoe.tres" id="42_uku4u"]
+[ext_resource type="Resource" path="res://village/content/items/kettle.tres" id="43_7ragb"]
+[ext_resource type="Resource" path="res://village/content/items/steel_shovel.tres" id="44_k5o8v"]
+[ext_resource type="Script" path="res://enchanting/rules/essence_definition.gd" id="45_qxjji"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="46_taba0"]
+[ext_resource type="Script" path="res://village/rules/village_place.gd" id="47_tgalo"]
+[ext_resource type="Texture2D" path="res://village/art/map_garrison.webp" id="48_hdom7"]
+[ext_resource type="Resource" path="res://village/content/people/uncle.tres" id="49_fksgo"]
+[ext_resource type="Script" path="res://town/rules/lesson_definition.gd" id="50_ljwpg"]
+[ext_resource type="Script" path="res://town/rules/stock_line.gd" id="51_qjxvk"]
+[ext_resource type="Texture2D" path="res://village/art/at_garrison.webp" id="52_2rpow"]
+[ext_resource type="Texture2D" path="res://village/art/map_library.webp" id="53_ghx0y"]
+[ext_resource type="Resource" path="res://village/content/people/librarian.tres" id="54_adfm2"]
+[ext_resource type="Texture2D" path="res://village/art/at_library.webp" id="55_k6y57"]
+[ext_resource type="Texture2D" path="res://village/art/map_farm.webp" id="56_b64vn"]
+[ext_resource type="Resource" path="res://village/content/people/farmer.tres" id="57_um832"]
+[ext_resource type="Texture2D" path="res://village/art/at_farm.webp" id="58_u723m"]
+[ext_resource type="Texture2D" path="res://village/art/map_smith.webp" id="59_blwkj"]
+[ext_resource type="Resource" path="res://village/content/people/smith.tres" id="60_5ab87"]
+[ext_resource type="Texture2D" path="res://village/art/at_smith.webp" id="61_n2psq"]
+[ext_resource type="Texture2D" path="res://village/art/map_peddler.webp" id="62_50rfj"]
+[ext_resource type="Resource" path="res://village/content/people/peddler.tres" id="63_dwtx0"]
+[ext_resource type="Resource" path="res://town/content/goods/ruby.tres" id="64_nl2rs"]
+[ext_resource type="Resource" path="res://town/content/goods/sapphire.tres" id="65_xhc7w"]
+[ext_resource type="Resource" path="res://town/content/goods/moonstone.tres" id="66_cvsb6"]
+[ext_resource type="Resource" path="res://town/content/goods/amber.tres" id="67_0q4d1"]
+[ext_resource type="Texture2D" path="res://village/art/at_peddler.webp" id="68_u7bk8"]
+[ext_resource type="Texture2D" path="res://village/art/map_merchant.webp" id="69_ylgy1"]
+[ext_resource type="Resource" path="res://village/content/people/merchant.tres" id="70_38coo"]
+[ext_resource type="Texture2D" path="res://village/art/at_merchant.webp" id="71_kmqpc"]
+[ext_resource type="Resource" path="res://village/content/people/body_dunstan.tres" id="72_nlkeq"]
+[ext_resource type="Resource" path="res://village/content/people/head_lotte.tres" id="73_mhfv3"]
+[ext_resource type="Script" path="res://village/rules/visitor_look.gd" id="74_s62yj"]
+[ext_resource type="Script" path="res://village/rules/order_rule.gd" id="75_yiwxl"]
+[ext_resource type="Script" path="res://village/rules/weapon_rule.gd" id="76_kuxxg"]
+[ext_resource type="Script" path="res://village/rules/village_definition.gd" id="77_4coea"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/moonstone.tres" id="78_5gv4o"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/amber.tres" id="79_y7ugl"]
+[ext_resource type="Resource" path="res://village/content/people/body_beatrix.tres" id="80_h5asr"]
+[ext_resource type="Resource" path="res://village/content/people/body_elsa.tres" id="81_sl2ke"]
+[ext_resource type="Resource" path="res://village/content/people/body_hanne.tres" id="82_nd6ix"]
+[ext_resource type="Resource" path="res://village/content/people/body_marta.tres" id="83_tw3ij"]
+[ext_resource type="Resource" path="res://village/content/people/body_fisher.tres" id="84_cntbi"]
+[ext_resource type="Resource" path="res://village/content/people/body_rogue.tres" id="85_pa3p6"]
+[ext_resource type="Resource" path="res://village/content/people/body_granny.tres" id="86_ucstp"]
+[ext_resource type="Resource" path="res://village/content/people/head_beatrix.tres" id="87_8fk3o"]
+[ext_resource type="Resource" path="res://village/content/people/head_dunstan.tres" id="88_stuvf"]
+[ext_resource type="Resource" path="res://village/content/people/head_elsa.tres" id="89_pxm3o"]
+[ext_resource type="Resource" path="res://village/content/people/head_hanne.tres" id="90_6xdvc"]
+[ext_resource type="Resource" path="res://village/content/people/head_marta.tres" id="91_y5htx"]
+[ext_resource type="Resource" path="res://village/content/people/head_fisher.tres" id="92_q0qwv"]
+[ext_resource type="Resource" path="res://village/content/people/head_rogue.tres" id="93_i6vgl"]
+[ext_resource type="Resource" path="res://village/content/people/head_granny.tres" id="94_68ret"]
+
+[sub_resource type="Resource" id="Resource_6x532"]
+script = ExtResource("1_u6c8e")
+kinds = Array[ExtResource("2_lnlfb")]([ExtResource("3_j00xq"), ExtResource("4_7wob4"), ExtResource("5_lpwn6"), ExtResource("3_j00xq")])
+
+[sub_resource type="Resource" id="Resource_q3vi5"]
+script = ExtResource("1_u6c8e")
+kinds = Array[ExtResource("2_lnlfb")]([ExtResource("4_7wob4"), ExtResource("6_shwxo"), ExtResource("3_j00xq"), ExtResource("7_3jelc"), ExtResource("8_llwf8")])
+
+[sub_resource type="Resource" id="Resource_6rlmd"]
+script = ExtResource("1_u6c8e")
+kinds = Array[ExtResource("2_lnlfb")]([ExtResource("9_ffyk1"), ExtResource("10_6gjlv"), ExtResource("11_bh7yx"), ExtResource("3_j00xq"), ExtResource("5_lpwn6")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_5dwvh"]
+script = ExtResource("1_u6c8e")
+kinds = Array[ExtResource("2_lnlfb")]([ExtResource("12_fhkdr"), ExtResource("3_j00xq"), ExtResource("9_ffyk1"), ExtResource("10_6gjlv"), ExtResource("4_7wob4")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_rwqpx"]
+script = ExtResource("1_u6c8e")
+kinds = Array[ExtResource("2_lnlfb")]([ExtResource("3_j00xq"), ExtResource("3_j00xq"), ExtResource("4_7wob4"), ExtResource("12_fhkdr"), ExtResource("10_6gjlv"), ExtResource("6_shwxo"), ExtResource("9_ffyk1")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_v7tow"]
+script = ExtResource("27_2rplu")
+display_name = "The river"
+shape = 1
+points = PackedVector2Array(1490, -30, 1473.665, 21.315, 1456.52, 72.72, 1445.855, 123.405, 1450.32, 172.64, 1470, 220.625, 1487.88, 268.16, 1486.495, 316, 1462.48, 364, 1430.185, 412, 1405, 460, 1394.8225, 507.685, 1391.08, 555.28, 1384.4575, 603.595, 1365.68, 654, 1336.25, 706.875, 1309.52, 758.4, 1299.2025, 804.305, 1309.56, 841.52, 1326.7574, 877.115, 1335, 920, 1327.38, 974.855, 1311.84, 1036.64, 1294.86, 1099.685)
+width = 74.0
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_os00q"]
+script = ExtResource("27_2rplu")
+display_name = "The east woods"
+points = PackedVector2Array(1415, 720, 1498.7318, 664.3149, 1600.758, 635.9184, 1712.0991, 637.95917, 1781.4286, 669.242, 1806.1224, 729.9417, 1821.4578, 835.84546, 1810, 945, 1742.0991, 970.30615, 1632.9592, 971.6472, 1474.1837, 973.863, 1385.933, 946.0204, 1374.6793, 887.2449, 1380.2478, 805.8892, 1415, 720)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_sgkcc"]
+script = ExtResource("27_2rplu")
+display_name = "The north woods"
+points = PackedVector2Array(755, 100, 900.0729, 92.12828, 1089.6938, 93.41108, 1278.6735, 91.40525, 1378.4985, 108.338196, 1382.5219, 143.09038, 1328.0321, 166.63557, 1225, 180, 1079.9855, 172.18658, 967.1574, 174.78134, 938.3528, 210.52478, 903.89215, 216.29738, 857.1283, 188.60059, 787.1866, 144.62973, 755, 100)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_3cqth"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(394.98767, 670.6843, 471.9618, 662.56885, 491.55185, 713.26056, 416.43015, 721.73566, 394.98767, 670.6843)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_r0xu4"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(417.40982, 726.2816, 494.38394, 718.16614, 513.974, 768.85785, 438.8523, 777.33295, 417.40982, 726.2816)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_5bl4r"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(476.39798, 660.8679, 553.37213, 652.75244, 572.96216, 703.44415, 497.84045, 711.91925, 476.39798, 660.8679)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_vhk8n"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(498.82013, 716.4652, 575.79425, 708.34973, 595.38434, 759.04144, 520.26263, 767.51654, 498.82013, 716.4652)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_oi0cw"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(563.70135, 764.24365, 640.5725, 773.0532, 647.774, 823.6768, 572.62274, 815.58813, 563.70135, 764.24365)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_y6j17"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(572.51166, 819.9639, 649.3828, 828.7735, 656.5843, 879.39703, 581.4331, 871.3084, 572.51166, 819.9639)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_13a0w"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(581.322, 875.68414, 658.1931, 884.4937, 665.39465, 935.11725, 590.2434, 927.0286, 581.322, 875.68414)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_36sdl"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(645.2917, 772.43, 722.16284, 781.23956, 729.3643, 831.86316, 654.2131, 823.7745, 645.2917, 772.43)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_0ka03"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(654.10205, 828.15027, 730.97314, 836.95984, 738.1746, 887.5834, 663.02344, 879.49475, 654.10205, 828.15027)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_kxky6"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(662.91235, 883.8705, 739.7835, 892.68005, 746.985, 943.3036, 671.83374, 935.21497, 662.91235, 883.8705)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_ibcqx"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(431.8633, 508.83585, 509.08502, 513.8068, 519.0962, 564.6622, 443.63147, 560.33246, 431.8633, 508.83585)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_10rub"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(588.6717, 253.88074, 665.9405, 258.0822, 676.51495, 308.96866, 601.0101, 305.39233, 588.6717, 253.88074)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_1j08q"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(670.60614, 257.15985, 747.8749, 261.36136, 758.44934, 312.2478, 682.94446, 308.67145, 670.60614, 257.15985)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_x0g03"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(752.5405, 260.439, 829.80927, 264.64047, 840.3837, 315.52692, 764.8789, 311.95056, 752.5405, 260.439)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_74a5m"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1075.9705, 874.4973, 1153.0049, 881.77356, 1161.3287, 932.50507, 1086.0295, 925.9181, 1075.9705, 874.4973)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_hgf64"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1157.7083, 881.0503, 1234.7426, 888.32654, 1243.0664, 939.05804, 1167.7672, 932.47107, 1157.7083, 881.0503)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_4vh3w"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1195.3033, 233.89212, 1272.4221, 227.31137, 1290.8888, 278.09863, 1215.6138, 285.07288, 1195.3033, 233.89212)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_gl4w7"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1216.493, 289.61237, 1293.6118, 283.03162, 1312.0785, 333.81888, 1236.8035, 340.79312, 1216.493, 289.61237)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_fnmvc"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1276.8937, 225.70578, 1354.0125, 219.12503, 1372.4791, 269.9123, 1297.2041, 276.88654, 1276.8937, 225.70578)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_sn10g"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1298.0834, 281.42603, 1375.2021, 274.84528, 1393.6688, 325.63254, 1318.3938, 332.60678, 1298.0834, 281.42603)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_vpynh"]
+script = ExtResource("27_2rplu")
+display_name = "A field"
+points = PackedVector2Array(1492.6556, 527.117, 1569.1085, 538.982, 1574.0735, 589.329, 1499.3081, 578.2473, 1492.6556, 527.117)
+slowness = 3.0
+
+[sub_resource type="Resource" id="Resource_lhnbq"]
+script = ExtResource("27_2rplu")
+display_name = "Road 0"
+shape = 1
+points = PackedVector2Array(245, 640, 312.98834, 629.0671, 380.74344, 617.7609, 449.66473, 608.3207, 521.3557, 602.9708, 596.6035, 601.9475, 672.3178, 602.5802, 745, 602, 812.9009, 599.2274, 878.0029, 595.6152, 942.4053, 591.793)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_k4h4u"]
+script = ExtResource("27_2rplu")
+display_name = "Road 1"
+shape = 1
+points = PackedVector2Array(975, 590, 1024.446, 594.3149, 1074.242, 599.2128, 1122.2886, 601.1953, 1166.8368, 596.77844, 1208.6735, 585.56854, 1248.0613, 571.793, 1285, 560, 1318.3236, 552.0554, 1348.7318, 545.62683, 1379.0233, 538.965, 1411.793, 530.61224, 1446.7784, 521.2245, 1481.8805, 511.02042, 1515, 500, 1546.3411, 487.52188, 1576.3411, 473.97086, 1603.2507, 460.8863, 1625.2186, 449.65598, 1641.7201, 440.0175, 1655.5977, 431.0787, 1670, 422)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_8n3ni"]
+script = ExtResource("27_2rplu")
+display_name = "Road 2"
+shape = 1
+points = PackedVector2Array(1515, 500, 1567.828, 519.621, 1620.0729, 540.2332, 1675.2333, 555.8892, 1736.6619, 560.8892, 1804.3586, 555.2332, 1874.9708, 544.621, 1945, 535)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_haksx"]
+script = ExtResource("27_2rplu")
+display_name = "Road 3"
+shape = 1
+points = PackedVector2Array(975, 590, 990.4811, 629.70844, 1007.01166, 669.3003, 1018.29443, 709.4752, 1017.3761, 750.29156, 1001.50146, 789.91254, 982.828, 831.74927, 975, 880, 984.4898, 937.7551, 1003.7755, 1002.04083, 1025.5103, 1067.9592)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_6ehwo"]
+script = ExtResource("27_2rplu")
+display_name = "Road 4"
+shape = 1
+points = PackedVector2Array(975, 590, 975.5248, 551.9825, 975.11664, 513.6152, 979.37317, 476.99707, 994.02625, 443.8076, 1020.17786, 413.04956, 1050.0145, 384.92712, 1075, 360, 1091.7755, 339.51602, 1104.6327, 322.57727, 1116.5103, 306.52478)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_8l6v7"]
+script = ExtResource("27_2rplu")
+display_name = "Road 5"
+shape = 1
+points = PackedVector2Array(595, 603, 587.7988, 572.6093, 580.57434, 541.8338, 573.4665, 512.9825, 566.6093, 488.26822, 560.0029, 467.69095, 553.5131, 449.0379, 547, 430)
+width = 30.0
+
+[sub_resource type="Resource" id="Resource_qg0mu"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(794, 420, 866, 420, 866, 486, 794, 486)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_knmbb"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(719, 490, 791, 490, 791, 556, 719, 556)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_pfoeh"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(644, 520, 716, 520, 716, 586, 644, 586)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_5l2dy"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1039, 445, 1111, 445, 1111, 511, 1039, 511)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_ev4jt"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1109, 495, 1181, 495, 1181, 561, 1109, 561)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_7cbtt"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1129, 390, 1201, 390, 1201, 456, 1129, 456)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_ipm3p"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1199, 440, 1271, 440, 1271, 506, 1199, 506)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_543lg"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(749, 630, 821, 630, 821, 696, 749, 696)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_3gc0q"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(834, 650, 906, 650, 906, 716, 834, 716)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_xuu55"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(669, 635, 741, 635, 741, 701, 669, 701)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_gy6xt"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(849, 735, 921, 735, 921, 801, 849, 801)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_txtyd"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1049, 645, 1121, 645, 1121, 711, 1049, 711)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_71dq2"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1039, 735, 1111, 735, 1111, 801, 1039, 801)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_m7bwo"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1129, 690, 1201, 690, 1201, 756, 1129, 756)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_652q6"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1109, 780, 1181, 780, 1181, 846, 1109, 846)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_2fyvx"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(869, 370, 941, 370, 941, 436, 869, 436)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_3gi2a"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(809, 320, 881, 320, 881, 386, 809, 386)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_1usi4"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1204, 360, 1276, 360, 1276, 426, 1204, 426)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_v147x"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(969, 330, 1041, 330, 1041, 396, 969, 396)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_b8h7e"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(729, 730, 801, 730, 801, 796, 729, 796)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_4v664"]
+script = ExtResource("27_2rplu")
+display_name = "Off the map"
+points = PackedVector2Array(0, 0, 340, 0, 340, 1080, 0, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_357ny"]
+script = ExtResource("27_2rplu")
+display_name = "Off the map"
+points = PackedVector2Array(1838, 0, 1920, 0, 1920, 1080, 1838, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_cyn17"]
+script = ExtResource("27_2rplu")
+display_name = "Off the map"
+points = PackedVector2Array(0, 0, 1920, 0, 1920, 86, 0, 86)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_oashq"]
+script = ExtResource("27_2rplu")
+display_name = "Off the map"
+points = PackedVector2Array(0, 992, 1920, 992, 1920, 1080, 0, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_h6fru"]
+script = ExtResource("27_2rplu")
+display_name = "The title"
+points = PackedVector2Array(356, 90, 840, 90, 840, 205, 356, 205)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_7w3ws"]
+script = ExtResource("27_2rplu")
+display_name = "The compass"
+points = PackedVector2Array(375, 790, 528, 790, 528, 975, 375, 975)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_1ex6k"]
+script = ExtResource("27_2rplu")
+display_name = "The mountains"
+points = PackedVector2Array(1530, 86, 1838, 86, 1838, 265, 1530, 265)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_kc4x8"]
+script = ExtResource("27_2rplu")
+display_name = "The shop"
+points = PackedVector2Array(875, 440, 985, 440, 985, 545, 875, 545)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_w4e7t"]
+script = ExtResource("27_2rplu")
+display_name = "The library"
+points = PackedVector2Array(1095, 155, 1216, 155, 1216, 292, 1095, 292)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_cyyqt"]
+script = ExtResource("27_2rplu")
+display_name = "The farm"
+points = PackedVector2Array(433, 322, 567, 322, 567, 428, 433, 428)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_qk0q2"]
+script = ExtResource("27_2rplu")
+display_name = "The mill"
+points = PackedVector2Array(628, 270, 728, 270, 728, 388, 628, 388)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_8gyeb"]
+script = ExtResource("27_2rplu")
+display_name = "The smith"
+points = PackedVector2Array(1210, 610, 1324, 610, 1324, 706, 1210, 706)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_7we1f"]
+script = ExtResource("27_2rplu")
+display_name = "The peddler"
+points = PackedVector2Array(1018, 560, 1086, 560, 1086, 628, 1018, 628)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_2vvac"]
+script = ExtResource("27_2rplu")
+display_name = "The merchant"
+points = PackedVector2Array(884, 880, 962, 880, 962, 945, 884, 945)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_lcdrq"]
+script = ExtResource("27_2rplu")
+display_name = "The well"
+points = PackedVector2Array(944, 545, 990, 545, 990, 590, 944, 590)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_k2jbg"]
+script = ExtResource("27_2rplu")
+display_name = "The garrison"
+points = PackedVector2Array(1545, 264, 1795, 264, 1795, 408, 1545, 408)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_i3ut6"]
+script = ExtResource("28_53n0n")
+size = Vector2(1920, 1080)
+cell = 12.0
+border = 30.0
+open_slowness = 2.2
+areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_v7tow"), SubResource("Resource_os00q"), SubResource("Resource_sgkcc"), SubResource("Resource_3cqth"), SubResource("Resource_r0xu4"), SubResource("Resource_5bl4r"), SubResource("Resource_vhk8n"), SubResource("Resource_oi0cw"), SubResource("Resource_y6j17"), SubResource("Resource_13a0w"), SubResource("Resource_36sdl"), SubResource("Resource_0ka03"), SubResource("Resource_kxky6"), SubResource("Resource_ibcqx"), SubResource("Resource_10rub"), SubResource("Resource_1j08q"), SubResource("Resource_x0g03"), SubResource("Resource_74a5m"), SubResource("Resource_hgf64"), SubResource("Resource_4vh3w"), SubResource("Resource_gl4w7"), SubResource("Resource_fnmvc"), SubResource("Resource_sn10g"), SubResource("Resource_vpynh"), SubResource("Resource_lhnbq"), SubResource("Resource_k4h4u"), SubResource("Resource_8n3ni"), SubResource("Resource_haksx"), SubResource("Resource_6ehwo"), SubResource("Resource_8l6v7"), SubResource("Resource_qg0mu"), SubResource("Resource_knmbb"), SubResource("Resource_pfoeh"), SubResource("Resource_5l2dy"), SubResource("Resource_ev4jt"), SubResource("Resource_7cbtt"), SubResource("Resource_ipm3p"), SubResource("Resource_543lg"), SubResource("Resource_3gc0q"), SubResource("Resource_xuu55"), SubResource("Resource_gy6xt"), SubResource("Resource_txtyd"), SubResource("Resource_71dq2"), SubResource("Resource_m7bwo"), SubResource("Resource_652q6"), SubResource("Resource_2fyvx"), SubResource("Resource_3gi2a"), SubResource("Resource_1usi4"), SubResource("Resource_v147x"), SubResource("Resource_b8h7e"), SubResource("Resource_4v664"), SubResource("Resource_357ny"), SubResource("Resource_cyn17"), SubResource("Resource_oashq"), SubResource("Resource_h6fru"), SubResource("Resource_7w3ws"), SubResource("Resource_1ex6k"), SubResource("Resource_kc4x8"), SubResource("Resource_w4e7t"), SubResource("Resource_cyyqt"), SubResource("Resource_qk0q2"), SubResource("Resource_8gyeb"), SubResource("Resource_7we1f"), SubResource("Resource_2vvac"), SubResource("Resource_lcdrq"), SubResource("Resource_k2jbg")])
+
+[sub_resource type="Resource" id="Resource_roac1"]
+script = ExtResource("50_ljwpg")
+shape = ExtResource("17_atq53")
+price = 0
+
+[sub_resource type="Resource" id="Resource_tq3t4"]
+script = ExtResource("47_tgalo")
+building = ExtResource("48_hdom7")
+building_position = Vector2(1543, 254)
+view = ExtResource("52_2rpow")
+opens_on_day = 3
+display_name = "The garrison"
+keeper = ExtResource("49_fksgo")
+greeting = "How is the shop? I can show you something for steel."
+lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_roac1")])
+id = &"garrison"
+position = Vector2(1670, 420)
+
+[sub_resource type="Resource" id="Resource_045g7"]
+script = ExtResource("50_ljwpg")
+shape = ExtResource("16_k0el1")
+
+[sub_resource type="Resource" id="Resource_brdl7"]
+script = ExtResource("47_tgalo")
+building = ExtResource("53_ghx0y")
+building_position = Vector2(1093, 150)
+view = ExtResource("55_k6y57")
+opens_on_day = 2
+display_name = "The library"
+keeper = ExtResource("54_adfm2")
+greeting = "Quiet, please. This one can be copied."
+lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_045g7")])
+id = &"library"
+position = Vector2(1123, 306)
+
+[sub_resource type="Resource" id="Resource_shj1c"]
+script = ExtResource("47_tgalo")
+building = ExtResource("56_b64vn")
+building_position = Vector2(431, 321.33334)
+view = ExtResource("58_u723m")
+display_name = "The farm"
+keeper = ExtResource("57_um832")
+greeting = "Evening. (Nothing to do here yet.)"
+id = &"farm"
+position = Vector2(547, 438)
+
+[sub_resource type="Resource" id="Resource_i22xt"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("37_ulwdf")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_6lpkj"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("39_yrcem")
+price = 8
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_82i1p"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("40_0gfy4")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_qqvu0"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("42_uku4u")
+price = 5
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_htl7f"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("43_7ragb")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_5cevs"]
+script = ExtResource("47_tgalo")
+building = ExtResource("59_blwkj")
+building_position = Vector2(1208.3334, 601.3333)
+view = ExtResource("61_n2psq")
+opens_on_day = 2
+display_name = "The smith"
+keeper = ExtResource("60_5ab87")
+greeting = "If a customer comes without one, I have it."
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_i22xt"), SubResource("Resource_6lpkj"), SubResource("Resource_82i1p"), SubResource("Resource_qqvu0"), SubResource("Resource_htl7f")])
+id = &"smith"
+position = Vector2(1220, 596)
+
+[sub_resource type="Resource" id="Resource_rkyux"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("64_nl2rs")
+price = 5
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_83gk2"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("65_xhc7w")
+price = 5
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_fafg4"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("66_cvsb6")
+price = 7
+each_morning = 4
+
+[sub_resource type="Resource" id="Resource_g5wdx"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("67_0q4d1")
+price = 5
+each_morning = 4
+
+[sub_resource type="Resource" id="Resource_3xe2s"]
+script = ExtResource("47_tgalo")
+building = ExtResource("62_50rfj")
+building_position = Vector2(1014.3333, 553.3333)
+name_is_below = true
+view = ExtResource("68_u7bk8")
+display_name = "The peddler"
+keeper = ExtResource("63_dwtx0")
+greeting = "Have a look. New things every evening."
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_rkyux"), SubResource("Resource_83gk2"), SubResource("Resource_fafg4"), SubResource("Resource_g5wdx")])
+id = &"peddler"
+position = Vector2(1050, 642)
+
+[sub_resource type="Resource" id="Resource_sa7hx"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("64_nl2rs")
+price = 3
+each_morning = 12
+
+[sub_resource type="Resource" id="Resource_2d130"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("65_xhc7w")
+price = 3
+each_morning = 12
+
+[sub_resource type="Resource" id="Resource_h6wwk"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("66_cvsb6")
+price = 4
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_eg0u6"]
+script = ExtResource("51_qjxvk")
+goods = ExtResource("67_0q4d1")
+price = 3
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_wkul2"]
+script = ExtResource("47_tgalo")
+building = ExtResource("69_ylgy1")
+building_position = Vector2(881.6667, 878.6667)
+view = ExtResource("71_kmqpc")
+opens_on_day = 4
+every_days = 7
+display_name = "The travelling merchant"
+keeper = ExtResource("70_38coo")
+greeting = "I am here tonight, and again in a week."
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_sa7hx"), SubResource("Resource_2d130"), SubResource("Resource_h6wwk"), SubResource("Resource_eg0u6")])
+id = &"merchant"
+position = Vector2(975, 905)
+
+[sub_resource type="Resource" id="Resource_6htuc"]
+script = ExtResource("74_s62yj")
+body = ExtResource("72_nlkeq")
+head = ExtResource("73_mhfv3")
+clothes = 1
+
+[sub_resource type="Resource" id="Resource_5ybt7"]
+script = ExtResource("76_kuxxg")
+weapon_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("15_vsexm")])
+fine = 40
+page = 1
+finding = "Villagers can’t have this."
+
+[sub_resource type="Resource" id="Resource_68a6p"]
+script = ExtResource("27_2rplu")
+display_name = "The wall"
+points = PackedVector2Array(0, 0, 1920, 0, 1920, 330, 0, 330)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_u7g0d"]
+script = ExtResource("27_2rplu")
+display_name = "Outside"
+points = PackedVector2Array(0, 0, 290, 0, 290, 1080, 0, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_o5xbl"]
+script = ExtResource("27_2rplu")
+display_name = "Outside"
+points = PackedVector2Array(1870, 0, 1920, 0, 1920, 1080, 1870, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_cm8m3"]
+script = ExtResource("27_2rplu")
+display_name = "Outside"
+points = PackedVector2Array(0, 1020, 1920, 1020, 1920, 1080, 0, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_eu8r1"]
+script = ExtResource("27_2rplu")
+display_name = "The fire"
+points = PackedVector2Array(730, 300, 960, 300, 960, 390, 730, 390)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_exc7c"]
+script = ExtResource("27_2rplu")
+display_name = "The drawers"
+points = PackedVector2Array(1110, 300, 1470, 300, 1470, 365, 1110, 365)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_6hlcm"]
+script = ExtResource("27_2rplu")
+display_name = "The shelf"
+points = PackedVector2Array(1725, 300, 1880, 300, 1880, 365, 1725, 365)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_2rw2w"]
+script = ExtResource("27_2rplu")
+display_name = "The counter"
+points = PackedVector2Array(945, 500, 1145, 500, 1145, 850, 945, 850)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_fuu7g"]
+script = ExtResource("27_2rplu")
+display_name = "The bench"
+points = PackedVector2Array(465, 925, 720, 925, 720, 1005, 465, 1005)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_loida"]
+script = ExtResource("27_2rplu")
+display_name = "A plant"
+points = PackedVector2Array(270, 330, 365, 330, 365, 400, 270, 400)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_uuncx"]
+script = ExtResource("27_2rplu")
+display_name = "A crate"
+points = PackedVector2Array(270, 900, 375, 900, 375, 1000, 270, 1000)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_xf153"]
+script = ExtResource("27_2rplu")
+display_name = "The enchanting table"
+points = PackedVector2Array(1330, 690, 1515, 690, 1515, 745, 1330, 745)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_kbgfj"]
+script = ExtResource("27_2rplu")
+display_name = "The bed"
+points = PackedVector2Array(1655, 745, 1860, 745, 1860, 1000, 1655, 1000)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_sgd86"]
+script = ExtResource("27_2rplu")
+display_name = "The chest"
+points = PackedVector2Array(1695, 590, 1835, 590, 1835, 660, 1695, 660)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_ua24v"]
+script = ExtResource("28_53n0n")
+size = Vector2(1920, 1080)
+border = 30.0
+open_slowness = 1.0
+areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_68a6p"), SubResource("Resource_u7g0d"), SubResource("Resource_o5xbl"), SubResource("Resource_cm8m3"), SubResource("Resource_eu8r1"), SubResource("Resource_exc7c"), SubResource("Resource_6hlcm"), SubResource("Resource_2rw2w"), SubResource("Resource_fuu7g"), SubResource("Resource_loida"), SubResource("Resource_uuncx"), SubResource("Resource_xf153"), SubResource("Resource_kbgfj"), SubResource("Resource_sgd86")])
+
+[resource]
+script = ExtResource("77_4coea")
+days = Array[ExtResource("1_u6c8e")]([SubResource("Resource_6x532"), SubResource("Resource_q3vi5"), SubResource("Resource_6rlmd"), SubResource("Resource_5dwvh"), SubResource("Resource_rwqpx")])
+rules = Array[ExtResource("75_yiwxl")]([SubResource("Resource_5ybt7")])
+rulebook_pages = PackedStringArray("The garrison\nAnything they ask for, weapons too.", "Villagers\nTools and everyday things. No weapons, and no enchantments for weapons.", "Weapons\nSword\nSpear\nBow\nSteel sword", "For weapons only\nFlaming Blade")
+shop_ground = SubResource("Resource_ua24v")
+items = Array[ExtResource("32_rk0sb")]([ExtResource("33_o5bv3"), ExtResource("34_texgd"), ExtResource("35_6g1dx"), ExtResource("36_pil1e"), ExtResource("37_ulwdf"), ExtResource("38_rlm1j"), ExtResource("39_yrcem"), ExtResource("40_0gfy4"), ExtResource("41_jiyxx"), ExtResource("42_uku4u"), ExtResource("43_7ragb"), ExtResource("44_k5o8v")])
+weapon_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("15_vsexm")])
+other_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("14_b56ld"), ExtResource("16_k0el1"), ExtResource("17_atq53")])
+needs_essence = Dictionary[ExtResource("13_2uw6d"), ExtResource("45_qxjji")]({
+ExtResource("17_atq53"): ExtResource("46_taba0")
+})
+fees = Dictionary[ExtResource("13_2uw6d"), int]({
+ExtResource("14_b56ld"): 16,
+ExtResource("15_vsexm"): 20,
+ExtResource("16_k0el1"): 26,
+ExtResource("17_atq53"): 40
+})
+villager_bodies = Array[ExtResource("18_gp1gv")]([ExtResource("80_h5asr"), ExtResource("81_sl2ke"), ExtResource("82_nd6ix"), ExtResource("83_tw3ij"), ExtResource("84_cntbi"), ExtResource("85_pa3p6"), ExtResource("86_ucstp")])
+villager_heads = Array[ExtResource("18_gp1gv")]([ExtResource("87_8fk3o"), ExtResource("88_stuvf"), ExtResource("89_pxm3o"), ExtResource("90_6xdvc"), ExtResource("91_y5htx"), ExtResource("92_q0qwv"), ExtResource("93_i6vgl"), ExtResource("94_68ret")])
+garrison_bodies = Array[ExtResource("18_gp1gv")]([ExtResource("19_4wiqh"), ExtResource("20_254h0"), ExtResource("21_b7lna"), ExtResource("22_iwlyf")])
+garrison_heads = Array[ExtResource("18_gp1gv")]([ExtResource("23_c24i5"), ExtResource("24_1ivcg"), ExtResource("25_m0ga0"), ExtResource("26_6rgh0")])
+names = PackedStringArray("Alma", "Bert", "Cora", "Dell", "Edda", "Finn", "Greta", "Hob", "Ida", "Jon", "Kit", "Lena", "Milo", "Nell", "Otto", "Pia", "Rudd", "Sam", "Tess", "Wim")
+taken_words = PackedStringArray("Good. I’ll wait here.", "Thank you. I’ll wait.")
+refused_words = PackedStringArray("Oh. Never mind, then.", "Hm. If you say so.")
+thanks_words = PackedStringArray("Thank you!", "Just what I wanted.")
+impatient_words = PackedStringArray("Will it take long?", "I can’t wait much longer.")
+gave_up_words = PackedStringArray("I can’t wait any longer.", "I’ll come another day.")
+ground = SubResource("Resource_i3ut6")
+places = Array[ExtResource("47_tgalo")]([SubResource("Resource_tq3t4"), SubResource("Resource_brdl7"), SubResource("Resource_shj1c"), SubResource("Resource_5cevs"), SubResource("Resource_3xe2s"), SubResource("Resource_wkul2")])
+player_look = SubResource("Resource_6htuc")
+start_shapes = Array[ExtResource("13_2uw6d")]([ExtResource("14_b56ld"), ExtResource("15_vsexm")])
+start_reagents = Dictionary[ExtResource("29_fi28v"), int]({
+ExtResource("30_e3tny"): 6,
+ExtResource("31_s8lqp"): 5,
+ExtResource("78_5gv4o"): 1,
+ExtResource("79_y7ugl"): 2
+})
+handout = Dictionary[ExtResource("29_fi28v"), int]({
+ExtResource("30_e3tny"): 3,
+ExtResource("31_s8lqp"): 2
+})

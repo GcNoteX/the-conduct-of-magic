@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/yusuf.tres" id="1_oa8ib"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_ex6a1"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_bljgg"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_3eb23"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_8mb8p"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_oyk0b"]
+
+[sub_resource type="Resource" id="Resource_oa8ib"]
+script = ExtResource("4_3eb23")
+wanted = Array[ExtResource("5_8mb8p")]([ExtResource("6_oyk0b")])
+
+[sub_resource type="Resource" id="Resource_ex6a1"]
+script = ExtResource("3_bljgg")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_oa8ib")
+
+[resource]
+script = ExtResource("2_ex6a1")
+id = &"yusuf_voice"
+person = ExtResource("1_oa8ib")
+words = "There’s a voice under the bridge. It knows my name."
+hint = "It’d only call louder."
+thanks = "It’s calling somebody else now. Not my problem."
+wanted = SubResource("Resource_ex6a1")
+tip = 15
+parts = 4

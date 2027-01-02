@@ -5,7 +5,7 @@ extends Node
 ## sounds can overlap while a repeated one restarts.
 
 @export var sounds: Dictionary[StringName, AudioStream] = {}
-@export_range(-40.0, 6.0) var volume_db: float = -6.0
+@export_range(-40.0, 6.0) var volume_db: float = -26.0
 
 var _players: Dictionary[StringName, AudioStreamPlayer] = {}
 

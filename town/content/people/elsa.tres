@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_elsa.webp" id="1_5rl1k"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_elsa.webp" id="2_k33xg"]
+[ext_resource type="Texture2D" path="res://town/art/figure_elsa.webp" id="2_r43cl"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_r43cl"]
+
+[resource]
+script = ExtResource("3_r43cl")
+id = &"elsa"
+display_name = "Elsa"
+calling = "Innkeeper"
+portrait = ExtResource("2_k33xg")
+face = ExtResource("1_5rl1k")
+figure = ExtResource("2_r43cl")

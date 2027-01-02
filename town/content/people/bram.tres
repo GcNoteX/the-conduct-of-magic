@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_bram.webp" id="1_ors36"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_bram.webp" id="2_ris5a"]
+[ext_resource type="Texture2D" path="res://town/art/figure_bram.webp" id="2_s68p4"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_s68p4"]
+
+[resource]
+script = ExtResource("3_s68p4")
+id = &"bram"
+display_name = "Bram"
+calling = "Market trader"
+portrait = ExtResource("2_ris5a")
+face = ExtResource("1_ors36")
+figure = ExtResource("2_s68p4")

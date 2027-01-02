@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/rolf.tres" id="1_vi6dq"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_jvsi8"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_bdace"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="4_jvsi8"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_q2euk"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_iyi2w"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="6_te1ni"]
+
+[sub_resource type="Resource" id="Resource_bdace"]
+script = ExtResource("4_q2euk")
+essence = ExtResource("4_jvsi8")
+wanted = Array[ExtResource("5_iyi2w")]([ExtResource("6_te1ni")])
+
+[sub_resource type="Resource" id="Resource_q2euk"]
+script = ExtResource("3_bdace")
+kinds = Array[int]([2])
+wish = SubResource("Resource_bdace")
+
+[resource]
+script = ExtResource("2_jvsi8")
+id = &"rolf_steel"
+person = ExtResource("1_vi6dq")
+words = "The captain wants a steel shield he can stand on. Don’t ask."
+hint = "He’d go straight through that. He’s a big man."
+thanks = "He’s jumping on it now. Well done."
+wanted = SubResource("Resource_q2euk")
+tip = 15
+parts = 2
+needs_finished = &"tower_open"

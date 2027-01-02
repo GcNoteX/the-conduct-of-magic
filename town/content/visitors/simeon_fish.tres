@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/simeon.tres" id="1_yulta"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_il4fm"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_ps61d"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/ice.tres" id="4_83hj3"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="5_6s4yf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="6_u83e6"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_sb80g"]
+
+[sub_resource type="Resource" id="Resource_yulta"]
+script = ExtResource("5_6s4yf")
+essence = ExtResource("4_83hj3")
+wanted = Array[ExtResource("6_u83e6")]([ExtResource("7_sb80g")])
+
+[sub_resource type="Resource" id="Resource_il4fm"]
+script = ExtResource("3_ps61d")
+kinds = Array[int]([1, 3, 4])
+wish = SubResource("Resource_yulta")
+
+[resource]
+script = ExtResource("2_il4fm")
+id = &"simeon_fish"
+person = ExtResource("1_yulta")
+words = "We’re carrying fish again. Fish needs cold, and cold runs out."
+hint = "Ice, captain’s orders. And it mustn’t melt away."
+thanks = "Fresh all the way to the coast."
+wanted = SubResource("Resource_il4fm")
+tip = 30
+parts = 1
+needs_finished = &"docks_helped"

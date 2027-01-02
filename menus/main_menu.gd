@@ -1,17 +1,24 @@
 class_name MainMenu
 extends Control
 
-## The title screen: continue the saved run, start a new one, open settings or quit.
+## The title screen: continue the saved run, start a new one, open settings or quit. F2 goes
+## through the title pictures.
 
-## Borrowed until the project-wide theme replaces it; once that file is gone the menus fall
-## back to the project theme, which defines the same type variations
-const FALLBACK_THEME_PATH := "res://counter/counter_theme.tres"
-const BACKGROUND_ART := preload("res://art/title/title_background.png")
-const LOGO_ART := preload("res://art/title/title_logo.png")
-## The pixel art is drawn small and shown this many times larger, as crisp squares
-const LOGO_SCALE := 5
-const BUTTON_SIZE := Vector2(480, 72)
+const PRACTICE_SCENE := "res://enchanting/practice/enchanting_practice.tscn"
+const VILLAGE_SCENE := "res://village/village.tscn"
+const TOWN_SCENE := "res://town/town.tscn"
+const PICTURES: Dictionary[InterfacePreferences.Title, TitlePicture] = {
+	InterfacePreferences.Title.STALL: preload("res://art/title/pictures/stall.tres"),
+	InterfacePreferences.Title.BENCH: preload("res://art/title/pictures/bench.tres"),
+	InterfacePreferences.Title.TOWN: preload("res://art/title/pictures/town.tres"),
+	InterfacePreferences.Title.ROAD: preload("res://art/title/pictures/road.tres"),
+}
+const BUTTON_HEIGHT := 50.0
+## Between the menu and the edge of the screen
+const EDGE := 12.0
 
+var _backdrop := TitleBackdrop.new()
+var _menu := VBoxContainer.new()
 var _continue_button: Button
 var _save_label: Label
 var _settings_button: Button
@@ -20,11 +27,22 @@ var _confirm_new: ConfirmationDialog
 
 
 func _ready() -> void:
-	if ResourceLoader.exists(FALLBACK_THEME_PATH):
-		theme = load(FALLBACK_THEME_PATH)
+	theme = CandlelitStyles.THEME
+	Settings.register_theme(theme)
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	_build_ui()
 	refresh()
+	resized.connect(_lay_out)
+	_menu.minimum_size_changed.connect(_lay_out)
+	Settings.interface.changed.connect(_show_picture)
+	_show_picture()
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	var key := event as InputEventKey
+	if key.pressed and not key.echo and key.keycode == KEY_F2:
+		get_viewport().set_input_as_handled()
+		Settings.interface.cycle_title(-1 if key.shift_pressed else 1)
 
 
 ## Shows or hides Continue and Settings for what exists now
@@ -36,6 +54,8 @@ func refresh() -> void:
 	_settings_button.visible = SettingsOverlay.is_available()
 	if game == null and SaveManager.has_save():
 		_status_label.text = "The saved run is from another version and can't be continued."
+	elif SaveManager.used_older_copy:
+		_status_label.text = "The last save was damaged, so this is the one before it."
 	else:
 		_status_label.text = ""
 
@@ -54,38 +74,25 @@ func _on_new_game() -> void:
 
 func _build_ui() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	var bg := _pixel_art(BACKGROUND_ART)
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(bg)
-	var centre := CenterContainer.new()
-	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_child(centre)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 48)
-	centre.add_child(column)
-	var logo := _pixel_art(LOGO_ART)
-	logo.custom_minimum_size = Vector2(LOGO_ART.get_size() * LOGO_SCALE)
-	column.add_child(logo)
-	var card := PanelContainer.new()
-	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	column.add_child(card)
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 18)
-	card.add_child(box)
-	_continue_button = _button(box, "Continue", _on_continue)
+	_backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(_backdrop)
+	_menu.add_theme_constant_override("separation", 8)
+	add_child(_menu)
+	_continue_button = _button(_menu, "Continue", _on_continue)
 	_save_label = Label.new()
-	_save_label.theme_type_variation = &"TagLabel"
 	_save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	box.add_child(_save_label)
-	_button(box, "New game", _on_new_game)
-	_settings_button = _button(box, "Settings", func() -> void: SettingsOverlay.open(self))
-	_button(box, "Quit", get_tree().quit)
+	_menu.add_child(_save_label)
+	_button(_menu, "New game", _on_new_game)
+	_button(_menu, "The village", get_tree().change_scene_to_file.bind(VILLAGE_SCENE))
+	_button(_menu, "Town map prototype", get_tree().change_scene_to_file.bind(TOWN_SCENE))
+	_button(_menu, "Your town runs", func() -> void: add_child(RunsMenu.new(TownSlots.new())))
+	_button(_menu, "Enchanting practice", get_tree().change_scene_to_file.bind(PRACTICE_SCENE))
+	_settings_button = _button(_menu, "Settings", func() -> void: SettingsOverlay.open(self))
+	_button(_menu, "Quit", get_tree().quit)
 	_status_label = Label.new()
 	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status_label.custom_minimum_size.x = BUTTON_SIZE.x
-	box.add_child(_status_label)
+	_menu.add_child(_status_label)
 
 	_confirm_new = ConfirmationDialog.new()
 	_confirm_new.title = "Start a new game?"
@@ -98,18 +105,23 @@ func _build_ui() -> void:
 func _button(parent: Control, label: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = label
-	b.custom_minimum_size = BUTTON_SIZE
+	b.custom_minimum_size.y = BUTTON_HEIGHT
 	b.focus_mode = Control.FOCUS_NONE
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b
 
 
-func _pixel_art(texture: Texture2D) -> TextureRect:
-	var rect := TextureRect.new()
-	rect.texture = texture
-	rect.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	rect.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	return rect
+func _show_picture() -> void:
+	_backdrop.picture = PICTURES[Settings.interface.title]
+	_menu.theme = _backdrop.picture.menu_theme
+	_lay_out()
+
+
+## Keeps the menu in the calm part of the picture, and on the screen however long it is
+func _lay_out() -> void:
+	var area := _backdrop.menu_area()
+	_menu.size = Vector2(area.size.x, 0.0)
+	var at := area.get_center() - _menu.size / 2.0
+	var most := (size - _menu.size - Vector2.ONE * EDGE).max(Vector2.ONE * EDGE)
+	_menu.position = at.clamp(Vector2.ONE * EDGE, most)

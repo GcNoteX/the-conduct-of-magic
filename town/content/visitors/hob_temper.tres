@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/hob.tres" id="1_idoo1"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_kran0"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_t73bn"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_24vvl"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="4_kran0"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_afary"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="6_7nsnf"]
+
+[sub_resource type="Resource" id="Resource_t73bn"]
+script = ExtResource("4_24vvl")
+essence = ExtResource("4_kran0")
+wanted = Array[ExtResource("5_afary")]([ExtResource("6_7nsnf")])
+
+[sub_resource type="Resource" id="Resource_24vvl"]
+script = ExtResource("3_t73bn")
+kinds = Array[int]([1, 2, 3])
+wish = SubResource("Resource_t73bn")
+
+[resource]
+script = ExtResource("2_kran0")
+id = &"hob_temper"
+person = ExtResource("1_idoo1")
+words = "They say you’ve learned the old hardening. My grandfather talked about that. Let me see it on good steel."
+hint = "That’s fine work, but it isn’t the old hardening. Not on steel."
+thanks = "He wasn’t making it up. Look at that grain."
+wanted = SubResource("Resource_24vvl")
+tip = 20
+parts = 3
+needs_finished = &"tower_open"

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MusicTrack" format=3]
+
+[ext_resource type="Script" path="res://audio/music_track.gd" id="1_c0oao"]
+[ext_resource type="AudioStream" path="res://audio/music/the_old_tower_inn.ogg" id="2_n31p8"]
+
+[resource]
+script = ExtResource("1_c0oao")
+stream = ExtResource("2_n31p8")
+title = "Medieval: The Old Tower Inn"
+author = "RandomMind"
+licence = "CC0"
+sounds_shift = 1
+starts_at = 0.68

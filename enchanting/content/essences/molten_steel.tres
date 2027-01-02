@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EssenceDefinition" format=3]
+
+[ext_resource type="Script" path="res://enchanting/rules/essence_rule.gd" id="1_gc524"]
+[ext_resource type="Script" path="res://enchanting/rules/essence_definition.gd" id="2_cj648"]
+[ext_resource type="Script" path="res://enchanting/rules/trait_rule.gd" id="3_vnn88"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/fire.tres" id="4_niw1h"]
+
+[sub_resource type="Resource" id="Resource_p668h"]
+script = ExtResource("3_vnn88")
+id = &"heated"
+display_name = "Heated"
+element = ExtResource("4_niw1h")
+
+[resource]
+script = ExtResource("2_cj648")
+id = &"molten_steel"
+display_name = "Molten steel"
+summary = "Molten steel takes up to 3 reagents. A triangle touching fire lights up once a thread reaches all three of its nodes, and 7 lit triangles make the item Heated."
+max_reagents = 3
+traits = Array[ExtResource("3_vnn88")]([SubResource("Resource_p668h")])

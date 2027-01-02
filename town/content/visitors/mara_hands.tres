@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/mara.tres" id="1_y44xk"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_2x8u6"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_7ucbr"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_j0fsg"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_uuflw"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_x4djb"]
+
+[sub_resource type="Resource" id="Resource_y44xk"]
+script = ExtResource("4_j0fsg")
+wanted = Array[ExtResource("5_uuflw")]([ExtResource("6_x4djb")])
+
+[sub_resource type="Resource" id="Resource_2x8u6"]
+script = ExtResource("3_7ucbr")
+kinds = Array[int]([3])
+wish = SubResource("Resource_y44xk")
+
+[resource]
+script = ExtResource("2_2x8u6")
+id = &"mara_hands"
+person = ExtResource("1_y44xk")
+words = "I cut my hands on thorns every day, and then I use them to heal people. It’s a bit silly."
+hint = "My hands would be just as sore."
+thanks = "I’ve saved a shelf of ointment."
+wanted = SubResource("Resource_2x8u6")
+parts = 3
+needs_finished = &"fever_over"

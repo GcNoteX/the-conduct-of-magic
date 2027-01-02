@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/bram.tres" id="1_sd4qm"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_hmdcq"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_gobq8"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_desmi"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_elmew"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_jcjdq"]
+
+[sub_resource type="Resource" id="Resource_sd4qm"]
+script = ExtResource("4_desmi")
+wanted = Array[ExtResource("5_elmew")]([ExtResource("6_jcjdq")])
+
+[sub_resource type="Resource" id="Resource_hmdcq"]
+script = ExtResource("3_gobq8")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_sd4qm")
+
+[resource]
+script = ExtResource("2_hmdcq")
+id = &"bram_fingers"
+person = ExtResource("1_sd4qm")
+words = "I’m up before the sun, and my fingers are stiff until noon. Have you got anything small for that?"
+hint = "Pretty, but my hands would still be cold."
+thanks = "Oh, that’s lovely. I can count coins again."
+wanted = SubResource("Resource_hmdcq")
+parts = 1

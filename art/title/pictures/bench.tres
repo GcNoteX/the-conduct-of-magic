@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="TitlePicture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/title/pictures/bench.webp" id="1_x0c76"]
+[ext_resource type="Script" path="res://menus/title/title_layer.gd" id="2_gpov0"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/bench_threads_dagger.webp" id="3_5po68"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/bench_threads_title.webp" id="4_05p7v"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/bench_steam.webp" id="5_immis"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/bench_flame.webp" id="6_ebw34"]
+[ext_resource type="Script" path="res://menus/title/title_picture.gd" id="7_8ycle"]
+
+[sub_resource type="Resource" id="Resource_kbff8"]
+script = ExtResource("2_gpov0")
+texture = ExtResource("3_5po68")
+position = Vector2(220, 596)
+motion = 2
+
+[sub_resource type="Resource" id="Resource_aik20"]
+script = ExtResource("2_gpov0")
+texture = ExtResource("4_05p7v")
+
+[sub_resource type="Resource" id="Resource_rbrgc"]
+script = ExtResource("2_gpov0")
+texture = ExtResource("5_immis")
+position = Vector2(1723, 0)
+motion = 4
+
+[sub_resource type="Resource" id="Resource_vysur"]
+script = ExtResource("2_gpov0")
+texture = ExtResource("6_ebw34")
+position = Vector2(633, 0)
+motion = 1
+
+[resource]
+script = ExtResource("7_8ycle")
+back = ExtResource("1_x0c76")
+layers = Array[ExtResource("2_gpov0")]([SubResource("Resource_kbff8"), SubResource("Resource_aik20"), SubResource("Resource_rbrgc"), SubResource("Resource_vysur")])
+menu_area = Rect2(1428, 600, 370, 450)

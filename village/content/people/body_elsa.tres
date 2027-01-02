@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_0_0.webp" id="1_62dkq"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_0_1.webp" id="2_c6f1k"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_1_0.webp" id="3_jjlhg"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_1_1.webp" id="4_dp4on"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_2_0.webp" id="5_3nnme"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_2_1.webp" id="6_gcwnv"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_njbcd"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_0_0.webp" id="8_e2lgt"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_0_1.webp" id="9_k66b0"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_1_0.webp" id="10_480dy"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_1_1.webp" id="11_wv5re"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_2_0.webp" id="12_er7t8"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_elsa_2_1.webp" id="13_xg4aq"]
+
+[resource]
+script = ExtResource("7_njbcd")
+drawings = Array[Texture2D]([ExtResource("1_62dkq"), ExtResource("2_c6f1k"), ExtResource("3_jjlhg"), ExtResource("4_dp4on"), ExtResource("5_3nnme"), ExtResource("6_gcwnv")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-232, -211)
+neck = 194.36
+small_drawings = Array[Texture2D]([ExtResource("8_e2lgt"), ExtResource("9_k66b0"), ExtResource("10_480dy"), ExtResource("11_wv5re"), ExtResource("12_er7t8"), ExtResource("13_xg4aq")])
+small_offset = Vector2(-104, -291.5)
+small_neck = 273.0

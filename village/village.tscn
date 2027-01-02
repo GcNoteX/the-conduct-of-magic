@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://village/screen/village_screen.gd" id="1_screen"]
+[ext_resource type="Resource" path="res://village/content/village.tres" id="2_village"]
+[ext_resource type="Resource" path="res://village/content/shop_art.tres" id="3_art"]
+[ext_resource type="Script" path="res://audio/music_playlist.gd" id="4_music"]
+[ext_resource type="Script" path="res://audio/music_track.gd" id="5_track"]
+[ext_resource type="Resource" path="res://audio/music/exploration.tres" id="6_song"]
+[ext_resource type="Resource" path="res://audio/music/ascending_the_vale.tres" id="7_song"]
+[ext_resource type="Resource" path="res://audio/music/the_old_tower_inn.tres" id="8_song"]
+[ext_resource type="Resource" path="res://audio/music/enchanted_journey.tres" id="9_song"]
+[ext_resource type="Resource" path="res://audio/music/the_bards_tale.tres" id="10_song"]
+
+[node name="Village" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_screen")
+village = ExtResource("2_village")
+art = ExtResource("3_art")
+
+[node name="Music" type="Node" parent="."]
+script = ExtResource("4_music")
+tracks = Array[ExtResource("5_track")]([ExtResource("6_song"), ExtResource("7_song"), ExtResource("8_song"), ExtResource("9_song"), ExtResource("10_song")])

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/jory.tres" id="1_iut32"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_o2r0w"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_fifxq"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_g7xtj"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_xsjgq"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_xv1xg"]
+
+[sub_resource type="Resource" id="Resource_iut32"]
+script = ExtResource("4_g7xtj")
+wanted = Array[ExtResource("5_xsjgq")]([ExtResource("6_xv1xg")])
+
+[sub_resource type="Resource" id="Resource_o2r0w"]
+script = ExtResource("3_fifxq")
+kinds = Array[int]([2])
+wish = SubResource("Resource_iut32")
+
+[resource]
+script = ExtResource("2_o2r0w")
+id = &"jory_boar"
+person = ExtResource("1_iut32")
+words = "The boar’s back in the field. I’ve broken two things hiding behind them. I need one that doesn’t stay broken."
+hint = "He’d go through that by Tuesday."
+thanks = "Right. Let’s see that boar try it now."
+wanted = SubResource("Resource_o2r0w")
+parts = 1

@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="MusicTrack" format=3]
+
+[ext_resource type="Script" path="res://audio/music_track.gd" id="1_uh88u"]
+[ext_resource type="AudioStream" path="res://audio/music/exploration.ogg" id="2_a2gmh"]
+
+[resource]
+script = ExtResource("1_uh88u")
+stream = ExtResource("2_a2gmh")
+title = "Medieval: Exploration"
+author = "RandomMind"
+licence = "CC0"
+sounds_shift = -5
+starts_at = 1.07

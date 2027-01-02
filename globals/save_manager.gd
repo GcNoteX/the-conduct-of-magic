@@ -6,30 +6,28 @@ extends Node
 const SAVE_PATH := "user://saves/run.tres"
 const MAIN_MENU_SCENE := "res://menus/main_menu.tscn"
 const DAY_SCENE := "res://day/day.tscn"
-## A save is plain data: it may only point at the game's own files, never carry its own code
-const UNSAFE_SAVE_MARKERS: Array[String] = ['type="GDScript"', 'path="user://', 'path="/']
 
+## Whether the save read last was an older copy, because the newest one was damaged
+var used_older_copy := false
 var _autosave_enabled := false
 var _pending_load: SaveGame = null
 
 
 func has_save(path: String = SAVE_PATH) -> bool:
-	return FileAccess.file_exists(path)
+	return SaveStore.exists(path)
 
 
 ## Reads a save, or returns null if there is none or it can't be used
 func read_save(path: String = SAVE_PATH) -> SaveGame:
+	used_older_copy = false
 	if not has_save(path):
 		return null
-	var text := FileAccess.get_file_as_string(path)
-	for marker in UNSAFE_SAVE_MARKERS:
-		if text.contains(marker):
-			push_warning("Refusing to load %s: it isn't a plain save file." % path)
-			return null
-	var game := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
-	if game == null:
-		push_warning("Couldn't read the save at %s." % path)
+	var file := SaveStore.newest_good(path, _is_whole)
+	if file.is_empty():
+		push_warning("Couldn't read the save at %s, or any older copy of it." % path)
 		return null
+	used_older_copy = file != path
+	var game := _open(file)
 	if game.format_version != SaveGame.FORMAT_VERSION or game.player == null:
 		push_warning(
 			(
@@ -44,18 +42,15 @@ func read_save(path: String = SAVE_PATH) -> SaveGame:
 func write_save(game: SaveGame, path: String = SAVE_PATH) -> Error:
 	game.format_version = SaveGame.FORMAT_VERSION
 	game.saved_at = Time.get_datetime_string_from_system()
-	var err := DirAccess.make_dir_recursive_absolute(path.get_base_dir())
-	if err != OK:
-		return err
-	err = ResourceSaver.save(game, path)
+	var make := func(at: String) -> Error: return ResourceSaver.save(game, at)
+	var err := SaveStore.write(path, make, _is_whole)
 	if err != OK:
 		push_warning("Couldn't save to %s (error %d)." % [path, err])
 	return err
 
 
 func delete_save(path: String = SAVE_PATH) -> void:
-	if has_save(path):
-		DirAccess.remove_absolute(path)
+	SaveStore.remove(path)
 
 
 ## Saves only during a run started from the main menu
@@ -95,3 +90,15 @@ func open_main_menu() -> void:
 	_autosave_enabled = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
+
+
+## Opens a save file, or returns null if it's damaged or isn't plain data
+func _open(path: String) -> SaveGame:
+	if not SaveStore.is_plain(FileAccess.get_file_as_string(path)):
+		push_warning("Refusing to load %s: it isn't a plain save file." % path)
+		return null
+	return ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE) as SaveGame
+
+
+func _is_whole(path: String) -> bool:
+	return _open(path) != null

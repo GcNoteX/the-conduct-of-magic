@@ -1,0 +1,301 @@
+[gd_resource type="Resource" script_class="TownDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/map.webp" id="1_u523d"]
+[ext_resource type="Texture2D" path="res://town/art/map_title.webp" id="2_sxsn4"]
+[ext_resource type="Texture2D" path="res://town/art/fever.webp" id="5_240kr"]
+[ext_resource type="Script" path="res://town/rules/map_patch.gd" id="6_6snta"]
+[ext_resource type="Texture2D" path="res://town/art/fever_docks.webp" id="6_23kwl"]
+[ext_resource type="Texture2D" path="res://town/art/broken_bridge.webp" id="7_n3lvi"]
+[ext_resource type="Texture2D" path="res://town/art/farms_thanks.webp" id="7_qoh0r"]
+[ext_resource type="Texture2D" path="res://town/art/docks_thanks.webp" id="8_4h28y"]
+[ext_resource type="Script" path="res://town/rules/place_definition.gd" id="8_o53d4"]
+[ext_resource type="Resource" path="res://town/content/people/bram.tres" id="9_fr2gu"]
+[ext_resource type="Texture2D" path="res://town/art/tower_open.webp" id="9_h6qsk"]
+[ext_resource type="Script" path="res://town/rules/lesson_definition.gd" id="10_be48w"]
+[ext_resource type="Texture2D" path="res://town/art/stones_mended.webp" id="10_crv0m"]
+[ext_resource type="Texture2D" path="res://town/art/stones_warded.webp" id="11_dleoh"]
+[ext_resource type="Script" path="res://town/rules/stock_line.gd" id="11_k0yng"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="12_drtoy"]
+[ext_resource type="Texture2D" path="res://town/art/stall_on_map.webp" id="12_u523d"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_ring.tres" id="13_6ws1f"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_amulet.tres" id="14_mj7cd"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_shield.tres" id="15_35tle"]
+[ext_resource type="Resource" path="res://town/content/goods/ruby.tres" id="16_ke058"]
+[ext_resource type="Resource" path="res://town/content/goods/sapphire.tres" id="17_qpi5i"]
+[ext_resource type="Resource" path="res://town/content/goods/timber.tres" id="18_8pgvv"]
+[ext_resource type="Resource" path="res://town/content/people/wren.tres" id="19_vibmn"]
+[ext_resource type="Resource" path="res://town/content/goods/steel_dagger.tres" id="20_5g56m"]
+[ext_resource type="Resource" path="res://town/content/goods/steel_ring.tres" id="21_v8v1j"]
+[ext_resource type="Resource" path="res://town/content/goods/steel_shield.tres" id="22_jj3kj"]
+[ext_resource type="Resource" path="res://town/content/goods/ice_dagger.tres" id="23_xiphd"]
+[ext_resource type="Resource" path="res://town/content/goods/ice_ring.tres" id="24_kiofp"]
+[ext_resource type="Resource" path="res://town/content/goods/ice_amulet.tres" id="25_plx4c"]
+[ext_resource type="Resource" path="res://town/content/goods/moonstone.tres" id="26_t4yll"]
+[ext_resource type="Resource" path="res://town/content/goods/amber.tres" id="27_nbyrk"]
+[ext_resource type="Resource" path="res://town/content/people/agnes.tres" id="28_3hpfx"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="29_6h3iq"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="30_xn74r"]
+[ext_resource type="Resource" path="res://town/content/people/elsa.tres" id="31_2lewo"]
+[ext_resource type="Resource" path="res://town/content/people/wil.tres" id="32_hppe7"]
+[ext_resource type="Texture2D" path="res://town/art/face_pim.webp" id="33_1ty5i"]
+[ext_resource type="Resource" path="res://town/content/people/godwin.tres" id="37_sxow5"]
+[ext_resource type="Script" path="res://town/rules/quest_definition.gd" id="39_m08ow"]
+[ext_resource type="Resource" path="res://town/content/quests/bridge.tres" id="40_xyaqf"]
+[ext_resource type="Resource" path="res://town/content/quests/fever.tres" id="41_7i4ts"]
+[ext_resource type="Resource" path="res://town/content/quests/tower.tres" id="42_6snta"]
+[ext_resource type="Resource" path="res://town/content/quests/stones.tres" id="43_n3lvi"]
+[ext_resource type="Script" path="res://town/rules/stall_spot.gd" id="49_o53d4"]
+[ext_resource type="Resource" path="res://town/content/stalls/market_stall.tres" id="50_fr2gu"]
+[ext_resource type="Resource" path="res://town/content/stalls/plaza_stall.tres" id="51_be48w"]
+[ext_resource type="Script" path="res://town/rules/town_definition.gd" id="55_8dyla"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="56_q1wwe"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="57_pt3yq"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="58_mmtru"]
+[ext_resource type="Resource" path="res://town/content/terrain.tres" id="59_r0yah"]
+
+[sub_resource type="Resource" id="Resource_h84t2"]
+script = ExtResource("6_6snta")
+texture = ExtResource("7_n3lvi")
+area = Rect2(1150, 950, 260, 230)
+until_finished = &"bridge"
+
+[sub_resource type="Resource" id="Resource_240kr"]
+script = ExtResource("6_6snta")
+texture = ExtResource("5_240kr")
+area = Rect2(850, 1480, 180, 160)
+until_finished = &"fever_over"
+
+[sub_resource type="Resource" id="Resource_23kwl"]
+script = ExtResource("6_6snta")
+texture = ExtResource("6_23kwl")
+area = Rect2(1330, 700, 160, 110)
+until_finished = &"fever_over"
+
+[sub_resource type="Resource" id="Resource_qoh0r"]
+script = ExtResource("6_6snta")
+texture = ExtResource("7_qoh0r")
+area = Rect2(840, 1500, 190, 150)
+from_finished = &"farms_helped"
+
+[sub_resource type="Resource" id="Resource_4h28y"]
+script = ExtResource("6_6snta")
+texture = ExtResource("8_4h28y")
+area = Rect2(1410, 645, 150, 165)
+from_finished = &"docks_helped"
+
+[sub_resource type="Resource" id="Resource_h6qsk"]
+script = ExtResource("6_6snta")
+texture = ExtResource("9_h6qsk")
+area = Rect2(1810, 950, 170, 150)
+from_finished = &"tower_open"
+
+[sub_resource type="Resource" id="Resource_crv0m"]
+script = ExtResource("6_6snta")
+texture = ExtResource("10_crv0m")
+area = Rect2(1210, 1480, 180, 150)
+from_finished = &"stones_mended"
+
+[sub_resource type="Resource" id="Resource_dleoh"]
+script = ExtResource("6_6snta")
+texture = ExtResource("11_dleoh")
+area = Rect2(1210, 1480, 180, 150)
+from_finished = &"stones_warded"
+
+[sub_resource type="Resource" id="Resource_u523d"]
+script = ExtResource("6_6snta")
+texture = ExtResource("12_u523d")
+area = Rect2(662, 725, 80, 74)
+
+[sub_resource type="Resource" id="Resource_sxow5"]
+script = ExtResource("6_6snta")
+texture = ExtResource("12_u523d")
+area = Rect2(750, 786, 80, 74)
+
+[sub_resource type="Resource" id="Resource_gep0p"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("12_drtoy")
+price = 12
+each_morning = 5
+
+[sub_resource type="Resource" id="Resource_iuy6k"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("13_6ws1f")
+price = 14
+each_morning = 5
+
+[sub_resource type="Resource" id="Resource_ht0ss"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("14_mj7cd")
+price = 16
+each_morning = 4
+
+[sub_resource type="Resource" id="Resource_rhugm"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("15_35tle")
+price = 24
+
+[sub_resource type="Resource" id="Resource_vpxsv"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("16_ke058")
+price = 6
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_bbehw"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("17_qpi5i")
+price = 6
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_7kpun"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("18_8pgvv")
+price = 5
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_6nuii"]
+script = ExtResource("8_o53d4")
+display_name = "Market"
+keeper = ExtResource("9_fr2gu")
+greeting = "Fresh this morning. When it’s gone, it’s gone until tomorrow."
+stock = Array[ExtResource("11_k0yng")]([SubResource("Resource_gep0p"), SubResource("Resource_iuy6k"), SubResource("Resource_ht0ss"), SubResource("Resource_rhugm"), SubResource("Resource_vpxsv"), SubResource("Resource_bbehw"), SubResource("Resource_7kpun")])
+id = &"market"
+position = Vector2(705, 715)
+
+[sub_resource type="Resource" id="Resource_d1423"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("20_5g56m")
+price = 30
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_xil31"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("21_v8v1j")
+price = 30
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_8vo6f"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("22_jj3kj")
+price = 46
+each_morning = 1
+
+[sub_resource type="Resource" id="Resource_1pdae"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("23_xiphd")
+price = 34
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_xu7o2"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("24_kiofp")
+price = 34
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_5moix"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("25_plx4c")
+price = 38
+each_morning = 1
+
+[sub_resource type="Resource" id="Resource_gqpow"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("26_t4yll")
+price = 8
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_jagdj"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("27_nbyrk")
+price = 8
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_m30fm"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("16_ke058")
+price = 4
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_adjar"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("17_qpi5i")
+price = 4
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_cuusf"]
+script = ExtResource("8_o53d4")
+display_name = "Traders’ camp"
+keeper = ExtResource("19_vibmn")
+greeting = "Steel still warm from the forge, and ice that never melts. Long walk for you, but where else would you get it?"
+stock = Array[ExtResource("11_k0yng")]([SubResource("Resource_d1423"), SubResource("Resource_xil31"), SubResource("Resource_8vo6f"), SubResource("Resource_1pdae"), SubResource("Resource_xu7o2"), SubResource("Resource_5moix"), SubResource("Resource_gqpow"), SubResource("Resource_jagdj"), SubResource("Resource_m30fm"), SubResource("Resource_adjar")])
+id = &"camp"
+position = Vector2(255, 295)
+
+[sub_resource type="Resource" id="Resource_obckh"]
+script = ExtResource("10_be48w")
+shape = ExtResource("29_6h3iq")
+price = 70
+
+[sub_resource type="Resource" id="Resource_iyioo"]
+script = ExtResource("8_o53d4")
+display_name = "Library"
+keeper = ExtResource("28_3hpfx")
+greeting = "Quiet, please. If you want to learn an enchantment, the books are there and the fee is fair."
+lessons = Array[ExtResource("10_be48w")]([SubResource("Resource_obckh")])
+id = &"library"
+position = Vector2(1075, 728)
+
+[sub_resource type="Resource" id="Resource_3jgam"]
+script = ExtResource("8_o53d4")
+display_name = "The inn"
+keeper = ExtResource("31_2lewo")
+greeting = "There’s always a bed for you. Sleep as long as you like, and listen all you want."
+has_beds = true
+has_rumours = true
+id = &"inn"
+position = Vector2(900, 838)
+
+[sub_resource type="Resource" id="Resource_orcj4"]
+script = ExtResource("8_o53d4")
+display_name = "House for sale"
+keeper = ExtResource("32_hppe7")
+greeting = "Solid beams, good cellar, and a room that would do for a workshop. 1,000 gold and it’s yours."
+house_price = 1000
+owned_name = "Your house"
+owned_greeting = "Good beams, good cellar. You won’t be sorry."
+id = &"house"
+position = Vector2(1000, 1000)
+
+[sub_resource type="Resource" id="Resource_m08ow"]
+script = ExtResource("11_k0yng")
+goods = ExtResource("26_t4yll")
+price = 0
+each_morning = 5
+
+[sub_resource type="Resource" id="Resource_xyaqf"]
+script = ExtResource("8_o53d4")
+display_name = "The singing stones"
+keeper = ExtResource("37_sxow5")
+greeting = "They grow back every night. Take what you need, and leave the little ones."
+stock = Array[ExtResource("11_k0yng")]([SubResource("Resource_m08ow")])
+id = &"singing_stones"
+position = Vector2(1300, 1612)
+needs_finished = &"stones_mended"
+
+[resource]
+script = ExtResource("55_8dyla")
+map = ExtResource("1_u523d")
+map_title = ExtResource("2_sxsn4")
+patches = Array[ExtResource("6_6snta")]([SubResource("Resource_h84t2"), SubResource("Resource_240kr"), SubResource("Resource_23kwl"), SubResource("Resource_qoh0r"), SubResource("Resource_4h28y"), SubResource("Resource_h6qsk"), SubResource("Resource_crv0m"), SubResource("Resource_dleoh"), SubResource("Resource_u523d"), SubResource("Resource_sxow5")])
+terrain = ExtResource("59_r0yah")
+places = Array[ExtResource("8_o53d4")]([SubResource("Resource_6nuii"), SubResource("Resource_cuusf"), SubResource("Resource_iyioo"), SubResource("Resource_3jgam"), SubResource("Resource_orcj4"), SubResource("Resource_xyaqf")])
+quests = Array[ExtResource("39_m08ow")]([ExtResource("40_xyaqf"), ExtResource("41_7i4ts"), ExtResource("42_6snta"), ExtResource("43_n3lvi")])
+stalls = Array[ExtResource("49_o53d4")]([ExtResource("50_fr2gu"), ExtResource("51_be48w")])
+shape_worth = Dictionary[ExtResource("56_q1wwe"), int]({
+ExtResource("57_pt3yq"): 24,
+ExtResource("58_mmtru"): 24,
+ExtResource("29_6h3iq"): 40,
+ExtResource("30_xn74r"): 60
+})
+start = Vector2(850, 885)
+start_shapes = Array[ExtResource("56_q1wwe")]([ExtResource("57_pt3yq"), ExtResource("58_mmtru")])
+player_face = ExtResource("33_1ty5i")

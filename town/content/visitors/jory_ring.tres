@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/jory.tres" id="1_vo3rl"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_m35dw"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_jt7om"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_sd8t1"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_oov0j"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_gpxkv"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_n08nd"]
+
+[sub_resource type="Resource" id="Resource_vo3rl"]
+script = ExtResource("4_sd8t1")
+wanted = Array[ExtResource("5_oov0j")]([ExtResource("6_gpxkv"), ExtResource("7_n08nd")])
+
+[sub_resource type="Resource" id="Resource_m35dw"]
+script = ExtResource("3_jt7om")
+kinds = Array[int]([3])
+wish = SubResource("Resource_vo3rl")
+
+[resource]
+script = ExtResource("2_m35dw")
+id = &"jory_ring"
+person = ExtResource("1_vo3rl")
+words = "There’s somebody I want to ask something. It should be warm, and it should never break. Don’t laugh."
+hint = "It’s nice. But it has to be warm and unbreakable, or what am I saying with it?"
+thanks = "It’s perfect. Wish me luck."
+wanted = SubResource("Resource_m35dw")
+tip = 20
+parts = 2

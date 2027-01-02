@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/rolf.tres" id="1_244s2"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_1r50r"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_bq400"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_derkm"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_m244w"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_uq1tj"]
+
+[sub_resource type="Resource" id="Resource_244s2"]
+script = ExtResource("4_derkm")
+wanted = Array[ExtResource("5_m244w")]([ExtResource("6_uq1tj")])
+
+[sub_resource type="Resource" id="Resource_1r50r"]
+script = ExtResource("3_bq400")
+kinds = Array[int]([2])
+wish = SubResource("Resource_244s2")
+
+[resource]
+script = ExtResource("2_1r50r")
+id = &"rolf_dent"
+person = ExtResource("1_244s2")
+words = "I dented the captain’s shield. I need one that forgets about it before he looks."
+hint = "He’d see the dent. He sees everything."
+thanks = "What dent? Exactly."
+wanted = SubResource("Resource_1r50r")
+tip = 10
+parts = 2

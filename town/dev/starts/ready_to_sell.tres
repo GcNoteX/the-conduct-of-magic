@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="TownStart" format=3]
+
+[ext_resource type="Script" path="res://town/dev/town_start.gd" id="1"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_dagger.tres" id="2"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_ring.tres" id="3"]
+[ext_resource type="Resource" path="res://town/content/goods/ruby.tres" id="4"]
+[ext_resource type="Resource" path="res://town/content/goods/sapphire.tres" id="5"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="6"]
+
+[resource]
+script = ExtResource("1")
+title = "Things to enchant, at the market"
+hour = 9.0
+gold = 100
+place = &"market"
+goods = Dictionary[ExtResource("6"), int]({
+ExtResource("2"): 2,
+ExtResource("3"): 2,
+ExtResource("4"): 4,
+ExtResource("5"): 4
+})

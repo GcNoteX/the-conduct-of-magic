@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/enchantment_lit_1.ogg" id="2"]
+
+[resource]
+script = ExtResource("1")
+takes = Array[AudioStream]([ExtResource("2")])
+volume_db = -14.5
+cooldown = 0.2
+most_at_once = 1
+ducks_music_db = 2.0
+follows_song = true

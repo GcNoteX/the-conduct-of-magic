@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/orin.tres" id="1_do5h0"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_qbbqy"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_88fgc"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_qag6w"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_uwo48"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_6djl6"]
+
+[sub_resource type="Resource" id="Resource_do5h0"]
+script = ExtResource("4_qag6w")
+wanted = Array[ExtResource("5_uwo48")]([ExtResource("6_6djl6")])
+
+[sub_resource type="Resource" id="Resource_qbbqy"]
+script = ExtResource("3_88fgc")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_do5h0")
+
+[resource]
+script = ExtResource("2_qbbqy")
+id = &"orin_cold"
+person = ExtResource("1_do5h0")
+words = "Astronomy is mostly standing on a roof in the cold. Anything I can wear?"
+hint = "I’d still be blue by midnight."
+thanks = "Ah. Saturn never looked better."
+wanted = SubResource("Resource_qbbqy")
+parts = 4

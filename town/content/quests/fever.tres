@@ -1,0 +1,88 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/mara.tres" id="1_8lin3"]
+[ext_resource type="Script" path="res://town/rules/quest_definition.gd" id="2_oonqj"]
+[ext_resource type="Script" path="res://town/rules/quest_step.gd" id="3_66i7l"]
+[ext_resource type="Script" path="res://town/rules/quest_choice.gd" id="4_st0x1"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_amulet.tres" id="5_7v1k2"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="6_r7w1h"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="7_ngusy"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="8_ip7b3"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="9_aaq7l"]
+[ext_resource type="Resource" path="res://town/content/goods/ice_amulet.tres" id="10_puo8o"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/ice.tres" id="11_ej5gm"]
+
+[sub_resource type="Resource" id="Resource_8lin3"]
+script = ExtResource("7_ngusy")
+wanted = Array[ExtResource("8_ip7b3")]([ExtResource("9_aaq7l")])
+
+[sub_resource type="Resource" id="Resource_oonqj"]
+script = ExtResource("6_r7w1h")
+goods = ExtResource("5_7v1k2")
+wish = SubResource("Resource_8lin3")
+
+[sub_resource type="Resource" id="Resource_66i7l"]
+script = ExtResource("4_st0x1")
+label = "Give her the amulet"
+wanted = SubResource("Resource_oonqj")
+thanks = "Here, help me put it round her neck. There. She’s breathing easier."
+pay = 30
+
+[sub_resource type="Resource" id="Resource_st0x1"]
+script = ExtResource("3_66i7l")
+words = "Yellow flags, yes. Keep your distance. Old Hanne is the worst of them. I’ve tried everything that grows, so now I’ll try what doesn’t. Could you make an amulet that mends?"
+task = "Bring Mara an iron amulet with Mending."
+choices = Array[ExtResource("4_st0x1")]([SubResource("Resource_66i7l")])
+
+[sub_resource type="Resource" id="Resource_7v1k2"]
+script = ExtResource("7_ngusy")
+essence = ExtResource("11_ej5gm")
+wanted = Array[ExtResource("8_ip7b3")]([ExtResource("9_aaq7l")])
+
+[sub_resource type="Resource" id="Resource_r7w1h"]
+script = ExtResource("6_r7w1h")
+goods = ExtResource("10_puo8o")
+wish = SubResource("Resource_7v1k2")
+
+[sub_resource type="Resource" id="Resource_ngusy"]
+script = ExtResource("4_st0x1")
+label = "Give her the ice amulet"
+wanted = SubResource("Resource_r7w1h")
+thanks = "Oh, that’s it. That’s it! She’s asleep. Properly asleep."
+lore = "Mara has worked out where it comes from. Everybody who fell ill drank from the river below the humming stones, in the week after the flood."
+pay = 60
+
+[sub_resource type="Resource" id="Resource_ip7b3"]
+script = ExtResource("3_66i7l")
+words = "It wasn’t enough. It mends her, and the heat breaks her again an hour later. I need the cold as well. The traders up north have ice that never melts. An amulet of that, made to mend."
+task = "Bring Mara an ice amulet with Mending. The traders’ camp sells the ice."
+choices = Array[ExtResource("4_st0x1")]([SubResource("Resource_ngusy")])
+
+[sub_resource type="Resource" id="Resource_aaq7l"]
+script = ExtResource("4_st0x1")
+label = "The farms first"
+thanks = "Then I’ll stay here. I’ll send the docks what I can."
+news = "The flags are down. The farms were well again within days, and farm people will come to your stall and pay you a little more. The docks got through it slowly, and without you."
+marks = Array[StringName]([&"fever_over", &"farms_helped"])
+
+[sub_resource type="Resource" id="Resource_puo8o"]
+script = ExtResource("4_st0x1")
+label = "The docks first"
+thanks = "Then I’ll pack. The farms know how to wait."
+news = "The flags are down. The docks were working again within days, and river people will come to your stall and pay you a little more. The farms got through it slowly, and without you."
+marks = Array[StringName]([&"fever_over", &"docks_helped"])
+
+[sub_resource type="Resource" id="Resource_ej5gm"]
+script = ExtResource("3_66i7l")
+words = "There’s one amulet, and two places with flags up. It has to stay with people until the heat is gone, and that takes days. The farms or the docks. I’ve no right to choose, and neither have you, but somebody must."
+task = "Tell Mara where the ice amulet should go first."
+choices = Array[ExtResource("4_st0x1")]([SubResource("Resource_aaq7l"), SubResource("Resource_puo8o")])
+
+[resource]
+script = ExtResource("2_oonqj")
+title = "The fever"
+person = ExtResource("1_8lin3")
+rumour = "Yellow flags at the farm down south, and at the docks too. That means fever. Mara’s gone to help, all on her own."
+steps = Array[ExtResource("3_66i7l")]([SubResource("Resource_st0x1"), SubResource("Resource_ip7b3"), SubResource("Resource_ej5gm")])
+id = &"fever"
+position = Vector2(905, 1600)

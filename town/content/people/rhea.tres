@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_rhea.webp" id="1_pv1yl"]
+[ext_resource type="Texture2D" path="res://town/art/figure_rhea.webp" id="2_cr3pr"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_rhea.webp" id="2_mgxde"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_cr3pr"]
+
+[resource]
+script = ExtResource("3_cr3pr")
+id = &"rhea"
+display_name = "Rhea"
+calling = "Carpenter"
+portrait = ExtResource("2_mgxde")
+face = ExtResource("1_pv1yl")
+figure = ExtResource("2_cr3pr")

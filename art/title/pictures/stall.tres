@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="TitlePicture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/title/pictures/stall_sky.webp" id="1_oyufa"]
+[ext_resource type="Script" path="res://menus/title/title_layer.gd" id="2_t43ug"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/stall_clouds.webp" id="3_qisa6"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/stall_front.webp" id="4_rpjuc"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/stall_glow.webp" id="5_p4fgo"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/stall_steam.webp" id="6_saf3r"]
+[ext_resource type="Script" path="res://menus/title/title_picture.gd" id="7_jac72"]
+
+[sub_resource type="Resource" id="Resource_iv7cl"]
+script = ExtResource("2_t43ug")
+texture = ExtResource("3_qisa6")
+position = Vector2(715, 80)
+motion = 3
+
+[sub_resource type="Resource" id="Resource_wbqtx"]
+script = ExtResource("2_t43ug")
+texture = ExtResource("4_rpjuc")
+
+[sub_resource type="Resource" id="Resource_sjhsn"]
+script = ExtResource("2_t43ug")
+texture = ExtResource("5_p4fgo")
+position = Vector2(752, 0)
+motion = 1
+
+[sub_resource type="Resource" id="Resource_q8smo"]
+script = ExtResource("2_t43ug")
+texture = ExtResource("6_saf3r")
+position = Vector2(1365, 536)
+motion = 4
+
+[resource]
+script = ExtResource("7_jac72")
+back = ExtResource("1_oyufa")
+layers = Array[ExtResource("2_t43ug")]([SubResource("Resource_iv7cl"), SubResource("Resource_wbqtx"), SubResource("Resource_sjhsn"), SubResource("Resource_q8smo")])
+menu_area = Rect2(266, 440, 370, 480)

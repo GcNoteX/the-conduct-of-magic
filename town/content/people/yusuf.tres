@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_yusuf.webp" id="1_8f08f"]
+[ext_resource type="Texture2D" path="res://town/art/figure_yusuf.webp" id="2_erymv"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_yusuf.webp" id="2_pok2b"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_erymv"]
+
+[resource]
+script = ExtResource("3_erymv")
+id = &"yusuf"
+display_name = "Yusuf"
+calling = "Guard at the bridge"
+portrait = ExtResource("2_pok2b")
+face = ExtResource("1_8f08f")
+figure = ExtResource("2_erymv")

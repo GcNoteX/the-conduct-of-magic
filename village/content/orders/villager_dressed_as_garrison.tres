@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="OrderKind" format=3]
+
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="1_tgw8h"]
+
+[resource]
+script = ExtResource("1_tgw8h")
+id = &"villager_dressed_as_garrison"
+is_weapon = true
+is_weapon_enchantment = true
+looks_like_garrison = true
+words = PackedStringArray("{enchantment} on {item}. It’s for the garrison.", "I’m with the garrison. {enchantment} on {item}.")

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/agnes.tres" id="1_8vdj6"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_r8af4"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_r2sgq"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_g6ilc"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_cky74"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_ahjan"]
+
+[sub_resource type="Resource" id="Resource_8vdj6"]
+script = ExtResource("4_g6ilc")
+wanted = Array[ExtResource("5_cky74")]([ExtResource("6_ahjan")])
+
+[sub_resource type="Resource" id="Resource_r8af4"]
+script = ExtResource("3_r2sgq")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_8vdj6")
+
+[resource]
+script = ExtResource("2_r8af4")
+id = &"agnes_whisper"
+person = ExtResource("1_8vdj6")
+words = "One of my books whispers. I’d like to read the next shelf without it reading me."
+hint = "It would still be able to get at me."
+thanks = "It’s sulking. Good."
+wanted = SubResource("Resource_r8af4")
+tip = 10
+parts = 2

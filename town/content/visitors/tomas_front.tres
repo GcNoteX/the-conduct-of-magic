@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/tomas.tres" id="1_vgn8g"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_ja2xn"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_ydgbh"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_qdj44"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_yqrd1"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_ey4ns"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="7_hcmft"]
+
+[sub_resource type="Resource" id="Resource_vgn8g"]
+script = ExtResource("4_qdj44")
+wanted = Array[ExtResource("5_yqrd1")]([ExtResource("6_ey4ns"), ExtResource("7_hcmft")])
+
+[sub_resource type="Resource" id="Resource_ja2xn"]
+script = ExtResource("3_ydgbh")
+kinds = Array[int]([2])
+wish = SubResource("Resource_vgn8g")
+
+[resource]
+script = ExtResource("2_ja2xn")
+id = &"tomas_front"
+person = ExtResource("1_vgn8g")
+words = "I stand at the front of the caravan, so I’d like to be hard to hurt, and harder to keep hurt."
+hint = "That’s only half of a good front."
+thanks = "Then I’m at the front. Thank you."
+wanted = SubResource("Resource_ja2xn")
+tip = 15
+parts = 2
