@@ -19,16 +19,20 @@ func refresh() -> void:
 		return
 	_shown = now
 	_icon.visible = wanted != null
-	_making.hide()
 	if wanted == null or (wanted.goods == null and wanted.wish == null):
 		_words.text = field.help
 		_icon.hide()
+		_making.hide()
 		return
 	_words.text = wanted.describe()
 	_show_icon(wanted)
-	if desk.checker.recipes.problem_with(wanted).is_empty() and wanted.wish != null:
-		_making.text = "For example: %s" % desk.checker.recipes.describe_making(wanted)
-		_making.show()
+	_show_making()
+
+
+## Once the story has been read through, as shops may have changed on another page
+func show_problems() -> void:
+	super()
+	_show_making()
 
 
 func take_focus() -> void:
@@ -58,6 +62,16 @@ func _show_icon(wanted: WantedGoods) -> void:
 	if picture == null and not wanted.wish.wanted.is_empty():
 		picture = wanted.wish.wanted[0]
 	StoryPicker.show_picture(_icon, picture)
+
+
+func _show_making() -> void:
+	var wanted: WantedGoods = value()
+	var recipes := desk.checker.recipes
+	_making.visible = (
+		wanted != null and wanted.wish != null and recipes.problem_with(wanted).is_empty()
+	)
+	if _making.visible:
+		_making.text = "For example: %s" % recipes.describe_making(wanted)
 
 
 func _open() -> void:

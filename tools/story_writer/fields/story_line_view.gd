@@ -32,13 +32,14 @@ func _build() -> void:
 		_line.focus_exited.connect(refresh)
 
 
-## A one-line field that undoes together with the rest of the tool
+## A one-line field that undoes together with the rest of the tool, or only its own words if
+## there's no `document` because they aren't part of the story yet
 static func add_line(parent: Node, document: StoryDocument) -> LineEdit:
 	var out := LineEdit.new()
 	out.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	out.gui_input.connect(
 		func(event: InputEvent) -> void:
-			if StoryTyping.undo_or_redo(event, document):
+			if document != null and StoryTyping.undo_or_redo(event, document):
 				out.accept_event()
 	)
 	parent.add_child(out)

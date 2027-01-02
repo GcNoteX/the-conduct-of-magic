@@ -27,6 +27,7 @@ func _init(new_document: StoryDocument) -> void:
 	maker = StoryMaker.new(document)
 	shop_maker = StoryShopMaker.new(maker)
 	checker = StoryChecker.new(document.world)
+	document.changed.connect(_follow_world)
 
 
 func world() -> StoryWorld:
@@ -35,8 +36,6 @@ func world() -> StoryWorld:
 
 ## Reads the whole story through again
 func check() -> void:
-	if checker.world != document.world:
-		checker = StoryChecker.new(document.world)
 	problems = checker.check()
 	problems_changed.emit()
 
@@ -57,3 +56,10 @@ func go_to(home: Resource, thing: Resource = null, property: StringName = &"") -
 
 func close_sheet() -> void:
 	wants_sheet.emit(null)
+
+
+## Everything is another copy once the files are read again
+func _follow_world() -> void:
+	if checker.world != document.world:
+		checker = StoryChecker.new(document.world)
+		problems.clear()

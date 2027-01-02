@@ -175,6 +175,9 @@ func _drop_new_uids(path: String, before: String) -> void:
 
 func _put_back(path: String, text: String) -> void:
 	if text.is_empty():
+		# There was none before
+		if FileAccess.file_exists(path):
+			DirAccess.remove_absolute(path)
 		return
 	var file := FileAccess.open(path, FileAccess.WRITE)
 	if file != null:

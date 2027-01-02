@@ -201,9 +201,15 @@ func is_changed_outside() -> bool:
 	return files.texts() != _on_disk
 
 
-## Keeps what is here, and stops asking about what was written by something else
+## Keeps what is here, and stops asking about what was written by something else. Saving writes
+## over all of that, also over files nothing was changed in here.
 func keep_mine() -> void:
-	_on_disk = files.texts()
+	var now := files.texts()
+	for path in _on_disk:
+		if now.get(path, "") != _on_disk[path]:
+			_saved.erase(path)
+	_on_disk = now
+	_is_checked = false
 
 
 func _push(edit: StoryEdit) -> void:
