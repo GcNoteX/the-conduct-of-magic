@@ -11,7 +11,7 @@ const PERSON_AT := Vector2(338, 880)
 const PERSON_SCALE := 1.3
 ## The wall they are seen through
 const PERSON_ROOM := 590.0
-const BUBBLE_AT := Vector2(50, 838)
+const BUBBLE_AT := Vector2(100, 838)
 const BUBBLE_SCALE := 0.8
 ## Inside the bubble, whose point is at the top
 const WORDS := Rect2(36, 74, 548, 196)
@@ -23,6 +23,7 @@ var art: ShopArt
 
 var _person := VisitorView.new()
 var _view: TextureRect
+var _bubble: TextureRect
 var _speech: Label
 ## What lies on the table
 var _table := Control.new()
@@ -35,10 +36,10 @@ func _init(new_art: ShopArt) -> void:
 	_person.position = PERSON_AT
 	add_child(_person)
 	add_picture(art.table_front)
-	var bubble := add_picture(art.bubble, BUBBLE_AT)
-	bubble.flip_v = true
-	bubble.scale = Vector2.ONE * BUBBLE_SCALE
-	_speech = write_on(bubble, "", WORDS, WORDS_SIZE)
+	_bubble = add_picture(art.bubble, BUBBLE_AT)
+	_bubble.flip_v = true
+	_bubble.scale = Vector2.ONE * BUBBLE_SCALE
+	_speech = write_on(_bubble, "", WORDS, WORDS_SIZE)
 	_table.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_table)
 

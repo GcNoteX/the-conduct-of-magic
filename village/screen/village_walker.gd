@@ -1,8 +1,8 @@
 class_name VillageWalker
 extends VillageThing
 
-## Somebody on the shop floor or the map, who walks around what is in the way. Things such as a
-## candle can be put over their head, and they can say something.
+## Somebody on the shop floor or the map, who walks around what is in the way. Things can be put
+## over their head, and they can say something.
 
 signal arrived
 
@@ -16,8 +16,6 @@ const SPEECH_GAP := 10.0
 var speed := WALKING
 ## Over their head, with its middle below at 0, 0
 var above := Control.new()
-## How high that reaches
-var headroom := 0.0
 var paths: TownPaths
 
 var _view := VisitorView.new()
@@ -108,7 +106,7 @@ func say(text: String, seconds: float = SPEECH_SECONDS) -> void:
 	add_child(_speech)
 	_speech.reset_size()
 	_speech.position = Vector2(
-		(size.x - _speech.size.x) / 2.0, above.position.y - headroom - _speech.size.y - SPEECH_GAP
+		(size.x - _speech.size.x) / 2.0, above.position.y - _speech.size.y - SPEECH_GAP
 	)
 	_speech_left = seconds
 	_view.talk()

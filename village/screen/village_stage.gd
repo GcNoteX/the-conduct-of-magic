@@ -45,8 +45,16 @@ func pick_ground(_at: Vector2) -> void:
 	pass
 
 
-## The player turned the mouse wheel, 1 for further away and -1 for closer
-func zoom_by(_steps: int) -> void:
+## The player took hold of something that can be dragged, here on the stage
+func grab(_thing: VillageThing, _at: Vector2) -> void:
+	pass
+
+
+func drag_to(_at: Vector2) -> void:
+	pass
+
+
+func drop(_at: Vector2) -> void:
 	pass
 
 

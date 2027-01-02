@@ -8,7 +8,7 @@ extends Resource
 @export_group("The shop")
 @export var days: Array[VillageDayPlan] = []
 @export var rules: Array[OrderRule] = []
-## The two pages of the rulebook, each with its heading on the first line
+## The pages of the rulebook, each with its heading on the first line
 @export var rulebook_pages: PackedStringArray = []
 ## Where people can walk in the shop
 @export var shop_ground: MapTerrain
@@ -37,6 +37,7 @@ extends Resource
 @export var taken_words: PackedStringArray = []
 @export var refused_words: PackedStringArray = []
 @export var thanks_words: PackedStringArray = []
+@export var impatient_words: PackedStringArray = []
 @export var gave_up_words: PackedStringArray = []
 @export_group("The village")
 ## Where the player can walk on the map, and how fast
@@ -58,6 +59,17 @@ extends Resource
 
 func can_go_on(shape: EnchantmentShape, goods: GoodsDefinition) -> bool:
 	return not needs_essence.has(shape) or needs_essence[shape] == goods.essence
+
+
+## What two things next to each other show that isn't allowed, or nothing. With a page of the
+## rulebook it has to be a rule on that page.
+func find_contradiction(
+	order: ShopOrder, one: OrderRule.Fact, other: OrderRule.Fact, page: int = -1
+) -> String:
+	for rule in rules:
+		if (page < 0 or page == rule.page) and rule.is_shown_broken_by(order, one, other):
+			return rule.finding
+	return ""
 
 
 func plan_for(day: int) -> VillageDayPlan:

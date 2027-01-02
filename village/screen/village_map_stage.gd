@@ -1,140 +1,145 @@
 class_name VillageMapStage
 extends VillageStage
 
-## The village in the evening, as a map seen from above. The player walks where they click, and
-## goes into places. Up close the view follows them, and the wheel shows the whole map.
+## The village in the evening: a map on the table, with a pin for the player. The pin goes where
+## they click, along the roads, and into places. Places that aren't open yet are only faint.
 
 signal wants_to_visit(place: VillagePlace)
 signal wants_to_sleep
 
-const PERSON_SCALE := 0.34
-const ZOOM_SECONDS := 0.35
-const FOLLOWING := 5.0
-const NAME_SIZE := 27
-const NAME_RISE := -16.0
-## Somebody at the door of a building is this much in front of it
-const DOOR_ROOM := 8.0
-const ROUTE_DOT := 7.0
-const ROUTE_GAP := 30.0
-const MARKER := 20.0
+const SPEED := 230.0
+const TITLE := Rect2(425, 126, 345, 66)
+const TITLE_SIZE := 42
+const PIN_SCALE := 0.24
+const TAG_DETAIL := 0.5
+## How much of a ribbon stays as it is when it gets longer, in pixels of the drawing
+const TAG_ENDS := 36
+const TAG_ROOM := 30.0
+const TAG_RISE := 6.0
+## Of the height of the ribbon, where the words go
+const TAG_WORDS := 0.88
+const NAME_SIZE := 21
+const NOTEBOOK_ABOVE_PURSE := Vector2(122, 880)
+const ROUTE_INK := Color("8f2a1c")
+const ROUTE_WIDTH := 5.0
+const ROUTE_DASH := 12.0
+const ROUTE_GAP := 22.0
+const CROSS := 11.0
 
 var player: VillageWalker
-var shows_whole := false
 
 var _art: ShopArt
 var _paths: TownPaths
-var _world := Control.new()
 var _route := Control.new()
 var _things := Control.new()
 var _going_to := Vector2.INF
 var _then := Callable()
-## 0 up close and 1 for the whole map
-var _out := 0.0
-var _looking_at := Vector2.ZERO
 
 
 func _init(art: ShopArt) -> void:
 	super()
 	_art = art
-	for layer: Control in [_world, _route, _things]:
+	add_picture(art.ground).scale = PAINTED / art.ground.get_size()
+	write_on(self, "The village", TITLE, TITLE_SIZE)
+	for layer: Control in [_things, _route]:
 		layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_world)
-	var ground := TextureRect.new()
-	ground.texture = art.ground
-	ground.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_world.add_child(ground)
-	_world.add_child(_route)
-	_world.add_child(_things)
+		add_child(layer)
 	_route.draw.connect(_draw_route)
-	add_keepsakes(art)
+	add_keepsakes(art, NOTEBOOK_ABOVE_PURSE)
 
 
-func _process(delta: float) -> void:
-	if player == null or not is_visible_in_tree():
-		return
-	_out = move_toward(_out, 1.0 if shows_whole else 0.0, delta / ZOOM_SECONDS)
-	_looking_at = _looking_at.lerp(player.foot(), 1.0 - exp(-FOLLOWING * delta))
-	_place_world()
-	_route.queue_redraw()
-	sort_by_foot(_things)
+func _process(_delta: float) -> void:
+	if player != null and is_visible_in_tree():
+		_route.queue_redraw()
 
 
 func show_session(new_session: VillageSession) -> void:
 	super(new_session)
 	_paths = TownPaths.new(session.village.ground, [])
-	player = null
+	start_at_home()
 
 
 func refresh() -> void:
 	super()
-	var at := player.foot() if player != null else _art.shop_door
 	CandlelitStyles.clear(_things)
 	for place in session.village.places:
 		# Somebody who only passes through isn't there at all on other days
 		if place.every_days == 0 or session.is_open(place):
 			_add_place(place)
-	var home := _add_building(_art.shop_building, _art.shop_position, _art.shop_door, "The shop")
+	var home := _add_building(_art.shop_building, _art.shop_position)
+	home.has_hint_above = false
 	home.hint = "Go home and sleep"
 	home.picked.connect(_go.bind(_art.shop_door, wants_to_sleep.emit))
-	player = VillageWalker.new(_paths, PERSON_SCALE)
-	player.show_look(session.village.player_look)
-	player.stand_at(at)
-	player.arrived.connect(_on_arrived)
-	_things.add_child(player)
-	_looking_at = at
-	_place_world()
+	_add_tag(home, "The shop", _art.map_tag_shop, CandlelitStyles.CREAM)
+	if player == null:
+		player = VillageWalker.new(_paths, 1.0)
+		player.show_texture(_art.map_player, PIN_SCALE)
+		player.speed = SPEED
+		player.is_enabled = false
+		player.stand_at(_art.shop_door)
+		player.arrived.connect(_on_arrived)
+		add_child(player)
 
 
 ## Puts the player in front of the shop, for a new evening
 func start_at_home() -> void:
-	player = null
+	if player != null:
+		player.queue_free()
+		player = null
 	_going_to = Vector2.INF
+	_then = Callable()
 
 
 func pick_ground(at: Vector2) -> void:
-	_go(_world.get_transform().affine_inverse() * at, Callable())
-
-
-func zoom_by(steps: int) -> void:
-	shows_whole = steps > 0
+	_go(at, Callable())
 
 
 func _add_place(place: VillagePlace) -> void:
-	var is_open := session.is_open(place)
-	var sign_text := place.display_name if is_open else ""
-	if session.is_new(place):
-		sign_text = "New: %s" % _in_a_sentence(place)
-	var thing := _add_building(place.building, place.building_position, place.position, sign_text)
-	thing.set_meta(&"place", place)
-	if not is_open:
-		thing.set_dark(true)
+	var thing := _add_building(place.building, place.building_position)
+	if not session.is_open(place):
+		thing.set_faint(true)
 		thing.hint = "%s. Not open yet." % place.display_name
 		return
-	thing.hint = "Go to %s" % _in_a_sentence(place)
-	var visit := wants_to_visit.emit.bind(place)
-	thing.picked.connect(_go.bind(place.position, visit))
-	var keeper := VillageWalker.new(_paths, PERSON_SCALE)
-	keeper.show_person(place.keeper)
-	keeper.stand_at(place.keeper_position)
-	keeper.hint = thing.hint
-	keeper.picked.connect(_go.bind(place.position, visit))
-	_things.add_child(keeper)
+	thing.has_hint_above = place.name_is_below
+	var in_a_sentence := place.display_name.left(1).to_lower() + place.display_name.substr(1)
+	thing.hint = "Go to %s" % in_a_sentence
+	thing.picked.connect(_go.bind(place.position, wants_to_visit.emit.bind(place)))
+	if session.is_new(place):
+		_add_tag(thing, "New: %s" % in_a_sentence, _art.map_tag_new)
+	else:
+		_add_tag(thing, place.display_name, _art.map_tag)
 
 
-func _in_a_sentence(place: VillagePlace) -> String:
-	return place.display_name.left(1).to_lower() + place.display_name.substr(1)
-
-
-func _add_building(
-	texture: Texture2D, at: Vector2, door: Vector2, display_name: String
-) -> VillageThing:
-	var out := VillageThing.new(texture)
+func _add_building(texture: Texture2D, at: Vector2) -> VillageThing:
+	var out := VillageThing.new()
+	out.show_texture(texture, 1.0 / _art.map_detail)
 	out.position = at
-	out.base = at.y + out.size.y - door.y + DOOR_ROOM
 	_things.add_child(out)
-	if not display_name.is_empty():
-		outline(out.add_note(display_name, Vector2(out.size.x / 2.0, NAME_RISE), NAME_SIZE))
 	return out
+
+
+## A ribbon over a place with its name on it, as long as the name
+func _add_tag(
+	on: VillageThing, text: String, ribbon: Texture2D, colour: Color = CandlelitStyles.INK
+) -> void:
+	var words := on.add_note(text, Vector2.ZERO, NAME_SIZE)
+	words.add_theme_color_override(&"font_color", colour)
+	var tag := NinePatchRect.new()
+	tag.texture = ribbon
+	tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tag.patch_margin_left = TAG_ENDS
+	tag.patch_margin_right = TAG_ENDS
+	tag.scale = Vector2.ONE * TAG_DETAIL
+	tag.size = Vector2(words.size.x + TAG_ROOM * 2.0, 0.0) / TAG_DETAIL
+	tag.size.y = ribbon.get_height()
+	var seen := tag.size * TAG_DETAIL
+	tag.position = Vector2((on.size.x - seen.x) / 2.0, -seen.y + TAG_RISE)
+	# The hint goes on the other side of the building
+	if on.has_hint_above:
+		tag.position.y = on.size.y - TAG_RISE
+	on.add_child(tag)
+	on.move_child(tag, words.get_index())
+	words.position = tag.position + (seen * Vector2(1.0, TAG_WORDS) - words.size) / 2.0
 
 
 func _go(to: Vector2, then: Callable) -> void:
@@ -151,15 +156,7 @@ func _on_arrived() -> void:
 		what.call()
 
 
-func _place_world() -> void:
-	var map := _art.ground.get_size()
-	var whole := maxf(PAINTED.x / map.x, PAINTED.y / map.y)
-	var by := pow(whole, _out)
-	_world.scale = Vector2.ONE * by
-	_world.position = (PAINTED / 2.0 - _looking_at * by).clamp(PAINTED - map * by, Vector2.ZERO)
-
-
-## Dots along the way, and a ring where it ends
+## Dashes of red ink along the way, and a cross where it ends
 func _draw_route() -> void:
 	if player == null or not player.is_walking():
 		return
@@ -167,14 +164,12 @@ func _draw_route() -> void:
 	var along := ROUTE_GAP
 	for i in range(1, way.size()):
 		var length := way[i - 1].distance_to(way[i])
+		var ahead := way[i - 1].direction_to(way[i])
 		while along < length:
-			_route.draw_circle(
-				way[i - 1].lerp(way[i], along / length), ROUTE_DOT, CandlelitStyles.INK
-			)
-			_route.draw_circle(
-				way[i - 1].lerp(way[i], along / length), ROUTE_DOT * 0.6, CandlelitStyles.CREAM
-			)
+			var start := way[i - 1] + ahead * along
+			var end := way[i - 1] + ahead * minf(along + ROUTE_DASH, length)
+			_route.draw_line(start, end, ROUTE_INK, ROUTE_WIDTH, true)
 			along += ROUTE_GAP
 		along -= length
-	_route.draw_arc(_going_to, MARKER, 0.0, TAU, 32, CandlelitStyles.INK, 11.0, true)
-	_route.draw_arc(_going_to, MARKER, 0.0, TAU, 32, CandlelitStyles.BRIGHT_GOLD, 5.0, true)
+	for corner: Vector2 in [Vector2(CROSS, CROSS), Vector2(CROSS, -CROSS)]:
+		_route.draw_line(_going_to - corner, _going_to + corner, ROUTE_INK, ROUTE_WIDTH, true)

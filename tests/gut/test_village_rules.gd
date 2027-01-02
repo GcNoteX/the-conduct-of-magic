@@ -99,7 +99,7 @@ func test_the_shop_stays_open_until_everybody_has_been() -> void:
 func test_people_can_reach_everything() -> void:
 	var shop := TownPaths.new(village.shop_ground, [])
 	var places: Array[Vector2] = [
-		ShopStage.BY_THE_CIRCLE,
+		ShopStage.BY_THE_TABLE,
 		ShopStage.BY_THE_SHELF,
 		ShopStage.BEFORE_COUNTER,
 		ShopStage.BEHIND_COUNTER,
@@ -298,3 +298,30 @@ func _design(
 	var wish := EnchantingWish.new()
 	wish.wanted = [shape]
 	return DesignSolver.solve(essence, wish, stock)
+
+
+func test_comparing_finds_only_what_breaks_a_rule() -> void:
+	var who := OrderRule.Fact.GROUP
+	var item := OrderRule.Fact.ITEM
+	var spell := OrderRule.Fact.ENCHANTMENT
+	var rule := OrderRule.Fact.RULE
+	var order := ShopOrder.new()
+	order.goods = village.items.filter(func(g: GoodsDefinition) -> bool: return g.is_weapon)[0]
+	order.shape = village.other_enchantments[0]
+	assert_ne(village.find_contradiction(order, who, item), "")
+	assert_ne(village.find_contradiction(order, item, rule, village.rules[0].page), "")
+	assert_eq(village.find_contradiction(order, item, rule, 0), "", "that page is about others")
+	assert_eq(village.find_contradiction(order, who, spell), "", "anybody can have this one")
+	assert_eq(village.find_contradiction(order, item, spell), "", "that says nothing about them")
+	order.shape = village.weapon_enchantments[0]
+	assert_ne(village.find_contradiction(order, spell, who), "")
+	order.group = OrderKind.Group.GARRISON
+	assert_eq(village.find_contradiction(order, who, item), "")
+
+
+func test_the_rulebook_lists_every_weapon_and_enchantment_for_them() -> void:
+	var text := "\n".join(village.rulebook_pages)
+	for goods in village.items:
+		assert_eq(("\n" + text + "\n").contains("\n%s\n" % goods.display_name), goods.is_weapon)
+	for shape in village.weapon_enchantments:
+		assert_string_contains(text, shape.display_name)

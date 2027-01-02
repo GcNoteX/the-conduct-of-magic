@@ -1,10 +1,10 @@
 class_name ShopStage
 extends VillageStage
 
-## The floor of the uncle's shop, looking down at it. People walk in and wait their turn, each with
-## a candle that burns down. Whoever is first puts what they brought and their card on the counter.
+## The floor of the uncle's shop, looking down at it. People walk in and wait their turn. Whoever is
+## first puts what they brought and their card on the counter, where a candle burns down for them.
 ## The player takes the item to do the work, looks closer at the card, or rings the bell to say no,
-## then enchants in the circle and brings it back. The rules are in VillageSession.
+## then enchants it at the small table and brings it back. The rules are in VillageSession.
 
 signal wants_to_inspect(visitor: ShopOrder)
 signal wants_to_enchant
@@ -19,11 +19,16 @@ const ROOM_DETAIL := 1.5
 const PROP_DETAIL := 3.0
 const BELL_DETAIL := 6.0
 const DOOR := Rect2(360, 92, 228, 212)
-const CIRCLE := Rect2(1286, 462, 430, 442)
+## The top left corner of the enchanting table, and where the light floats over it
+const TABLE_AT := Vector2(1326.7, 588.7)
+const TABLE_SHADOW := 30.0
+const LIGHTS_AT := Vector2(43.3, -18.0)
+const LIGHTS_RISE := 5.0
+const LIGHTS_SPEED := 1.6
 const SHELF := Rect2(1735, 116, 131, 236)
 const DOORSTEP := Vector2(452, 375)
 const START := Vector2(1240, 880)
-const BY_THE_CIRCLE := Vector2(1500, 745)
+const BY_THE_TABLE := Vector2(1275, 735)
 const BY_THE_SHELF := Vector2(1790, 410)
 ## Where a customer stands, and where the player does
 const BEFORE_COUNTER := Vector2(900, 690)
@@ -41,11 +46,14 @@ const SPOTS: Array[Vector2] = [
 ## On the counter: where the middle of each thing goes
 const ITEM_AT := Vector2(1044, 586)
 const CARD_AT := Vector2(1028, 690)
-const BELL_AT := Vector2(1080, 692)
+const BELL_AT := Vector2(1080, 668)
 const ITEM_SIZE := 84.0
+## The candle of whoever is being served
+const CANDLE_AT := Vector2(1082, 742)
 const CANDLE_SCALE := 0.5
-## What people say goes above their candle
-const CANDLE_ROOM := 72.0
+## With less of their patience left than this, the others say that they want to go
+const IMPATIENT_BELOW := 0.34
+const SECONDS_BETWEEN_GRUMBLES := 9.0
 const CARRIED_SIZE := 72.0
 const CARRIED_GAP := 6.0
 ## When the candle starts to flicker
@@ -71,17 +79,20 @@ var page: VillageThing
 var _paths: TownPaths
 var _floor := Control.new()
 var _front := Control.new()
-var _circle: VillageThing
+var _table: VillageThing
+var _lights: TextureRect
 var _door: VillageThing
 var _shelf: VillageThing
 var _counter: VillageThing
 ## What the first in line has put down
 var _put_down: Control
+var _candle: VillageThing
 var _jars: Array[VillageThing] = []
 var _jar_notes: Array[Label] = []
 var _people: Dictionary[ShopOrder, VillageWalker] = {}
 ## How long each stays where they are before they look around somewhere else
 var _staying: Dictionary[ShopOrder, float] = {}
+var _until_grumble: Dictionary[ShopOrder, float] = {}
 ## Who stands at the counter, once they are there
 var _served: ShopOrder
 ## What to do once the player is there
@@ -98,7 +109,6 @@ func _init(new_art: ShopArt) -> void:
 	_build_jars()
 	_door = _add_place(DOOR, _on_door_picked)
 	_shelf = _add_place(SHELF, _on_shelf_picked)
-	_circle = _add_place(CIRCLE, _on_circle_picked)
 	_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_floor)
 	add_keepsakes(art, NOTEBOOK_ABOVE_PURSE)
@@ -117,7 +127,9 @@ func _process(delta: float) -> void:
 		session.let_in()
 	for visitor in _people:
 		_stroll(visitor, delta)
-		_refresh_candle(visitor)
+		_grumble(visitor, delta)
+	_lights.position.y = LIGHTS_AT.y + LIGHTS_RISE * sin(_time * LIGHTS_SPEED)
+	_refresh_candle()
 	sort_by_foot(_floor)
 
 
@@ -127,10 +139,12 @@ func show_session(new_session: VillageSession) -> void:
 	_until_next = FIRST_COMES_AFTER
 	_people.clear()
 	_staying.clear()
+	_until_grumble.clear()
 	_served = null
 	_then = Callable()
 	CandlelitStyles.clear(_floor)
 	_build_counter()
+	_build_table()
 	player = VillageWalker.new(_paths, PERSON_SCALE)
 	player.show_look(session.village.player_look)
 	player.stand_at(START)
@@ -171,8 +185,8 @@ func walker_of(visitor: ShopOrder) -> VillageWalker:
 	return _people.get(visitor)
 
 
-func circle() -> VillageThing:
-	return _circle
+func enchanting_table() -> VillageThing:
+	return _table
 
 
 func counter() -> VillageThing:
@@ -237,11 +251,12 @@ func _on_person_picked(visitor: ShopOrder) -> void:
 		session.announced.emit(session.why_not(visitor))
 
 
-func _on_circle_picked() -> void:
-	_go(BY_THE_CIRCLE, _use_circle)
+func _on_table_picked() -> void:
+	_go(BY_THE_TABLE, _use_table)
 
 
-func _use_circle() -> void:
+func _use_table() -> void:
+	player.face(false)
 	var job := session.run.job
 	if job == null:
 		session.announced.emit("Take something from the counter first.")
@@ -284,6 +299,7 @@ func _on_visitor_left(visitor: ShopOrder) -> void:
 	var person := _people[visitor]
 	_people.erase(visitor)
 	_staying.erase(visitor)
+	_until_grumble.erase(visitor)
 	if _served == visitor:
 		_served = null
 	person.hint = ""
@@ -304,18 +320,11 @@ func _add_person(visitor: ShopOrder, at: Vector2) -> void:
 	var person := VillageWalker.new(_paths, PERSON_SCALE)
 	person.show_look(visitor.look)
 	person.stand_at(at)
-	person.headroom = CANDLE_ROOM
 	person.picked.connect(_on_person_picked.bind(visitor))
 	person.arrived.connect(_on_person_arrived.bind(visitor))
-	var candle := TextureRect.new()
-	candle.name = "Candle"
-	candle.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	candle.scale = Vector2.ONE * CANDLE_SCALE
-	person.above.add_child(candle)
 	_floor.add_child(person)
 	_people[visitor] = person
 	_staying[visitor] = randf_range(SHORTEST_STAY, LONGEST_STAY)
-	_refresh_candle(visitor)
 
 
 ## Whoever is first now goes to the counter
@@ -363,15 +372,27 @@ func _is_free(spot: Vector2) -> bool:
 	)
 
 
-func _refresh_candle(visitor: ShopOrder) -> void:
-	var candle := _people[visitor].above.get_node(^"Candle") as TextureRect
-	var left := session.patience_left(visitor)
-	candle.texture = VillageScreen.candle_for(art, left)
-	candle.size = candle.texture.get_size()
-	candle.position = Vector2(-candle.size.x / 2.0, -candle.size.y) * CANDLE_SCALE
-	candle.modulate.a = 1.0
+## Says now and then that they want to go, for somebody who still waits for their turn
+func _grumble(visitor: ShopOrder, delta: float) -> void:
+	if visitor == _served or session.patience_left(visitor) > IMPATIENT_BELOW:
+		return
+	_until_grumble[visitor] = _until_grumble.get(visitor, 0.0) - delta
+	if _until_grumble[visitor] <= 0.0:
+		_until_grumble[visitor] = SECONDS_BETWEEN_GRUMBLES
+		var words := session.village.impatient_words
+		_people[visitor].say(words[randi() % words.size()])
+
+
+func _refresh_candle() -> void:
+	_candle.visible = _served != null
+	if _served == null:
+		return
+	var left := session.patience_left(_served)
+	_candle.show_texture(VillageScreen.candle_for(art, left), CANDLE_SCALE)
+	_candle.stand_at(CANDLE_AT - _counter.position)
+	_candle.modulate.a = 1.0
 	if left < NEARLY_GONE:
-		candle.modulate.a = 0.75 + 0.25 * sin(_time * FLICKER_SPEED)
+		_candle.modulate.a = 0.75 + 0.25 * sin(_time * FLICKER_SPEED)
 
 
 func _refresh_hints() -> void:
@@ -386,9 +407,9 @@ func _refresh_hints() -> void:
 			if job.is_finished():
 				_people[_served].hint = "Give it to %s" % _served.person_name
 				_counter.hint = _people[_served].hint
-	_circle.hint = "The enchanting circle"
+	_table.hint = "The enchanting table"
 	if job != null and not job.is_finished():
-		_circle.hint = "Put %s on %s" % [job.shape.display_name, job.goods.counted(1)]
+		_table.hint = "Put %s on %s" % [job.shape.display_name, job.goods.counted(1)]
 	_shelf.hint = _shelf_hint()
 	var coming := session.run.queue.size()
 	_door.hint = "%d still to come today" % coming
@@ -479,6 +500,24 @@ func _build_counter() -> void:
 	_put_down = Control.new()
 	_put_down.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_counter.add_child(_put_down)
+	_candle = VillageThing.new()
+	_candle.is_enabled = false
+	_counter.add_child(_candle)
+
+
+func _build_table() -> void:
+	_table = VillageThing.new()
+	_table.show_texture(art.enchanting_table, 1.0 / PROP_DETAIL)
+	_table.position = TABLE_AT
+	_table.base = TABLE_SHADOW
+	_table.picked.connect(_on_table_picked)
+	_floor.add_child(_table)
+	_lights = TextureRect.new()
+	_lights.texture = art.table_lights
+	_lights.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_lights.scale = Vector2.ONE / PROP_DETAIL
+	_lights.position = LIGHTS_AT
+	_table.add_child(_lights)
 
 
 func _build_page() -> void:

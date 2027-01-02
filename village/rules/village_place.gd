@@ -9,8 +9,8 @@ extends PlaceDefinition
 ## stands to go in.
 @export var building: Texture2D
 @export var building_position: Vector2 = Vector2.ZERO
-## Where whoever runs it stands on the map
-@export var keeper_position: Vector2 = Vector2.ZERO
+## Whether its name goes below the building, where there is no room above it
+@export var name_is_below: bool = false
 ## The view behind whoever is there
 @export var view: Texture2D
 ## The first evening it is open

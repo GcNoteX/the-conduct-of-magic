@@ -4,6 +4,9 @@ extends Node
 ## Decides what the mouse and the keys do in the shop and the village: what is under the mouse, and
 ## what is picked. Picking the ground is for walking. Tab and Enter do the same as the mouse.
 
+## Moving less than this is still a click
+const DRAG_FROM := 8.0
+
 var is_enabled := true:
 	set(value):
 		is_enabled = value
@@ -19,13 +22,16 @@ var stage: VillageStage:
 
 var _hovered: VillageThing
 var _pressed: VillageThing
+## Where the button went down on something that can be dragged, and whether it has moved since
+var _pressed_at := Vector2.ZERO
+var _is_dragging := false
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_enabled or stage == null:
 		return
 	if event is InputEventMouseMotion:
-		_hover(_thing_at(event.position))
+		_move(event.position)
 	elif event is InputEventMouseButton:
 		_use_button(event)
 	elif event.is_action_pressed(&"ui_focus_next") or event.is_action_pressed(&"ui_right"):
@@ -50,29 +56,47 @@ func _use_button(event: InputEventMouseButton) -> void:
 			_press(event.position)
 		else:
 			_release(event.position)
-	elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		stage.zoom_by(1)
-	elif event.pressed and event.button_index == MOUSE_BUTTON_WHEEL_UP:
-		stage.zoom_by(-1)
+
+
+func _move(at: Vector2) -> void:
+	if not _is_there(_pressed) or not _pressed.can_be_dragged:
+		_hover(_thing_at(at))
+		return
+	if not _is_dragging and at.distance_to(_pressed_at) > DRAG_FROM:
+		_is_dragging = true
+		stage.grab(_pressed, _on_stage(_pressed_at))
+	if _is_dragging:
+		stage.drag_to(_on_stage(at))
 
 
 func _press(at: Vector2) -> void:
 	_pressed = _thing_at(at)
+	_pressed_at = at
 	if _pressed == null:
-		stage.pick_ground(stage.get_global_transform_with_canvas().affine_inverse() * at)
+		stage.pick_ground(_on_stage(at))
 
 
 ## People move, so somebody counts as picked even if they left the mouse behind meanwhile
 func _release(at: Vector2) -> void:
+	if _is_dragging:
+		_is_dragging = false
+		_pressed = null
+		stage.drop(_on_stage(at))
+		look_again()
+		return
 	if _is_there(_pressed) and (_pressed is VillageWalker or _pressed == _thing_at(at)):
 		_pressed.picked.emit()
 	_pressed = null
 
 
+func _on_stage(at: Vector2) -> Vector2:
+	return stage.get_global_transform_with_canvas().affine_inverse() * at
+
+
 func _thing_at(at: Vector2) -> VillageThing:
 	var all := stage.things()
 	for i in range(all.size() - 1, -1, -1):
-		if not all[i].hint.is_empty() and all[i].is_under(at):
+		if all[i].is_of_use() and all[i].is_under(at):
 			return all[i]
 	return null
 
@@ -80,7 +104,7 @@ func _thing_at(at: Vector2) -> VillageThing:
 ## Goes to the next thing there is, for playing with the keys
 func _step(by: int) -> void:
 	get_viewport().set_input_as_handled()
-	var all := stage.things().filter(func(t: VillageThing) -> bool: return not t.hint.is_empty())
+	var all := stage.things().filter(func(t: VillageThing) -> bool: return t.is_of_use())
 	if all.is_empty():
 		return
 	var index := all.find(_hovered)

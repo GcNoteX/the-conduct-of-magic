@@ -9,18 +9,18 @@ const SAVE_SECONDS := 1.0
 const SAVED := "Saved."
 const FAILED := "Couldn’t save. Your last save is still safe."
 const START_AGAIN := "Start the village again"
+## The free part of the inspecting desk, between the plaque and the tray
+const DESK_SIDE := Vector4(1090, 0, 370, 0)
 ## What to do next, told once each on the first day
-## What is left of the mat on the inspecting table
-const MAT_SIDE := Vector4(700, 0, 400, 0)
 const TIPS: Dictionary[StringName, String] = {
 	&"serve":
 	"Take what they put down to do it. Click the card to check it, or ring the bell to say no.",
-	&"inspect": "Take the item to do it, or ring the bell to say no.",
-	&"enchant": "Click the circle to enchant it.",
+	&"inspect":
+	"Drag things onto the desk. Put the item in the tray to do it, or hand it back to say no.",
+	&"enchant": "Click the enchanting table.",
 	&"give": "It’s ready. Click the counter to hand it over.",
 	&"close": "Nobody else is coming today. Click the door to close the shop.",
-	&"village":
-	"Click a place to walk there. The wheel shows the whole village. Sleep at the shop.",
+	&"village": "Click a place to go there. Sleep at the shop.",
 }
 
 @export var village: VillageDefinition
@@ -87,6 +87,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		enchanting.step_back()
 	elif place.visible:
 		_show(map)
+	elif inspecting.visible and inspecting.is_comparing:
+		inspecting.compare(false)
 	elif inspecting.visible:
 		_show(shop)
 	else:
@@ -99,8 +101,7 @@ func _show(stage: VillageStage) -> void:
 	cursor.stage = stage
 	stage.refresh()
 	_news.hush()
-	# On the inspecting table the only free strip is under the mat
-	_news.lay_out(MAT_SIDE if stage == inspecting else Vector4.ZERO, stage != inspecting)
+	_news.lay_out(DESK_SIDE if stage == inspecting else Vector4.ZERO, stage != inspecting)
 	_curtain.lift()
 	_give_tips()
 

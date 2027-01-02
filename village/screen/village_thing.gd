@@ -13,10 +13,21 @@ const GLOW_STRENGTH := 0.9
 const GLOW_SIZE := 1.6
 const TAG_GAP := 6.0
 const SCREEN_EDGE := 8.0
+const FAINT := Color(1.0, 0.95, 0.86, 0.45)
 
 ## What it is or what picking it does, shown beside it while the mouse is on it
-var hint := ""
+var hint := "":
+	set(value):
+		if value == hint:
+			return
+		hint = value
+		if _is_hovered:
+			show_hint(true)
 var is_enabled := true
+## Whether the stage is told about dragging it, instead of only about picking it
+var can_be_dragged := false
+## Whether it gets a little larger while the mouse is on it
+var grows := true
 ## Whether the hint goes above it instead of below
 var has_hint_above := true
 ## How far above its lower edge it meets the ground, for a drawing with its shadow below it
@@ -60,8 +71,18 @@ func set_dark(is_dark: bool) -> void:
 	_picture.self_modulate = Color(0.55, 0.5, 0.68) if is_dark else Color.WHITE
 
 
+## For a place on the map that hasn't been filled in yet
+func set_faint(is_faint: bool) -> void:
+	_picture.self_modulate = FAINT if is_faint else Color.WHITE
+
+
 func can_be_picked() -> bool:
 	return is_enabled and is_visible_in_tree()
+
+
+## Whether the player can do something with it, or only look at it
+func is_of_use() -> bool:
+	return not hint.is_empty()
 
 
 func is_under(point: Vector2) -> bool:
@@ -77,8 +98,12 @@ func hover(is_hovered: bool) -> void:
 	if _is_hovered == is_hovered:
 		return
 	_is_hovered = is_hovered
-	_ease_to(HOVER_SCALE if is_hovered else 1.0, HOVER_LIGHT if is_hovered else Color.WHITE)
+	set_lit(is_hovered)
 	show_hint(is_hovered)
+
+
+func set_lit(is_lit: bool) -> void:
+	_ease_to(HOVER_SCALE if is_lit and grows else 1.0, HOVER_LIGHT if is_lit else Color.WHITE)
 
 
 func show_hint(is_shown: bool) -> void:
