@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="PersonDefinition" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/person_merchant.webp" id="1_1j7rd"]
-[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_5n8pg"]
+[ext_resource type="Texture2D" path="res://village/art/person_merchant.webp" id="1_5n8pg"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_pq8ot"]
+[ext_resource type="Texture2D" path="res://village/art/small_merchant.webp" id="3_1sbik"]
 
 [resource]
-script = ExtResource("2_5n8pg")
+script = ExtResource("2_pq8ot")
 id = &"merchant"
 display_name = "The travelling merchant"
-figure = ExtResource("1_1j7rd")
+figure = ExtResource("1_5n8pg")
+standing = ExtResource("3_1sbik")
+standing_offset = Vector2(-86, -373.5)

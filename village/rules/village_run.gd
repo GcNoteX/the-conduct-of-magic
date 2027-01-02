@@ -37,3 +37,10 @@ var job: ShopOrder:
 
 func summary() -> String:
 	return "Day %d, %d gold" % [day, gold]
+
+
+## Whose turn it is at the counter: whoever the job is for, or else has been there longest
+func first_in_line() -> ShopOrder:
+	if job != null or inside.is_empty():
+		return job
+	return inside[0]

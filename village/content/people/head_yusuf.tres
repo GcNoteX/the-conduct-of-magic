@@ -1,11 +1,15 @@
 [gd_resource type="Resource" script_class="PersonPart" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/head_yusuf_0_0.webp" id="1_mndi4"]
-[ext_resource type="Texture2D" path="res://village/art/head_yusuf_1_0.webp" id="2_uffvd"]
-[ext_resource type="Script" path="res://village/rules/person_part.gd" id="3_xq5rt"]
+[ext_resource type="Texture2D" path="res://village/art/head_yusuf_0_0.webp" id="1_xq5rt"]
+[ext_resource type="Texture2D" path="res://village/art/head_yusuf_1_0.webp" id="2_ibpxo"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="3_0edj8"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_yusuf_0_0.webp" id="4_jljgi"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_yusuf_1_0.webp" id="5_t3e6u"]
 
 [resource]
-script = ExtResource("3_xq5rt")
-drawings = Array[Texture2D]([ExtResource("1_mndi4"), ExtResource("2_uffvd")])
+script = ExtResource("3_0edj8")
+drawings = Array[Texture2D]([ExtResource("1_xq5rt"), ExtResource("2_ibpxo")])
 skins = PackedInt32Array(0, 1)
 offset = Vector2(-115, -394)
+small_drawings = Array[Texture2D]([ExtResource("4_jljgi"), ExtResource("5_t3e6u")])
+small_offset = Vector2(-49, -133)

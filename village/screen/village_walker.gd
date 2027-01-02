@@ -16,6 +16,8 @@ const SPEECH_GAP := 10.0
 var speed := WALKING
 ## Over their head, with its middle below at 0, 0
 var above := Control.new()
+## How high that reaches
+var headroom := 0.0
 var paths: TownPaths
 
 var _view := VisitorView.new()
@@ -38,7 +40,7 @@ func _process(delta: float) -> void:
 	if _speech_left > 0.0:
 		_speech_left -= delta
 		if _speech_left <= 0.0:
-			_speech.queue_free()
+			hush()
 	if _route == null:
 		return
 	var before := foot()
@@ -53,13 +55,13 @@ func _process(delta: float) -> void:
 
 
 func show_look(look: VisitorLook) -> void:
-	_view.show_look(look)
-	_fit(look.body.drawings[0].get_width())
+	_view.show_small_look(look)
+	_fit(look.body.small_drawings[0].get_width())
 
 
 func show_person(person: PersonDefinition) -> void:
-	_view.show_person(person)
-	_fit(person.figure.get_width())
+	_view.show_small_person(person)
+	_fit(person.standing.get_width())
 
 
 ## Goes there, or as near as they can get. Returns whether they are on the way.
@@ -80,6 +82,10 @@ func stop() -> void:
 	_view.is_walking = false
 
 
+func face(is_left: bool) -> void:
+	_view.faces_left = is_left
+
+
 func is_walking() -> bool:
 	return _route != null
 
@@ -89,11 +95,11 @@ func way_ahead() -> PackedVector2Array:
 	return _route.ahead(_walked) if _route != null else PackedVector2Array()
 
 
-func say(text: String) -> void:
+## Says it for a moment, or until they say something else with INF seconds
+func say(text: String, seconds: float = SPEECH_SECONDS) -> void:
 	if text.is_empty():
 		return
-	if is_instance_valid(_speech):
-		_speech.queue_free()
+	hush()
 	_speech = PanelContainer.new()
 	_speech.theme_type_variation = CandlelitStyles.SLIP_PANEL
 	_speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -102,10 +108,16 @@ func say(text: String) -> void:
 	add_child(_speech)
 	_speech.reset_size()
 	_speech.position = Vector2(
-		(size.x - _speech.size.x) / 2.0, above.position.y - _speech.size.y - SPEECH_GAP
+		(size.x - _speech.size.x) / 2.0, above.position.y - headroom - _speech.size.y - SPEECH_GAP
 	)
-	_speech_left = SPEECH_SECONDS
+	_speech_left = seconds
 	_view.talk()
+
+
+func hush() -> void:
+	_speech_left = 0.0
+	if is_instance_valid(_speech):
+		_speech.queue_free()
 
 
 ## How much room they take, so they can be pointed at

@@ -122,476 +122,595 @@ is_shuffled = true
 script = ExtResource("27_2rplu")
 display_name = "The river"
 shape = 1
-points = PackedVector2Array(2060, -60, 2047.5, -16.875, 2028.75, 45, 2013.125, 114.375, 2010, 180, 2027.5, 240.46875, 2058.75, 301.25, 2090.625, 361.40625, 2110, 420, 2108.5938, 476.40625, 2095, 531.25, 2081.4063, 585.46875, 2080, 640, 2099.6094, 694.53125, 2131.875, 748.75, 2163.2031, 803.59375, 2180, 860, 2172.9688, 918.8281, 2151.25, 979.375, 2128.9063, 1040.2344, 2120, 1100, 2133.6719, 1154.9219, 2160.625, 1206.875, 2187.2656, 1262.8906, 2200, 1330, 2191.4063, 1421.3281, 2170, 1529.375, 2146.0938, 1630.2344, 2130, 1700)
+points = PackedVector2Array(2170, -120, 2150.905, -48.63, 2130.64, 22.56, 2119.735, 95.19, 2130.624, 170.4, 2163.375, 247.5, 2193.696, 326.4, 2196.314, 407.37, 2163.776, 492.48, 2120.942, 578.31, 2096, 660, 2108.12, 733.05, 2138.24, 801.6, 2157.2, 873.75, 2138.528, 957.12, 2089.25, 1050, 2039.072, 1142.88, 2017.457, 1226.07, 2029.568, 1296.48, 2052.011, 1364.01, 2060, 1440, 2042.555, 1530.12, 2012.24, 1628.16, 1979.585, 1727.64)
 width = 190.0
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_os00q"]
 script = ExtResource("27_2rplu")
-display_name = "The north woods"
-points = PackedVector2Array(620, 0, 1900, 0, 1900, 130, 1560, 200, 980, 190, 640, 130)
+display_name = "The east woods"
+points = PackedVector2Array(2240, 960, 2960, 940, 2960, 1700, 2120, 1700, 2160, 1280, 2240, 960)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_sgkcc"]
 script = ExtResource("27_2rplu")
-display_name = "The east woods"
-points = PackedVector2Array(2280, 1060, 2880, 900, 2880, 1620, 2260, 1620)
+display_name = "The north woods"
+points = PackedVector2Array(-40, -40, 2080, -40, 2040, 120, 1520, 156, 860, 120, 480, 184, -40, 220, -40, -40)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_3cqth"]
 script = ExtResource("27_2rplu")
 display_name = "The west woods"
-points = PackedVector2Array(0, 1400, 760, 1400, 760, 1620, 0, 1620)
+points = PackedVector2Array(-40, 1280, 260, 1320, 500, 1460, 1120, 1520, 1160, 1660, -40, 1660, -40, 1280)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_r0xu4"]
 script = ExtResource("27_2rplu")
-display_name = "The pond"
-points = PackedVector2Array(790, 1440, 900, 1380, 1025, 1440, 900, 1500)
-slowness = 0.0
+display_name = "A field"
+points = PackedVector2Array(-74.152885, 549.3297, 121.15371, 528.7034, 173.35452, 655.4363, -17.225668, 676.95447, -74.152885, 549.3297)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_5bl4r"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(70, 390, 390, 390, 390, 610, 70, 610)
+points = PackedVector2Array(-14.520086, 688.32294, 180.78651, 667.69666, 232.98732, 794.4295, 42.407135, 815.9477, -14.520086, 688.32294)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_vhk8n"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(80, 660, 420, 660, 420, 860, 80, 860)
+points = PackedVector2Array(132.3513, 524.42957, 327.6579, 503.8033, 379.8587, 630.53613, 189.27853, 652.0543, 132.3513, 524.42957)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_oi0cw"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(410, 230, 710, 230, 710, 430, 410, 430)
+points = PackedVector2Array(191.98412, 663.4228, 387.2907, 642.7965, 439.49152, 769.52936, 248.91133, 791.04755, 191.98412, 663.4228)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_y6j17"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(760, 210, 1000, 210, 1000, 390, 760, 390)
+points = PackedVector2Array(-70.86926, 960.1996, 124.563286, 978.6156, 146.96347, 1105.4419, -44.05344, 1088.7539, -70.86926, 960.1996)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_13a0w"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(60, 1120, 440, 1120, 440, 1340, 60, 1340)
+points = PackedVector2Array(-43.97527, 1099.7518, 151.45728, 1118.1678, 173.85747, 1244.9941, -17.159452, 1228.3062, -43.97527, 1099.7518)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_36sdl"]
 script = ExtResource("27_2rplu")
 display_name = "A field"
-points = PackedVector2Array(500, 1110, 780, 1110, 780, 1310, 500, 1310)
+points = PackedVector2Array(136.4655, 976.82184, 331.89804, 995.23785, 354.29822, 1122.0642, 163.28131, 1105.3761, 136.4655, 976.82184)
 slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_0ka03"]
 script = ExtResource("27_2rplu")
-display_name = "The main road"
-shape = 1
-points = PackedVector2Array(-40, 1010, 27.890625, 1000.5469, 125.625, 986.875, 233.04688, 972.2656, 330, 960, 412.1875, 951.09375, 490, 943.75, 565.3125, 937.03125, 640, 930, 712.2656, 921.09375, 781.875, 911.25, 853.0469, 903.28125, 930, 900, 1015.3125, 904.6875, 1106.25, 915, 1199.0625, 925.3125, 1290, 930, 1379.6094, 927.8906, 1469.375, 921.875, 1556.9531, 912.4219, 1640, 900, 1717.6563, 882.34375, 1791.25, 860, 1861.7188, 837.65625, 1930, 820, 1995.5469, 808.9844, 2058.125, 801.875, 2119.1406, 796.3281, 2180, 790, 2243.0469, 783.4375, 2306.875, 777.5, 2367.2656, 770.3125, 2420, 760, 2465.3125, 743.6719, 2505, 723.125, 2537.1875, 703.5156, 2560, 690)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(163.35948, 1116.3741, 358.79202, 1134.79, 381.19223, 1261.6163, 190.17531, 1244.9283, 163.35948, 1116.3741)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_kxky6"]
 script = ExtResource("27_2rplu")
-display_name = "The south road"
-shape = 1
-points = PackedVector2Array(1290, 930, 1280, 963.6719, 1265, 1011.875, 1252.5, 1066.6406, 1250, 1120, 1264.1406, 1167.8125, 1289.375, 1215, 1314.9219, 1267.1875, 1330, 1330, 1329.5313, 1415.8594, 1320, 1518.125, 1307.9688, 1613.8281, 1300, 1680)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(343.80026, 993.44415, 539.2328, 1011.8601, 561.633, 1138.6864, 370.61606, 1121.9984, 343.80026, 993.44415)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_ibcqx"]
 script = ExtResource("27_2rplu")
-display_name = "The north road"
-shape = 1
-points = PackedVector2Array(1290, 930, 1294.6094, 898.28125, 1300.625, 852.5, 1311.3281, 802.96875, 1330, 760, 1360.4688, 724.6094, 1400, 691.875, 1442.0313, 663.2031, 1480, 640, 1514.9219, 623.4375, 1549.375, 612.5, 1579.1406, 605.3125, 1600, 600)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(370.69424, 1132.9963, 566.1268, 1151.4124, 588.527, 1278.2386, 397.51007, 1261.5507, 370.69424, 1132.9963)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_10rub"]
 script = ExtResource("27_2rplu")
-display_name = "The farm road"
-shape = 1
-points = PackedVector2Array(640, 930, 624.6875, 905.9375, 602.5, 871.25, 579.0625, 833.4375, 560, 800, 546.25, 770.5469, 535, 741.875, 526.25, 717.2656, 520, 700)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(550.264, 1116.5427, 746.42883, 1107.6135, 789.7016, 1234.9089, 598.1876, 1244.9862, 550.264, 1116.5427)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_1j08q"]
 script = ExtResource("27_2rplu")
-display_name = "The east road"
-shape = 1
-points = PackedVector2Array(2420, 760, 2457.6563, 779.375, 2511.25, 807.5, 2574.2188, 836.875, 2640, 860, 2716.4063, 875.15625, 2803.75, 886.25, 2884.2188, 894.21875, 2940, 900)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(600.0981, 1256.2908, 796.26294, 1247.3616, 839.5357, 1374.6571, 648.0217, 1384.7343, 600.0981, 1256.2908)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_x0g03"]
 script = ExtResource("27_2rplu")
-display_name = "The smith road"
-shape = 1
-points = PackedVector2Array(1640, 900, 1658.9063, 914.1406, 1686.25, 934.375, 1715.4688, 957.4219, 1740, 980, 1759.2188, 1003.90625, 1776.25, 1030, 1790.1563, 1053.5938, 1800, 1070)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(757.8897, 1104.0702, 954.05457, 1095.141, 997.32733, 1222.4365, 805.8133, 1232.5137, 757.8897, 1104.0702)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_74a5m"]
 script = ExtResource("27_2rplu")
-display_name = "The shop road"
-shape = 1
-points = PackedVector2Array(930, 900, 940.03906, 890.66406, 954.6875, 877.1875, 969.4922, 862.6172, 980, 850, 984.53125, 839.375, 985.625, 829.375, 985.15625, 820.9375, 985, 815)
-width = 64.0
+display_name = "A field"
+points = PackedVector2Array(807.7238, 1243.8182, 1003.8887, 1234.889, 1047.1614, 1362.1846, 855.6474, 1372.2617, 807.7238, 1243.8182)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_hgf64"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1212, 535, 1388, 535, 1388, 696, 1212, 696)
-slowness = 0.0
+display_name = "A field"
+points = PackedVector2Array(444.42508, 182.22006, 640.1966, 196.7392, 665.5713, 323.78522, 474.25397, 310.91302, 444.42508, 182.22006)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_4vh3w"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(912, 925, 1088, 925, 1088, 1086, 912, 1086)
-slowness = 0.0
+display_name = "A field"
+points = PackedVector2Array(652.0508, 194.69258, 847.82227, 209.2117, 873.197, 336.25772, 681.8797, 323.38553, 652.0508, 194.69258)
+slowness = 1.9
 
 [sub_resource type="Resource" id="Resource_gl4w7"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1022, 1075, 1198, 1075, 1198, 1236, 1022, 1236)
-slowness = 0.0
+display_name = "Road 0"
+shape = 1
+points = PackedVector2Array(-80, 910, 45.714287, 901.137, 171.42857, 892.1574, 297.14285, 883.7609, 423.207, 876.26825, 550.67053, 868.62976, 677.2012, 862.50726, 800, 860, 917.2012, 862.7988, 1030.6705, 869.32947, 1143.207, 876.793)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_fnmvc"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1532, 1025, 1708, 1025, 1708, 1186, 1532, 1186)
-slowness = 0.0
+display_name = "Road 1"
+shape = 1
+points = PackedVector2Array(1200, 880, 1266.239, 873.49274, 1331.5452, 867.12537, 1401.516, 860.0583, 1481.1661, 851.4344, 1569.446, 841.0962, 1663.3236, 830.19824, 1760, 820, 1863.4402, 812.1574, 1972.0117, 805.3411, 2074.519, 796.33234, 2161.4578, 782.01166, 2236.5015, 762.27405, 2302.2158, 740.4373, 2360, 720, 2407.2886, 702.1283, 2445.2478, 685.1895, 2480.8748, 668.48395)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_sn10g"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1292, 355, 1468, 355, 1468, 516, 1292, 516)
-slowness = 0.0
+display_name = "Road 2"
+shape = 1
+points = PackedVector2Array(2360, 720, 2438.8337, 744.6064, 2517.2012, 769.91254, 2597.901, 791.7201, 2683.6152, 806.00586, 2774.344, 812.76965, 2867.4053, 816.035, 2960, 820)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_vpynh"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1062, 305, 1238, 305, 1238, 466, 1062, 466)
-slowness = 0.0
+display_name = "Road 3"
+shape = 1
+points = PackedVector2Array(1200, 880, 1226.9387, 948.5714, 1255.5103, 1017.1429, 1275.9183, 1085.7142, 1277.551, 1153.0613, 1256.7347, 1215.5103, 1231.0204, 1281.2245, 1220, 1360, 1232.6531, 1458.3673, 1258.3673, 1569.7959, 1287.3469, 1684.4897)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_lhnbq"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(1772, 525, 1948, 525, 1948, 686, 1772, 686)
-slowness = 0.0
+display_name = "Road 4"
+shape = 1
+points = PackedVector2Array(1200, 880, 1190.2041, 828.5714, 1178.7755, 777.1429, 1175.5103, 725.7143, 1189.446, 673.67346, 1219.5336, 619.18365, 1258.7172, 566.32654, 1300, 520, 1342.7988, 483.4694, 1389.3295, 453.4694, 1436.793, 425.10205)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_k4h4u"]
 script = ExtResource("27_2rplu")
-display_name = "A house"
-points = PackedVector2Array(612, 895, 788, 895, 788, 1056, 612, 1056)
-slowness = 0.0
+display_name = "Road 5"
+shape = 1
+points = PackedVector2Array(600, 868, 570.55396, 824.89795, 540.758, 781.46936, 512.71136, 739.67346, 488.42566, 701.38776, 467.90088, 666.61224, 449.12537, 633.46936, 430, 600)
+width = 64.0
 
 [sub_resource type="Resource" id="Resource_8n3ni"]
 script = ExtResource("27_2rplu")
 display_name = "A house"
-points = PackedVector2Array(1722, 1255, 1898, 1255, 1898, 1416, 1722, 1416)
+points = PackedVector2Array(865.7, 615.2, 1054.3, 615.2, 1054.3, 792.3, 865.7, 792.3)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_haksx"]
 script = ExtResource("27_2rplu")
 display_name = "A house"
-points = PackedVector2Array(1712, 255, 1888, 255, 1888, 416, 1712, 416)
+points = PackedVector2Array(1509.8, 496.8, 1690.2, 496.8, 1690.2, 666.2, 1509.8, 666.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_6ehwo"]
 script = ExtResource("27_2rplu")
 display_name = "A house"
-points = PackedVector2Array(872, 335, 1048, 335, 1048, 496, 872, 496)
+points = PackedVector2Array(1629.7, 351.2, 1818.3, 351.2, 1818.3, 528.3, 1629.7, 528.3)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_8l6v7"]
 script = ExtResource("27_2rplu")
 display_name = "A house"
-points = PackedVector2Array(1922, 1265, 2098, 1265, 2098, 1426, 1922, 1426)
+points = PackedVector2Array(1029.8, 276.8, 1210.2, 276.8, 1210.2, 446.2, 1029.8, 446.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_qg0mu"]
 script = ExtResource("27_2rplu")
 display_name = "A house"
-points = PackedVector2Array(952, 1225, 1128, 1225, 1128, 1386, 952, 1386)
+points = PackedVector2Array(815.7, 343.2, 1004.3, 343.2, 1004.3, 520.3, 815.7, 520.3)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_knmbb"]
 script = ExtResource("27_2rplu")
-display_name = "The shop"
-points = PackedVector2Array(785, 520, 1260, 520, 1260, 818, 785, 818)
+display_name = "A house"
+points = PackedVector2Array(1773.9, 542.4, 1946.1, 542.4, 1946.1, 704.1, 1773.9, 704.1)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_pfoeh"]
 script = ExtResource("27_2rplu")
-display_name = "The library"
-points = PackedVector2Array(1512, 320, 1730, 320, 1730, 632, 1512, 632)
+display_name = "A house"
+points = PackedVector2Array(1029.8, 1056.8, 1210.2, 1056.8, 1210.2, 1226.2, 1029.8, 1226.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_5l2dy"]
 script = ExtResource("27_2rplu")
-display_name = "The farm"
-points = PackedVector2Array(335, 420, 690, 420, 690, 705, 335, 705)
+display_name = "A house"
+points = PackedVector2Array(1285.7, 1095.2, 1474.3, 1095.2, 1474.3, 1272.3, 1285.7, 1272.3)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_ev4jt"]
 script = ExtResource("27_2rplu")
-display_name = "The smith"
-points = PackedVector2Array(1690, 760, 1960, 760, 1960, 1168, 1690, 1168)
+display_name = "A house"
+points = PackedVector2Array(1399.8, 1276.8, 1580.2, 1276.8, 1580.2, 1446.2, 1399.8, 1446.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_7cbtt"]
 script = ExtResource("27_2rplu")
-display_name = "The peddler"
-points = PackedVector2Array(1310, 820, 1630, 820, 1630, 1088, 1310, 1088)
+display_name = "A house"
+points = PackedVector2Array(933.9, 1282.4, 1106.1, 1282.4, 1106.1, 1444.1, 933.9, 1444.1)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_ipm3p"]
 script = ExtResource("27_2rplu")
-display_name = "The merchant"
-points = PackedVector2Array(1335, 1230, 1745, 1230, 1745, 1466, 1335, 1466)
+display_name = "A house"
+points = PackedVector2Array(573.9, 902.4, 746.1, 902.4, 746.1, 1064.1, 573.9, 1064.1)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_543lg"]
 script = ExtResource("27_2rplu")
-display_name = "The well"
-points = PackedVector2Array(1242, 840, 1338, 840, 1338, 905, 1242, 905)
+display_name = "A house"
+points = PackedVector2Array(1489.8, 1020.8, 1670.2, 1020.8, 1670.2, 1190.2, 1489.8, 1190.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_3gc0q"]
 script = ExtResource("27_2rplu")
-display_name = "The garrison"
-points = PackedVector2Array(2240, 500, 2320, 380, 2540, 330, 2760, 380, 2850, 480, 2780, 590, 2580, 645, 2400, 630, 2280, 580)
+display_name = "A house"
+points = PackedVector2Array(1669.8, 1196.8, 1850.2, 1196.8, 1850.2, 1366.2, 1669.8, 1366.2)
 slowness = 0.0
 
 [sub_resource type="Resource" id="Resource_xuu55"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1203.9, 138.4, 1376.1, 138.4, 1376.1, 300.1, 1203.9, 300.1)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_gy6xt"]
+script = ExtResource("27_2rplu")
+display_name = "A house"
+points = PackedVector2Array(1713.9, 162.4, 1886.1, 162.4, 1886.1, 324.1, 1713.9, 324.1)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_txtyd"]
+script = ExtResource("27_2rplu")
+display_name = "The shop"
+points = PackedVector2Array(1010, 490, 1365, 490, 1365, 745, 1010, 745)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_71dq2"]
+script = ExtResource("27_2rplu")
+display_name = "The library"
+points = PackedVector2Array(1390, 60, 1670, 60, 1670, 385, 1390, 385)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_m7bwo"]
+script = ExtResource("27_2rplu")
+display_name = "The farm"
+points = PackedVector2Array(215, 310, 570, 310, 570, 560, 215, 560)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_652q6"]
+script = ExtResource("27_2rplu")
+display_name = "The mill"
+points = PackedVector2Array(575, 290, 715, 290, 715, 510, 575, 510)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_2fyvx"]
+script = ExtResource("27_2rplu")
+display_name = "The smith"
+points = PackedVector2Array(1655, 720, 1955, 720, 1955, 985, 1655, 985)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_3gi2a"]
+script = ExtResource("27_2rplu")
+display_name = "The anvil"
+points = PackedVector2Array(1700, 990, 1800, 990, 1800, 1045, 1700, 1045)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_1usi4"]
+script = ExtResource("27_2rplu")
+display_name = "The peddler"
+points = PackedVector2Array(1290, 800, 1475, 800, 1475, 975, 1290, 975)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_v147x"]
+script = ExtResource("27_2rplu")
+display_name = "The merchant"
+points = PackedVector2Array(830, 860, 1095, 860, 1095, 1040, 830, 1040)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_b8h7e"]
+script = ExtResource("27_2rplu")
+display_name = "The well"
+points = PackedVector2Array(1080, 800, 1160, 800, 1160, 915, 1080, 915)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_4v664"]
+script = ExtResource("27_2rplu")
+display_name = "The signs"
+points = PackedVector2Array(1095, 945, 1145, 945, 1145, 1040, 1095, 1040)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_357ny"]
+script = ExtResource("27_2rplu")
+display_name = "The garrison"
+points = PackedVector2Array(2265, 300, 2810, 300, 2810, 690, 2265, 690)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_cyn17"]
 script = ExtResource("28_53n0n")
 size = Vector2(2880, 1620)
 cell = 20.0
 border = 45.0
 open_slowness = 1.35
-areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_v7tow"), SubResource("Resource_os00q"), SubResource("Resource_sgkcc"), SubResource("Resource_3cqth"), SubResource("Resource_r0xu4"), SubResource("Resource_5bl4r"), SubResource("Resource_vhk8n"), SubResource("Resource_oi0cw"), SubResource("Resource_y6j17"), SubResource("Resource_13a0w"), SubResource("Resource_36sdl"), SubResource("Resource_0ka03"), SubResource("Resource_kxky6"), SubResource("Resource_ibcqx"), SubResource("Resource_10rub"), SubResource("Resource_1j08q"), SubResource("Resource_x0g03"), SubResource("Resource_74a5m"), SubResource("Resource_hgf64"), SubResource("Resource_4vh3w"), SubResource("Resource_gl4w7"), SubResource("Resource_fnmvc"), SubResource("Resource_sn10g"), SubResource("Resource_vpynh"), SubResource("Resource_lhnbq"), SubResource("Resource_k4h4u"), SubResource("Resource_8n3ni"), SubResource("Resource_haksx"), SubResource("Resource_6ehwo"), SubResource("Resource_8l6v7"), SubResource("Resource_qg0mu"), SubResource("Resource_knmbb"), SubResource("Resource_pfoeh"), SubResource("Resource_5l2dy"), SubResource("Resource_ev4jt"), SubResource("Resource_7cbtt"), SubResource("Resource_ipm3p"), SubResource("Resource_543lg"), SubResource("Resource_3gc0q")])
+areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_v7tow"), SubResource("Resource_os00q"), SubResource("Resource_sgkcc"), SubResource("Resource_3cqth"), SubResource("Resource_r0xu4"), SubResource("Resource_5bl4r"), SubResource("Resource_vhk8n"), SubResource("Resource_oi0cw"), SubResource("Resource_y6j17"), SubResource("Resource_13a0w"), SubResource("Resource_36sdl"), SubResource("Resource_0ka03"), SubResource("Resource_kxky6"), SubResource("Resource_ibcqx"), SubResource("Resource_10rub"), SubResource("Resource_1j08q"), SubResource("Resource_x0g03"), SubResource("Resource_74a5m"), SubResource("Resource_hgf64"), SubResource("Resource_4vh3w"), SubResource("Resource_gl4w7"), SubResource("Resource_fnmvc"), SubResource("Resource_sn10g"), SubResource("Resource_vpynh"), SubResource("Resource_lhnbq"), SubResource("Resource_k4h4u"), SubResource("Resource_8n3ni"), SubResource("Resource_haksx"), SubResource("Resource_6ehwo"), SubResource("Resource_8l6v7"), SubResource("Resource_qg0mu"), SubResource("Resource_knmbb"), SubResource("Resource_pfoeh"), SubResource("Resource_5l2dy"), SubResource("Resource_ev4jt"), SubResource("Resource_7cbtt"), SubResource("Resource_ipm3p"), SubResource("Resource_543lg"), SubResource("Resource_3gc0q"), SubResource("Resource_xuu55"), SubResource("Resource_gy6xt"), SubResource("Resource_txtyd"), SubResource("Resource_71dq2"), SubResource("Resource_m7bwo"), SubResource("Resource_652q6"), SubResource("Resource_2fyvx"), SubResource("Resource_3gi2a"), SubResource("Resource_1usi4"), SubResource("Resource_v147x"), SubResource("Resource_b8h7e"), SubResource("Resource_4v664"), SubResource("Resource_357ny")])
 
-[sub_resource type="Resource" id="Resource_gy6xt"]
+[sub_resource type="Resource" id="Resource_oashq"]
 script = ExtResource("50_ljwpg")
 shape = ExtResource("17_atq53")
 price = 0
 
-[sub_resource type="Resource" id="Resource_txtyd"]
+[sub_resource type="Resource" id="Resource_h6fru"]
 script = ExtResource("47_tgalo")
 building = ExtResource("48_hdom7")
-building_position = Vector2(2226, 161)
-keeper_position = Vector2(2350, 720)
+building_position = Vector2(2267, 141)
+keeper_position = Vector2(2400, 730)
 view = ExtResource("52_2rpow")
 opens_on_day = 3
 display_name = "The garrison"
 keeper = ExtResource("49_fksgo")
 greeting = "How is the shop? I can show you something for steel."
-lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_gy6xt")])
+lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_oashq")])
 id = &"garrison"
-position = Vector2(2500, 700)
+position = Vector2(2525, 725)
 
-[sub_resource type="Resource" id="Resource_71dq2"]
+[sub_resource type="Resource" id="Resource_7w3ws"]
 script = ExtResource("50_ljwpg")
 shape = ExtResource("16_k0el1")
 
-[sub_resource type="Resource" id="Resource_m7bwo"]
+[sub_resource type="Resource" id="Resource_1ex6k"]
 script = ExtResource("47_tgalo")
 building = ExtResource("53_ghx0y")
-building_position = Vector2(1503, 189)
-keeper_position = Vector2(1490, 660)
+building_position = Vector2(1373, 47)
+keeper_position = Vector2(1620, 425)
 view = ExtResource("55_k6y57")
 opens_on_day = 2
 display_name = "The library"
 keeper = ExtResource("54_adfm2")
 greeting = "Quiet, please. This one can be copied."
-lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_71dq2")])
+lessons = Array[ExtResource("50_ljwpg")]([SubResource("Resource_7w3ws")])
 id = &"library"
-position = Vector2(1620, 665)
+position = Vector2(1500, 430)
 
-[sub_resource type="Resource" id="Resource_652q6"]
+[sub_resource type="Resource" id="Resource_kc4x8"]
 script = ExtResource("47_tgalo")
 building = ExtResource("56_b64vn")
-building_position = Vector2(288, 333)
-keeper_position = Vector2(700, 800)
+building_position = Vector2(204, 305)
+keeper_position = Vector2(345, 615)
 view = ExtResource("58_u723m")
 display_name = "The farm"
 keeper = ExtResource("57_um832")
 greeting = "Evening. (Nothing to do here yet.)"
 id = &"farm"
-position = Vector2(430, 745)
+position = Vector2(440, 625)
 
-[sub_resource type="Resource" id="Resource_2fyvx"]
+[sub_resource type="Resource" id="Resource_w4e7t"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("37_ulwdf")
 price = 7
 each_morning = 2
 
-[sub_resource type="Resource" id="Resource_3gi2a"]
+[sub_resource type="Resource" id="Resource_cyyqt"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("39_yrcem")
 price = 8
 each_morning = 2
 
-[sub_resource type="Resource" id="Resource_1usi4"]
+[sub_resource type="Resource" id="Resource_qk0q2"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("40_0gfy4")
 price = 7
 each_morning = 2
 
-[sub_resource type="Resource" id="Resource_v147x"]
+[sub_resource type="Resource" id="Resource_8gyeb"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("42_uku4u")
 price = 5
 each_morning = 2
 
-[sub_resource type="Resource" id="Resource_b8h7e"]
+[sub_resource type="Resource" id="Resource_7we1f"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("43_7ragb")
 price = 7
 each_morning = 2
 
-[sub_resource type="Resource" id="Resource_4v664"]
+[sub_resource type="Resource" id="Resource_2vvac"]
 script = ExtResource("47_tgalo")
 building = ExtResource("59_blwkj")
-building_position = Vector2(1676, 636)
-keeper_position = Vector2(1985, 1110)
+building_position = Vector2(1650, 705)
+keeper_position = Vector2(1670, 1065)
 view = ExtResource("61_n2psq")
 opens_on_day = 2
 display_name = "The smith"
 keeper = ExtResource("60_5ab87")
 greeting = "If a customer comes without one, I have it."
-stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_2fyvx"), SubResource("Resource_3gi2a"), SubResource("Resource_1usi4"), SubResource("Resource_v147x"), SubResource("Resource_b8h7e")])
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_w4e7t"), SubResource("Resource_cyyqt"), SubResource("Resource_qk0q2"), SubResource("Resource_8gyeb"), SubResource("Resource_7we1f")])
 id = &"smith"
-position = Vector2(1800, 1190)
+position = Vector2(1890, 1030)
 
-[sub_resource type="Resource" id="Resource_357ny"]
+[sub_resource type="Resource" id="Resource_lcdrq"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("64_nl2rs")
 price = 5
 each_morning = 6
 
-[sub_resource type="Resource" id="Resource_cyn17"]
+[sub_resource type="Resource" id="Resource_k2jbg"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("65_xhc7w")
 price = 5
 each_morning = 6
 
-[sub_resource type="Resource" id="Resource_oashq"]
+[sub_resource type="Resource" id="Resource_i3ut6"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("66_cvsb6")
 price = 7
 each_morning = 4
 
-[sub_resource type="Resource" id="Resource_h6fru"]
+[sub_resource type="Resource" id="Resource_roac1"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("67_0q4d1")
 price = 5
 each_morning = 4
 
-[sub_resource type="Resource" id="Resource_7w3ws"]
+[sub_resource type="Resource" id="Resource_tq3t4"]
 script = ExtResource("47_tgalo")
 building = ExtResource("62_50rfj")
-building_position = Vector2(1295, 701)
-keeper_position = Vector2(1275, 1060)
+building_position = Vector2(1284, 773)
+keeper_position = Vector2(1500, 1000)
 view = ExtResource("68_u7bk8")
 display_name = "The peddler"
 keeper = ExtResource("63_dwtx0")
 greeting = "Have a look. New things every evening."
-stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_357ny"), SubResource("Resource_cyn17"), SubResource("Resource_oashq"), SubResource("Resource_h6fru")])
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_lcdrq"), SubResource("Resource_k2jbg"), SubResource("Resource_i3ut6"), SubResource("Resource_roac1")])
 id = &"peddler"
-position = Vector2(1385, 1108)
+position = Vector2(1390, 1025)
 
-[sub_resource type="Resource" id="Resource_1ex6k"]
+[sub_resource type="Resource" id="Resource_045g7"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("64_nl2rs")
 price = 3
 each_morning = 12
 
-[sub_resource type="Resource" id="Resource_kc4x8"]
+[sub_resource type="Resource" id="Resource_brdl7"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("65_xhc7w")
 price = 3
 each_morning = 12
 
-[sub_resource type="Resource" id="Resource_w4e7t"]
+[sub_resource type="Resource" id="Resource_shj1c"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("66_cvsb6")
 price = 4
 each_morning = 10
 
-[sub_resource type="Resource" id="Resource_cyyqt"]
+[sub_resource type="Resource" id="Resource_i22xt"]
 script = ExtResource("51_qjxvk")
 goods = ExtResource("67_0q4d1")
 price = 3
 each_morning = 10
 
-[sub_resource type="Resource" id="Resource_qk0q2"]
+[sub_resource type="Resource" id="Resource_6lpkj"]
 script = ExtResource("47_tgalo")
 building = ExtResource("69_ylgy1")
-building_position = Vector2(1337, 1169)
-keeper_position = Vector2(1290, 1440)
+building_position = Vector2(820, 859)
+keeper_position = Vector2(1040, 1085)
 view = ExtResource("71_kmqpc")
 opens_on_day = 4
 every_days = 7
 display_name = "The travelling merchant"
 keeper = ExtResource("70_38coo")
 greeting = "I am here tonight, and again in a week."
-stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_1ex6k"), SubResource("Resource_kc4x8"), SubResource("Resource_w4e7t"), SubResource("Resource_cyyqt")])
+stock = Array[ExtResource("51_qjxvk")]([SubResource("Resource_045g7"), SubResource("Resource_brdl7"), SubResource("Resource_shj1c"), SubResource("Resource_i22xt")])
 id = &"merchant"
-position = Vector2(1420, 1490)
+position = Vector2(940, 1095)
 
-[sub_resource type="Resource" id="Resource_8gyeb"]
+[sub_resource type="Resource" id="Resource_82i1p"]
 script = ExtResource("74_s62yj")
 body = ExtResource("72_nlkeq")
 head = ExtResource("73_mhfv3")
 clothes = 1
 
-[sub_resource type="Resource" id="Resource_7we1f"]
+[sub_resource type="Resource" id="Resource_qqvu0"]
 script = ExtResource("76_kuxxg")
 weapon_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("15_vsexm")])
 fine = 40
 
-[sub_resource type="Resource" id="Resource_2vvac"]
+[sub_resource type="Resource" id="Resource_htl7f"]
 script = ExtResource("27_2rplu")
 display_name = "The wall"
-points = PackedVector2Array(0, 0, 1920, 0, 1920, 400, 0, 400)
+points = PackedVector2Array(0, 0, 1920, 0, 1920, 330, 0, 330)
 slowness = 0.0
 
-[sub_resource type="Resource" id="Resource_lcdrq"]
+[sub_resource type="Resource" id="Resource_5cevs"]
 script = ExtResource("27_2rplu")
-display_name = "The inspecting table"
-points = PackedVector2Array(860, 590, 1380, 590, 1380, 710, 860, 710)
+display_name = "Outside"
+points = PackedVector2Array(0, 0, 290, 0, 290, 1080, 0, 1080)
 slowness = 0.0
 
-[sub_resource type="Resource" id="Resource_k2jbg"]
+[sub_resource type="Resource" id="Resource_rkyux"]
 script = ExtResource("27_2rplu")
-display_name = "The circle"
-points = PackedVector2Array(270, 620, 470, 620, 470, 720, 270, 720)
+display_name = "Outside"
+points = PackedVector2Array(1870, 0, 1920, 0, 1920, 1080, 1870, 1080)
 slowness = 0.0
 
-[sub_resource type="Resource" id="Resource_i3ut6"]
+[sub_resource type="Resource" id="Resource_83gk2"]
+script = ExtResource("27_2rplu")
+display_name = "Outside"
+points = PackedVector2Array(0, 1020, 1920, 1020, 1920, 1080, 0, 1080)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_fafg4"]
+script = ExtResource("27_2rplu")
+display_name = "The fire"
+points = PackedVector2Array(730, 300, 960, 300, 960, 390, 730, 390)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_g5wdx"]
+script = ExtResource("27_2rplu")
+display_name = "The drawers"
+points = PackedVector2Array(1110, 300, 1470, 300, 1470, 365, 1110, 365)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_3xe2s"]
+script = ExtResource("27_2rplu")
+display_name = "The shelf"
+points = PackedVector2Array(1725, 300, 1880, 300, 1880, 365, 1725, 365)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_sa7hx"]
+script = ExtResource("27_2rplu")
+display_name = "The counter"
+points = PackedVector2Array(945, 500, 1145, 500, 1145, 850, 945, 850)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_2d130"]
 script = ExtResource("27_2rplu")
 display_name = "The bench"
-points = PackedVector2Array(1500, 950, 1880, 950, 1880, 1040, 1500, 1040)
+points = PackedVector2Array(465, 925, 720, 925, 720, 1005, 465, 1005)
 slowness = 0.0
 
-[sub_resource type="Resource" id="Resource_roac1"]
+[sub_resource type="Resource" id="Resource_h6wwk"]
 script = ExtResource("27_2rplu")
-display_name = "The purse and the notebook"
-points = PackedVector2Array(0, 890, 430, 890, 430, 1080, 0, 1080)
+display_name = "A plant"
+points = PackedVector2Array(270, 330, 365, 330, 365, 400, 270, 400)
 slowness = 0.0
 
-[sub_resource type="Resource" id="Resource_tq3t4"]
+[sub_resource type="Resource" id="Resource_eg0u6"]
+script = ExtResource("27_2rplu")
+display_name = "A crate"
+points = PackedVector2Array(270, 900, 375, 900, 375, 1000, 270, 1000)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_wkul2"]
+script = ExtResource("27_2rplu")
+display_name = "A plant"
+points = PackedVector2Array(1780, 930, 1900, 930, 1900, 1010, 1780, 1010)
+slowness = 0.0
+
+[sub_resource type="Resource" id="Resource_6htuc"]
 script = ExtResource("28_53n0n")
 size = Vector2(1920, 1080)
-border = 60.0
+border = 30.0
 open_slowness = 1.0
-areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_2vvac"), SubResource("Resource_lcdrq"), SubResource("Resource_k2jbg"), SubResource("Resource_i3ut6"), SubResource("Resource_roac1")])
+areas = Array[ExtResource("27_2rplu")]([SubResource("Resource_htl7f"), SubResource("Resource_5cevs"), SubResource("Resource_rkyux"), SubResource("Resource_83gk2"), SubResource("Resource_fafg4"), SubResource("Resource_g5wdx"), SubResource("Resource_3xe2s"), SubResource("Resource_sa7hx"), SubResource("Resource_2d130"), SubResource("Resource_h6wwk"), SubResource("Resource_eg0u6"), SubResource("Resource_wkul2")])
 
 [resource]
 script = ExtResource("77_4coea")
 days = Array[ExtResource("1_u6c8e")]([SubResource("Resource_6x532"), SubResource("Resource_q3vi5"), SubResource("Resource_6rlmd"), SubResource("Resource_5dwvh"), SubResource("Resource_rwqpx")])
-rules = Array[ExtResource("75_yiwxl")]([SubResource("Resource_7we1f")])
+rules = Array[ExtResource("75_yiwxl")]([SubResource("Resource_qqvu0")])
 rulebook_pages = PackedStringArray("The garrison\nAnything they ask for, weapons too.", "Villagers\nTools and everyday things. No weapons, and no Flaming Blade.")
-shop_ground = SubResource("Resource_tq3t4")
+shop_ground = SubResource("Resource_6htuc")
 items = Array[ExtResource("32_rk0sb")]([ExtResource("33_o5bv3"), ExtResource("34_texgd"), ExtResource("35_6g1dx"), ExtResource("36_pil1e"), ExtResource("37_ulwdf"), ExtResource("38_rlm1j"), ExtResource("39_yrcem"), ExtResource("40_0gfy4"), ExtResource("41_jiyxx"), ExtResource("42_uku4u"), ExtResource("43_7ragb"), ExtResource("44_k5o8v")])
 weapon_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("15_vsexm")])
 other_enchantments = Array[ExtResource("13_2uw6d")]([ExtResource("14_b56ld"), ExtResource("16_k0el1"), ExtResource("17_atq53")])
@@ -613,9 +732,9 @@ taken_words = PackedStringArray("Good. I’ll wait here.", "Thank you. I’ll wa
 refused_words = PackedStringArray("Oh. Never mind, then.", "Hm. If you say so.")
 thanks_words = PackedStringArray("Thank you!", "Just what I wanted.")
 gave_up_words = PackedStringArray("I can’t wait any longer.", "I’ll come another day.")
-ground = SubResource("Resource_xuu55")
-places = Array[ExtResource("47_tgalo")]([SubResource("Resource_txtyd"), SubResource("Resource_m7bwo"), SubResource("Resource_652q6"), SubResource("Resource_4v664"), SubResource("Resource_7w3ws"), SubResource("Resource_qk0q2")])
-player_look = SubResource("Resource_8gyeb")
+ground = SubResource("Resource_cyn17")
+places = Array[ExtResource("47_tgalo")]([SubResource("Resource_h6fru"), SubResource("Resource_1ex6k"), SubResource("Resource_kc4x8"), SubResource("Resource_2vvac"), SubResource("Resource_tq3t4"), SubResource("Resource_6lpkj")])
+player_look = SubResource("Resource_82i1p")
 start_shapes = Array[ExtResource("13_2uw6d")]([ExtResource("14_b56ld"), ExtResource("15_vsexm")])
 start_reagents = Dictionary[ExtResource("29_fi28v"), int]({
 ExtResource("30_e3tny"): 6,

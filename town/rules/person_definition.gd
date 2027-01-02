@@ -13,3 +13,7 @@ extends Resource
 @export var face: Texture2D
 ## Cut out from the waist up, for standing at the stall
 @export var figure: Texture2D
+## Their whole self, small, for walking about on the map and in the shop
+@export var standing: Texture2D
+## Where that drawing goes from the ground between their feet
+@export var standing_offset: Vector2 = Vector2.ZERO

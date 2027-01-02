@@ -1,10 +1,13 @@
 [gd_resource type="Resource" script_class="PersonDefinition" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/person_librarian.webp" id="1_3lioi"]
-[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_cf44c"]
+[ext_resource type="Texture2D" path="res://village/art/person_librarian.webp" id="1_cf44c"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_1k4ca"]
+[ext_resource type="Texture2D" path="res://village/art/small_librarian.webp" id="3_la1uj"]
 
 [resource]
-script = ExtResource("2_cf44c")
+script = ExtResource("2_1k4ca")
 id = &"librarian"
 display_name = "The librarian"
-figure = ExtResource("1_3lioi")
+figure = ExtResource("1_cf44c")
+standing = ExtResource("3_la1uj")
+standing_offset = Vector2(-79, -398.5)

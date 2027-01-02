@@ -1,16 +1,24 @@
 [gd_resource type="Resource" script_class="PersonPart" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_0_0.webp" id="1_q6ogc"]
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_0_1.webp" id="2_w2mue"]
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_1_0.webp" id="3_63w20"]
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_1_1.webp" id="4_dsbnr"]
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_2_0.webp" id="5_j5oog"]
-[ext_resource type="Texture2D" path="res://village/art/head_dunstan_2_1.webp" id="6_gs4f2"]
-[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_667ks"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_0_0.webp" id="1_667ks"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_0_1.webp" id="2_x0n67"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_1_0.webp" id="3_b6euu"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_1_1.webp" id="4_usbas"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_2_0.webp" id="5_vqu2o"]
+[ext_resource type="Texture2D" path="res://village/art/head_dunstan_2_1.webp" id="6_edh50"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_vphp2"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_0_0.webp" id="8_wudkr"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_0_1.webp" id="9_l7hli"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_1_0.webp" id="10_b54b7"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_1_1.webp" id="11_js7hb"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_2_0.webp" id="12_hadnq"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_dunstan_2_1.webp" id="13_xesqg"]
 
 [resource]
-script = ExtResource("7_667ks")
-drawings = Array[Texture2D]([ExtResource("1_q6ogc"), ExtResource("2_w2mue"), ExtResource("3_63w20"), ExtResource("4_dsbnr"), ExtResource("5_j5oog"), ExtResource("6_gs4f2")])
+script = ExtResource("7_vphp2")
+drawings = Array[Texture2D]([ExtResource("1_667ks"), ExtResource("2_x0n67"), ExtResource("3_b6euu"), ExtResource("4_usbas"), ExtResource("5_vqu2o"), ExtResource("6_edh50")])
 colours = 2
 skins = PackedInt32Array(0, 1, 2)
 offset = Vector2(-96, -241)
+small_drawings = Array[Texture2D]([ExtResource("8_wudkr"), ExtResource("9_l7hli"), ExtResource("10_b54b7"), ExtResource("11_js7hb"), ExtResource("12_hadnq"), ExtResource("13_xesqg")])
+small_offset = Vector2(-47, -108)

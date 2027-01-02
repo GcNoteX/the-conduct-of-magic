@@ -2,7 +2,7 @@ class_name InspectingStage
 extends TableStage
 
 ## The inspecting table: a visitor's card and what they brought, beside the rulebook. The player
-## checks one against the other and says yes or no.
+## checks one against the other, then takes the item to do it, or rings the bell to say no.
 
 const RULEBOOK_AT := Vector2(1060, 262)
 const PAGES: Array[Rect2] = [Rect2(42, 48, 272, 340), Rect2(372, 48, 272, 340)]
@@ -18,9 +18,9 @@ const MAT_AT := Vector2(1120, 765)
 const ITEM_SIZE := 340.0
 const ITEM_AT := Vector2(1120, 735)
 const ITEM_NAME := Rect2(40, 374, 700, 52)
-const YES_AT := Vector2(1715, 590)
-const NO_AT := Vector2(1715, 740)
-const LATER_AT := Vector2(1715, 890)
+const BELL_AT := Vector2(1715, 640)
+const BELL_SCALE := 0.8
+const BACK_AT := Vector2(1715, 860)
 const CANDLE_AT := Vector2(625, 1062)
 const PRICE := Rect2(550, 850, 150, 60)
 
@@ -45,20 +45,15 @@ func refresh() -> void:
 	_lay_rulebook()
 	_lay_card()
 	_lay_item()
-	var why_not := session.why_not(visitor)
-	var yes := _add_plaque(art.plaque_yes, YES_AT, "I’ll do it")
-	yes.hint = why_not if not why_not.is_empty() else "Take it, and give it back enchanted"
-	yes.set_dark(not why_not.is_empty())
-	yes.picked.connect(_on_yes)
-	var no := _add_plaque(art.plaque_no, NO_AT, "No, sorry")
-	no.hint = "Send them away"
-	no.picked.connect(_on_no)
-	var later := _add_plaque(art.plaque_later, LATER_AT, "One moment")
-	later.hint = "Back to the shop. They keep waiting."
-	later.picked.connect(left.emit)
+	var bell := _lay(art.bell, BELL_AT, BELL_SCALE)
+	bell.hint = "Ring to say no to %s" % visitor.person_name
+	bell.picked.connect(_on_bell_rung)
+	var back := _add_plaque(art.plaque_back, BACK_AT, "Back")
+	back.hint = "Back to the shop. They keep waiting."
+	back.picked.connect(left.emit)
 
 
-func _on_yes() -> void:
+func _on_item_taken() -> void:
 	if session.take(visitor):
 		SoundPlayer.play(Sounds.STALL_PACKED)
 		left.emit()
@@ -67,7 +62,7 @@ func _on_yes() -> void:
 		SoundPlayer.play(Sounds.OFFER_WRONG)
 
 
-func _on_no() -> void:
+func _on_bell_rung() -> void:
 	session.turn_away(visitor)
 	left.emit()
 
@@ -114,9 +109,13 @@ func _lay_item() -> void:
 	if not visitor.brings_item:
 		text = "%s, from your shelf: you have %d" % [text, session.bench.item_count(visitor.goods)]
 	write_on(mat, text, ITEM_NAME, 30, CandlelitStyles.CREAM)
-	var icon := visitor.goods.icon
-	var item := _lay(icon, ITEM_AT, ITEM_SIZE / maxf(icon.get_width(), icon.get_height()))
-	item.set_dark(not session.bench.has_item_for(visitor))
+	if not visitor.is_taken:
+		var icon := visitor.goods.icon
+		var item := _lay(icon, ITEM_AT, ITEM_SIZE / maxf(icon.get_width(), icon.get_height()))
+		var why_not := session.why_not(visitor)
+		item.hint = why_not if not why_not.is_empty() else "Take it to do it"
+		item.set_dark(not session.bench.has_item_for(visitor))
+		item.picked.connect(_on_item_taken)
 	var candle := _lay(VillageScreen.candle_for(art, session.patience_left(visitor)), CANDLE_AT)
 	candle.stand_at(CANDLE_AT)
 	var price := write_on(_table, "%d gold" % visitor.price, PRICE, 30, CandlelitStyles.BRIGHT_GOLD)

@@ -2,8 +2,8 @@ class_name VisitorView
 extends Control
 
 ## Somebody: a visitor put together from a body and a head, or one of the village's own people in
-## one piece. They breathe, move their head as they speak, and hop along when they walk. Its own
-## position is the ground between their feet.
+## one piece. They are drawn large, or small and full length. They breathe, move their head as they
+## speak, and hop along when they walk. Its own position is the ground between their feet.
 
 const COME_SECONDS := 0.45
 const HIDDEN := Vector2(-170, 60)
@@ -21,8 +21,10 @@ var is_walking := false
 var faces_left := false:
 	set(value):
 		faces_left = value
-		_figure.scale.x = -1.0 if value else 1.0
+		_turn()
 
+## Whether this is the small drawing of their whole self, which looks to the left
+var _is_small := false
 var _figure := Control.new()
 var _body := TextureRect.new()
 var _neck := Control.new()
@@ -59,6 +61,23 @@ func _process(delta: float) -> void:
 	elif _figure.rotation != 0.0:
 		_figure.position.y = 0.0
 		_figure.rotation = 0.0
+
+
+## Puts them together small and full length, for walking about
+func show_small_look(look: VisitorLook) -> void:
+	_is_small = true
+	_place(_body, look.body.small_drawing(look.skin, look.clothes), look.body.small_offset)
+	_place(_head, look.head.small_drawing(look.skin, look.hair), look.head.small_offset)
+	_neck.position = Vector2(0.0, -look.body.small_neck)
+	_head.show()
+	_turn()
+
+
+func show_small_person(person: PersonDefinition) -> void:
+	_is_small = true
+	_place(_body, person.standing, person.standing_offset)
+	_head.hide()
+	_turn()
 
 
 func show_look(look: VisitorLook) -> void:
@@ -100,6 +119,10 @@ func come() -> void:
 	_moving.tween_property(_figure, ^"position", Vector2.ZERO, COME_SECONDS)
 	_moving.parallel().tween_property(_figure, ^"modulate:a", 1.0, COME_SECONDS / 2.0)
 	talk()
+
+
+func _turn() -> void:
+	_figure.scale.x = 1.0 if faces_left == _is_small else -1.0
 
 
 func _place(part: TextureRect, texture: Texture2D, offset: Vector2) -> void:

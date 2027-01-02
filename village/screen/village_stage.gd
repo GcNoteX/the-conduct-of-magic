@@ -76,8 +76,8 @@ func add_thing(texture: Texture2D, stands_at: Vector2, by: float = 1.0) -> Villa
 
 
 ## Shows what the player has in a corner: the purse with their gold, and the notebook
-func add_keepsakes(art: ShopArt) -> void:
-	var notebook := add_thing(art.notebook, NOTEBOOK_AT)
+func add_keepsakes(art: ShopArt, notebook_at: Vector2 = NOTEBOOK_AT) -> void:
+	var notebook := add_thing(art.notebook, notebook_at)
 	notebook.hint = "Save, settings and leaving"
 	notebook.picked.connect(wants_menu.emit)
 	_day = write_on(notebook, "", Rect2(48, 34, 140, 76), 26)

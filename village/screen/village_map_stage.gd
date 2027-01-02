@@ -7,12 +7,13 @@ extends VillageStage
 signal wants_to_visit(place: VillagePlace)
 signal wants_to_sleep
 
-const PERSON_SCALE := 0.36
+const PERSON_SCALE := 0.34
 const ZOOM_SECONDS := 0.35
 const FOLLOWING := 5.0
 const NAME_SIZE := 27
-const NAME_DROP := 20.0
-const NEW_RISE := -22.0
+const NAME_RISE := -16.0
+## Somebody at the door of a building is this much in front of it
+const DOOR_ROOM := 8.0
 const ROUTE_DOT := 7.0
 const ROUTE_GAP := 30.0
 const MARKER := 20.0
@@ -72,7 +73,7 @@ func refresh() -> void:
 		# Somebody who only passes through isn't there at all on other days
 		if place.every_days == 0 or session.is_open(place):
 			_add_place(place)
-	var home := _add_building(_art.shop_building, _art.shop_position, "The shop")
+	var home := _add_building(_art.shop_building, _art.shop_position, _art.shop_door, "The shop")
 	home.hint = "Go home and sleep"
 	home.picked.connect(_go.bind(_art.shop_door, wants_to_sleep.emit))
 	player = VillageWalker.new(_paths, PERSON_SCALE)
@@ -100,19 +101,18 @@ func zoom_by(steps: int) -> void:
 
 func _add_place(place: VillagePlace) -> void:
 	var is_open := session.is_open(place)
-	var thing := _add_building(
-		place.building, place.building_position, place.display_name if is_open else ""
-	)
+	var sign_text := place.display_name if is_open else ""
+	if session.is_new(place):
+		sign_text = "New: %s" % _in_a_sentence(place)
+	var thing := _add_building(place.building, place.building_position, place.position, sign_text)
 	thing.set_meta(&"place", place)
 	if not is_open:
 		thing.set_dark(true)
 		thing.hint = "%s. Not open yet." % place.display_name
 		return
-	thing.hint = "Go to %s" % (place.display_name.left(1).to_lower() + place.display_name.substr(1))
+	thing.hint = "Go to %s" % _in_a_sentence(place)
 	var visit := wants_to_visit.emit.bind(place)
 	thing.picked.connect(_go.bind(place.position, visit))
-	if session.is_new(place):
-		outline(thing.add_note("New", Vector2(thing.size.x / 2.0, NEW_RISE), NAME_SIZE))
 	var keeper := VillageWalker.new(_paths, PERSON_SCALE)
 	keeper.show_person(place.keeper)
 	keeper.stand_at(place.keeper_position)
@@ -121,15 +121,19 @@ func _add_place(place: VillagePlace) -> void:
 	_things.add_child(keeper)
 
 
-func _add_building(texture: Texture2D, at: Vector2, display_name: String) -> VillageThing:
+func _in_a_sentence(place: VillagePlace) -> String:
+	return place.display_name.left(1).to_lower() + place.display_name.substr(1)
+
+
+func _add_building(
+	texture: Texture2D, at: Vector2, door: Vector2, display_name: String
+) -> VillageThing:
 	var out := VillageThing.new(texture)
 	out.position = at
+	out.base = at.y + out.size.y - door.y + DOOR_ROOM
 	_things.add_child(out)
 	if not display_name.is_empty():
-		var label := out.add_note(
-			display_name, Vector2(out.size.x / 2.0, out.size.y + NAME_DROP), NAME_SIZE
-		)
-		outline(label)
+		outline(out.add_note(display_name, Vector2(out.size.x / 2.0, NAME_RISE), NAME_SIZE))
 	return out
 
 

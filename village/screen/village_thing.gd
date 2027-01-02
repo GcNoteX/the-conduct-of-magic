@@ -19,6 +19,8 @@ var hint := ""
 var is_enabled := true
 ## Whether the hint goes above it instead of below
 var has_hint_above := true
+## How far above its lower edge it meets the ground, for a drawing with its shadow below it
+var base := 0.0
 
 var _picture: TextureRect
 var _tag: PanelContainer
@@ -51,7 +53,7 @@ func stand_at(point: Vector2) -> void:
 
 ## The point it stands on
 func foot() -> Vector2:
-	return position + Vector2(size.x / 2.0, size.y)
+	return position + Vector2(size.x / 2.0, size.y - base)
 
 
 func set_dark(is_dark: bool) -> void:

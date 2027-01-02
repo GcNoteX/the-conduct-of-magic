@@ -1,12 +1,17 @@
 [gd_resource type="Resource" script_class="PersonPart" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/head_rolf_0_0.webp" id="1_r5u43"]
-[ext_resource type="Texture2D" path="res://village/art/head_rolf_1_0.webp" id="2_rqiif"]
-[ext_resource type="Texture2D" path="res://village/art/head_rolf_2_0.webp" id="3_yjlhr"]
-[ext_resource type="Script" path="res://village/rules/person_part.gd" id="4_uuls2"]
+[ext_resource type="Texture2D" path="res://village/art/head_rolf_0_0.webp" id="1_uuls2"]
+[ext_resource type="Texture2D" path="res://village/art/head_rolf_1_0.webp" id="2_fif5p"]
+[ext_resource type="Texture2D" path="res://village/art/head_rolf_2_0.webp" id="3_hxsp0"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="4_3863i"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_rolf_0_0.webp" id="5_dp6uj"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_rolf_1_0.webp" id="6_luq23"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_rolf_2_0.webp" id="7_sv1v0"]
 
 [resource]
-script = ExtResource("4_uuls2")
-drawings = Array[Texture2D]([ExtResource("1_r5u43"), ExtResource("2_rqiif"), ExtResource("3_yjlhr")])
+script = ExtResource("4_3863i")
+drawings = Array[Texture2D]([ExtResource("1_uuls2"), ExtResource("2_fif5p"), ExtResource("3_hxsp0")])
 skins = PackedInt32Array(0, 1, 2)
 offset = Vector2(-160, -185)
+small_drawings = Array[Texture2D]([ExtResource("5_dp6uj"), ExtResource("6_luq23"), ExtResource("7_sv1v0")])
+small_offset = Vector2(-66, -108)

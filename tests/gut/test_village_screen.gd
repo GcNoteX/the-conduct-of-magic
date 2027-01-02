@@ -22,9 +22,9 @@ func after_each() -> void:
 	Engine.time_scale = 1.0
 
 
-func test_talking_opens_the_inspecting_table() -> void:
+func test_the_card_opens_the_inspecting_table() -> void:
 	var visitor := await _somebody()
-	await _talk_to(visitor)
+	await _inspect()
 	assert_eq(screen.current_stage(), screen.inspecting)
 	assert_eq(screen.inspecting.visitor, visitor)
 	_click(_thing_with("They keep waiting"))
@@ -32,19 +32,27 @@ func test_talking_opens_the_inspecting_table() -> void:
 	assert_has(session.run.inside, visitor)
 
 
-func test_no_sends_them_away() -> void:
+func test_the_bell_sends_them_away() -> void:
 	var visitor := await _somebody()
-	await _talk_to(visitor)
-	_click(_thing_with("Send them away"))
-	assert_eq(screen.current_stage(), screen.shop)
+	_click(_thing_with("Ring to say no"))
+	await wait_until(func() -> bool: return visitor not in session.run.inside, WAIT)
 	assert_eq(session.run.today.turned_away, 1)
 	assert_null(screen.shop.walker_of(visitor))
+	assert_null(screen.shop.served())
 
 
-func test_yes_then_the_circle_then_back_to_them() -> void:
+func test_the_bell_works_while_inspecting_too() -> void:
 	var visitor := await _somebody()
-	await _talk_to(visitor)
+	await _inspect()
+	_click(_thing_with("Ring to say no"))
+	assert_eq(screen.current_stage(), screen.shop)
+	assert_does_not_have(session.run.inside, visitor)
+
+
+func test_from_the_counter_to_the_circle_and_back() -> void:
+	var visitor := await _somebody()
 	_click(_thing_with("Take it"))
+	await wait_until(func() -> bool: return session.run.job == visitor, WAIT)
 	assert_eq(session.run.job, visitor)
 	_click(screen.shop.circle())
 	await wait_until(func() -> bool: return screen.enchanting.visible, WAIT)
@@ -52,14 +60,50 @@ func test_yes_then_the_circle_then_back_to_them() -> void:
 	screen.enchanting.enchanted.emit(_design(visitor.shape))
 	assert_false(screen.enchanting.visible)
 	assert_true(visitor.is_finished())
-	_click(screen.shop.walker_of(visitor))
+	_click(screen.shop.counter())
 	await wait_until(func() -> bool: return session.run.job == null, WAIT)
 	assert_eq(session.run.today.handed_over, 1)
 
 
-func test_candles_stand_still_while_talking_and_enchanting() -> void:
+func test_people_are_served_one_after_another() -> void:
+	var first := await _somebody()
+	await wait_until(func() -> bool: return session.run.inside.size() > 1, WAIT)
+	var second := session.run.inside[1]
+	assert_eq(screen.shop.served(), first)
+	_click(screen.shop.walker_of(second))
+	await wait_seconds(1.0)
+	assert_eq(screen.shop.served(), first, "the second waits their turn")
+	session.turn_away(first)
+	await wait_until(func() -> bool: return screen.shop.served() == second, WAIT)
+	assert_eq(screen.shop.served(), second)
+
+
+func test_what_they_do_not_bring_comes_from_the_shelf() -> void:
+	await _somebody()
+	var visitor := screen.shop.served()
+	visitor.brings_item = false
+	screen.shop.refresh()
+	assert_false(_things().any(func(t: VillageThing) -> bool: return t.hint == "Take it to do it"))
+	_thing_with("The smith does")
+	session.run.items[visitor.goods.id] = 1
+	screen.shop.refresh()
+	_click(_thing_with("Take %s for" % visitor.goods.counted(1)))
+	await wait_until(func() -> bool: return session.run.job == visitor, WAIT)
+	assert_eq(session.run.job, visitor)
+
+
+func test_somebody_who_left_is_not_answered() -> void:
 	var visitor := await _somebody()
-	await _talk_to(visitor)
+	_click(_thing_with("Ring to say no"))
+	session.wait(screen.village.patience_seconds)
+	await wait_until(func() -> bool: return not screen.shop.player.is_walking(), WAIT)
+	assert_does_not_have(session.run.inside, visitor)
+	assert_eq(session.run.today.turned_away, 0)
+
+
+func test_candles_stand_still_while_inspecting_and_enchanting() -> void:
+	var visitor := await _somebody()
+	await _inspect()
 	var left := visitor.patience
 	await wait_seconds(1.0)
 	assert_eq(visitor.patience, left)
@@ -73,9 +117,9 @@ func test_candles_stand_still_while_talking_and_enchanting() -> void:
 	assert_lt(visitor.patience, left)
 
 
-func test_the_keys_alone_can_say_yes() -> void:
+func test_the_keys_alone_can_take_it() -> void:
 	var visitor := await _somebody()
-	await _choose(screen.shop.walker_of(visitor))
+	await _choose(_thing_with("Look closer"))
 	await wait_until(func() -> bool: return screen.inspecting.visible, WAIT)
 	await _choose(_thing_with("Take it"))
 	assert_eq(session.run.job, visitor)
@@ -91,9 +135,9 @@ func test_the_wrong_design_keeps_the_item_open() -> void:
 
 
 func test_clicking_the_floor_walks_there_instead() -> void:
-	var visitor := await _somebody()
-	screen.shop.go_to(visitor)
-	var to := Vector2(800, 1000)
+	await _somebody()
+	_click(_thing_with("Look closer"))
+	var to := Vector2(1300, 960)
 	_press(screen.shop.get_global_transform_with_canvas() * to)
 	await wait_until(func() -> bool: return not screen.shop.player.is_walking(), WAIT)
 	assert_almost_eq(screen.shop.player.foot(), to, Vector2.ONE * 30.0)
@@ -148,7 +192,7 @@ func test_everything_fits_any_screen() -> void:
 
 func test_escape_steps_back_one_thing_at_a_time() -> void:
 	var visitor := await _somebody()
-	await _talk_to(visitor)
+	await _inspect()
 	_act(&"ui_cancel", true)
 	assert_eq(screen.current_stage(), screen.shop)
 	session.take(visitor)
@@ -166,15 +210,14 @@ func _to_evening() -> void:
 	await wait_until(func() -> bool: return not session.is_shop_open(), WAIT)
 
 
-## Waits for the first one to come in
+## Waits for the first one to come to the counter
 func _somebody() -> ShopOrder:
-	await wait_until(func() -> bool: return not session.run.inside.is_empty(), WAIT)
-	await wait_process_frames(2)
-	return session.run.inside[0]
+	await wait_until(func() -> bool: return screen.shop.served() != null, WAIT)
+	return screen.shop.served()
 
 
-func _talk_to(visitor: ShopOrder) -> void:
-	_click(screen.shop.walker_of(visitor))
+func _inspect() -> void:
+	_click(_thing_with("Look closer"))
 	await wait_until(func() -> bool: return screen.inspecting.visible, WAIT)
 
 

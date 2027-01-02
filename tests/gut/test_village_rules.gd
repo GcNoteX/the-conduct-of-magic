@@ -34,11 +34,13 @@ func test_somebody_from_the_door_to_paying() -> void:
 func test_one_job_at_a_time() -> void:
 	session.let_in()
 	session.let_in()
+	assert_eq(session.run.first_in_line(), session.run.inside[0])
+	assert_false(session.take(session.run.inside[1]), "not their turn")
 	assert_true(session.take(session.run.inside[0]))
 	assert_string_contains(session.why_not(session.run.inside[1]), "first")
 	assert_false(session.take(session.run.inside[1]))
 	session.turn_away(session.run.inside[0])
-	assert_null(session.run.job, "no can still be said after a yes")
+	assert_null(session.run.job, "no can still be said after taking it")
 	assert_eq(session.why_not(session.run.inside[0]), "")
 
 
@@ -48,7 +50,7 @@ func test_candles_burn_down_and_people_leave() -> void:
 	session.wait(village.patience_seconds / 2.0)
 	assert_almost_eq(session.patience_left(visitor), 0.5, 0.01)
 	session.take(visitor)
-	assert_eq(session.patience_left(visitor), 1.0, "a yes buys time")
+	assert_eq(session.patience_left(visitor), 1.0, "taking it buys time")
 	watch_signals(session)
 	session.wait(village.patience_seconds)
 	assert_signal_emitted_with_parameters(session, "visitor_left", [visitor])
@@ -96,11 +98,20 @@ func test_the_shop_stays_open_until_everybody_has_been() -> void:
 
 func test_people_can_reach_everything() -> void:
 	var shop := TownPaths.new(village.shop_ground, [])
-	for spot in ShopStage.SPOTS + [ShopStage.BY_THE_CIRCLE, ShopStage.START] as Array[Vector2]:
+	var places: Array[Vector2] = [
+		ShopStage.BY_THE_CIRCLE,
+		ShopStage.BY_THE_SHELF,
+		ShopStage.BEFORE_COUNTER,
+		ShopStage.BEHIND_COUNTER,
+		ShopStage.START
+	]
+	for spot in ShopStage.SPOTS + places:
+		assert_true(shop.can_stand(spot), str(spot))
 		assert_not_null(shop.route(ShopStage.DOORSTEP, spot), str(spot))
 	var ground := TownPaths.new(village.ground, [])
 	var art: ShopArt = load("res://village/content/shop_art.tres")
 	for place in village.places:
+		assert_true(ground.can_stand(place.position), place.display_name)
 		assert_not_null(ground.route(art.shop_door, place.position), place.display_name)
 
 

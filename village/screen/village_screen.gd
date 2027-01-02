@@ -13,10 +13,11 @@ const START_AGAIN := "Start the village again"
 ## What is left of the mat on the inspecting table
 const MAT_SIDE := Vector4(700, 0, 400, 0)
 const TIPS: Dictionary[StringName, String] = {
-	&"talk": "Click somebody to talk to them. Their candle shows how long they’ll wait.",
-	&"inspect": "Check their card and what they want against the rulebook, then say yes or no.",
+	&"serve":
+	"Take what they put down to do it. Click the card to check it, or ring the bell to say no.",
+	&"inspect": "Take the item to do it, or ring the bell to say no.",
 	&"enchant": "Click the circle to enchant it.",
-	&"give": "It’s ready. Click whoever it belongs to.",
+	&"give": "It’s ready. Click the counter to hand it over.",
 	&"close": "Nobody else is coming today. Click the door to close the shop.",
 	&"village":
 	"Click a place to walk there. The wheel shows the whole village. Sleep at the shop.",
@@ -126,8 +127,8 @@ func _give_tips() -> void:
 		_tell_once(&"give" if job.is_finished() else &"enchant")
 	elif session.can_close():
 		_tell_once(&"close")
-	elif not session.run.inside.is_empty():
-		_tell_once(&"talk")
+	elif shop.served() != null:
+		_tell_once(&"serve")
 
 
 func _tell_once(tip: StringName) -> void:
@@ -254,6 +255,7 @@ func _build_ui() -> void:
 	shop.wants_to_enchant.connect(_on_enchant_wanted)
 	shop.wants_to_inspect.connect(_on_inspect_wanted)
 	shop.went_out.connect(_go_outside)
+	shop.came_to_counter.connect(_give_tips)
 	inspecting.left.connect(_show.bind(shop))
 	map.wants_to_visit.connect(_on_visit_wanted)
 	map.wants_to_sleep.connect(_on_sleep_wanted)

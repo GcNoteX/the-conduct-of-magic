@@ -1,37 +1,53 @@
 class_name ShopStage
 extends VillageStage
 
-## The floor of the uncle's shop, seen from above. People walk in and wait, each with a candle that
-## burns down. The player walks up to them to talk, enchants in the circle, and brings things back.
-## The rules are in VillageSession.
+## The floor of the uncle's shop, looking down at it. People walk in and wait their turn, each with
+## a candle that burns down. Whoever is first puts what they brought and their card on the counter.
+## The player takes the item to do the work, looks closer at the card, or rings the bell to say no,
+## then enchants in the circle and brings it back. The rules are in VillageSession.
 
 signal wants_to_inspect(visitor: ShopOrder)
 signal wants_to_enchant
+## Somebody has put their things on the counter
+signal came_to_counter
 ## The player has read the page for the day and goes outside
 signal went_out
 
-const PERSON_SCALE := 0.56
-const DOOR := Rect2(1512, 36, 296, 334)
-const DOORSTEP := Vector2(1660, 420)
-const START := Vector2(640, 790)
-const BY_THE_CIRCLE := Vector2(560, 745)
+const PERSON_SCALE := 0.49
+## How many pixels of the drawings go in one of the room
+const ROOM_DETAIL := 1.5
+const PROP_DETAIL := 3.0
+const BELL_DETAIL := 6.0
+const DOOR := Rect2(360, 92, 228, 212)
+const CIRCLE := Rect2(1286, 462, 430, 442)
+const SHELF := Rect2(1735, 116, 131, 236)
+const DOORSTEP := Vector2(452, 375)
+const START := Vector2(1240, 880)
+const BY_THE_CIRCLE := Vector2(1500, 745)
+const BY_THE_SHELF := Vector2(1790, 410)
+## Where a customer stands, and where the player does
+const BEFORE_COUNTER := Vector2(900, 690)
+const BEHIND_COUNTER := Vector2(1185, 690)
 const SPOTS: Array[Vector2] = [
-	Vector2(960, 860),
-	Vector2(1180, 800),
-	Vector2(1090, 980),
-	Vector2(1380, 900),
-	Vector2(1480, 690),
-	Vector2(1700, 720),
-	Vector2(790, 960),
-	Vector2(740, 560)
+	Vector2(750, 760),
+	Vector2(610, 690),
+	Vector2(470, 790),
+	Vector2(690, 880),
+	Vector2(780, 560),
+	Vector2(560, 540),
+	Vector2(400, 620),
+	Vector2(840, 940)
 ]
-## How far from somebody the player stops
-const TALKING := 150.0
-const CANDLE_SCALE := 0.8
-const ICON_SIZE := 64.0
-const ICON_BESIDE := Vector2(66, -40)
-const CARRIED_SIZE := 96.0
-const CARRIED_GAP := 8.0
+## On the counter: where the middle of each thing goes
+const ITEM_AT := Vector2(1044, 586)
+const CARD_AT := Vector2(1028, 690)
+const BELL_AT := Vector2(1080, 692)
+const ITEM_SIZE := 84.0
+const CANDLE_SCALE := 0.5
+## What people say goes above their candle
+const CANDLE_ROOM := 72.0
+const CARRIED_SIZE := 72.0
+const CARRIED_GAP := 6.0
 ## When the candle starts to flicker
 const NEARLY_GONE := 0.25
 const FLICKER_SPEED := 9.0
@@ -39,10 +55,13 @@ const SHORTEST_STAY := 6.0
 const LONGEST_STAY := 14.0
 const FIRST_COMES_AFTER := 1.5
 const JARS: Array[Vector2] = [
-	Vector2(170, 244), Vector2(300, 244), Vector2(430, 244), Vector2(560, 244)
+	Vector2(1169, 173), Vector2(1250, 173), Vector2(1331, 173), Vector2(1411, 173)
 ]
+const JAR_COUNT := Rect2(0, 34, 57, 36)
+const JAR_COUNT_SIZE := 25
 ## How many of a reagent there are at least, for a jar to look that full
 const JAR_LEVELS: Array[int] = [0, 1, 4, 8]
+const NOTEBOOK_ABOVE_PURSE := Vector2(122, 880)
 const PAGE_SCALE := 2.0
 
 var art: ShopArt
@@ -54,12 +73,17 @@ var _floor := Control.new()
 var _front := Control.new()
 var _circle: VillageThing
 var _door: VillageThing
+var _shelf: VillageThing
+var _counter: VillageThing
+## What the first in line has put down
+var _put_down: Control
 var _jars: Array[VillageThing] = []
 var _jar_notes: Array[Label] = []
 var _people: Dictionary[ShopOrder, VillageWalker] = {}
 ## How long each stays where they are before they look around somewhere else
 var _staying: Dictionary[ShopOrder, float] = {}
-var _going_to: ShopOrder
+## Who stands at the counter, once they are there
+var _served: ShopOrder
 ## What to do once the player is there
 var _then := Callable()
 var _until_next := FIRST_COMES_AFTER
@@ -69,17 +93,15 @@ var _time := 0.0
 func _init(new_art: ShopArt) -> void:
 	super()
 	art = new_art
-	add_picture(art.room)
+	var room := add_picture(art.room)
+	room.scale = Vector2.ONE / ROOM_DETAIL
 	_build_jars()
-	_door = VillageThing.new()
-	_door.position = DOOR.position
-	_door.size = DOOR.size
-	_door.has_hint_above = false
-	_door.picked.connect(_on_door_picked)
-	add_child(_door)
+	_door = _add_place(DOOR, _on_door_picked)
+	_shelf = _add_place(SHELF, _on_shelf_picked)
+	_circle = _add_place(CIRCLE, _on_circle_picked)
 	_floor.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_floor)
-	add_keepsakes(art)
+	add_keepsakes(art, NOTEBOOK_ABOVE_PURSE)
 	_front.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_front)
 
@@ -105,16 +127,10 @@ func show_session(new_session: VillageSession) -> void:
 	_until_next = FIRST_COMES_AFTER
 	_people.clear()
 	_staying.clear()
-	_forget()
+	_served = null
+	_then = Callable()
 	CandlelitStyles.clear(_floor)
-	for part: Array in [[art.table, art.table_position], [art.bench, art.bench_position]]:
-		var thing := VillageThing.new(part[0])
-		thing.position = part[1]
-		_floor.add_child(thing)
-	_circle = VillageThing.new(art.block)
-	_circle.position = art.block_position
-	_circle.picked.connect(_on_circle_picked)
-	_floor.add_child(_circle)
+	_build_counter()
 	player = VillageWalker.new(_paths, PERSON_SCALE)
 	player.show_look(session.village.player_look)
 	player.stand_at(START)
@@ -125,11 +141,13 @@ func show_session(new_session: VillageSession) -> void:
 	session.said.connect(_on_said)
 	for i in session.run.inside.size():
 		_add_person(session.run.inside[i], SPOTS[i])
+	_call_next()
 
 
 func refresh() -> void:
 	super()
 	_refresh_jars()
+	_lay_on_counter()
 	_refresh_hints()
 	_show_carried()
 	CandlelitStyles.clear(_front)
@@ -145,10 +163,8 @@ func things() -> Array[VillageThing]:
 
 
 func pick_ground(at: Vector2) -> void:
-	if page != null:
-		return
-	_forget()
-	player.walk_to(at)
+	if page == null:
+		_go(at, Callable())
 
 
 func walker_of(visitor: ShopOrder) -> VillageWalker:
@@ -159,66 +175,97 @@ func circle() -> VillageThing:
 	return _circle
 
 
+func counter() -> VillageThing:
+	return _counter
+
+
 func door() -> VillageThing:
 	return _door
 
 
-## Walks up to somebody, who stays put until the player gets there
-func go_to(visitor: ShopOrder) -> void:
-	_forget()
-	var person := _people[visitor]
-	person.stop()
-	_going_to = visitor
-	_then = _meet.bind(visitor)
-	var side := signf(player.foot().x - person.foot().x)
-	var beside := person.foot() + Vector2(TALKING * (side if side != 0.0 else 1.0), 6.0)
-	if not _paths.can_stand(beside):
-		beside = person.foot() - Vector2(TALKING * side, -6.0)
-	player.walk_to(beside)
+## Who stands at the counter with their things on it, or nobody
+func served() -> ShopOrder:
+	return _served
 
 
-func _meet(visitor: ShopOrder) -> void:
-	if visitor == session.run.job and visitor.is_finished():
-		session.hand_over(visitor)
-		SoundPlayer.play(Sounds.COINS_EARNED)
-	else:
-		wants_to_inspect.emit(visitor)
+## Walks behind the counter and does this there, if the same customer is still waiting
+func go_to_counter(then: Callable) -> void:
+	_go(BEHIND_COUNTER, _with_customer.bind(_served, then))
 
 
-func _forget() -> void:
-	_going_to = null
-	_then = Callable()
+func _with_customer(visitor: ShopOrder, then: Callable) -> void:
+	player.face(true)
+	if visitor != null and visitor == _served:
+		then.call(visitor)
+
+
+func _go(to: Vector2, then: Callable) -> void:
+	_then = then
+	player.walk_to(to)
 
 
 func _on_player_arrived() -> void:
 	var what := _then
-	_forget()
+	_then = Callable()
 	if what.is_valid():
 		what.call()
 
 
+func _take(visitor: ShopOrder) -> void:
+	if session.take(visitor):
+		SoundPlayer.play(Sounds.STALL_PACKED)
+	elif not visitor.is_taken:
+		session.announced.emit(session.why_not(visitor))
+
+
+func _ring_bell(visitor: ShopOrder) -> void:
+	session.turn_away(visitor)
+
+
+## Hands over what is done, or hears again what they want
+func _talk(visitor: ShopOrder) -> void:
+	if session.hand_over(visitor):
+		SoundPlayer.play(Sounds.COINS_EARNED)
+	elif not visitor.is_taken:
+		_people[visitor].say(visitor.words, INF)
+
+
+func _on_person_picked(visitor: ShopOrder) -> void:
+	if visitor == _served:
+		go_to_counter(_talk)
+	elif visitor != session.run.first_in_line():
+		session.announced.emit(session.why_not(visitor))
+
+
 func _on_circle_picked() -> void:
-	_forget()
-	_then = _use_circle
-	player.walk_to(BY_THE_CIRCLE)
+	_go(BY_THE_CIRCLE, _use_circle)
 
 
 func _use_circle() -> void:
 	var job := session.run.job
 	if job == null:
-		session.announced.emit("Talk to somebody first, and say yes.")
+		session.announced.emit("Take something from the counter first.")
 	elif job.is_finished():
 		session.announced.emit("It’s done. Give it to %s." % job.person_name)
 	else:
 		wants_to_enchant.emit()
 
 
+## For somebody who wants something the shop has to have
+func _on_shelf_picked() -> void:
+	var visitor := _served
+	_go(
+		BY_THE_SHELF,
+		func() -> void:
+			if visitor != null and visitor == _served and not visitor.brings_item:
+				_take(visitor)
+	)
+
+
 func _on_door_picked() -> void:
 	if not session.can_close():
 		return
-	_forget()
-	_then = _close
-	player.walk_to(DOORSTEP)
+	_go(DOORSTEP, _close)
 
 
 func _close() -> void:
@@ -229,6 +276,7 @@ func _close() -> void:
 func _on_visitor_came(visitor: ShopOrder) -> void:
 	_add_person(visitor, DOORSTEP)
 	_move_on(visitor)
+	_call_next()
 	SoundPlayer.play(Sounds.VISITOR_ARRIVES)
 
 
@@ -236,13 +284,15 @@ func _on_visitor_left(visitor: ShopOrder) -> void:
 	var person := _people[visitor]
 	_people.erase(visitor)
 	_staying.erase(visitor)
-	if _going_to == visitor:
-		_forget()
-		player.stop()
+	if _served == visitor:
+		_served = null
 	person.hint = ""
+	person.is_enabled = false
 	CandlelitStyles.clear(person.above)
+	person.arrived.disconnect(_on_person_arrived)
 	person.arrived.connect(person.queue_free)
 	person.walk_to(DOORSTEP)
+	_call_next()
 
 
 func _on_said(visitor: ShopOrder, text: String) -> void:
@@ -254,7 +304,9 @@ func _add_person(visitor: ShopOrder, at: Vector2) -> void:
 	var person := VillageWalker.new(_paths, PERSON_SCALE)
 	person.show_look(visitor.look)
 	person.stand_at(at)
-	person.picked.connect(go_to.bind(visitor))
+	person.headroom = CANDLE_ROOM
+	person.picked.connect(_on_person_picked.bind(visitor))
+	person.arrived.connect(_on_person_arrived.bind(visitor))
 	var candle := TextureRect.new()
 	candle.name = "Candle"
 	candle.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -266,8 +318,29 @@ func _add_person(visitor: ShopOrder, at: Vector2) -> void:
 	_refresh_candle(visitor)
 
 
+## Whoever is first now goes to the counter
+func _call_next() -> void:
+	var first := session.run.first_in_line()
+	if first == null or first == _served:
+		return
+	var person := _people[first]
+	person.set_meta(&"spot", BEFORE_COUNTER)
+	person.walk_to(BEFORE_COUNTER)
+
+
+func _on_person_arrived(visitor: ShopOrder) -> void:
+	if visitor != session.run.first_in_line() or visitor == _served:
+		return
+	_served = visitor
+	_people[visitor].face(false)
+	if not visitor.is_taken:
+		_people[visitor].say(visitor.words, INF)
+	refresh()
+	came_to_counter.emit()
+
+
 func _stroll(visitor: ShopOrder, delta: float) -> void:
-	if _going_to == visitor or _people[visitor].is_walking():
+	if visitor == session.run.first_in_line() or _people[visitor].is_walking():
 		return
 	_staying[visitor] -= delta
 	if _staying[visitor] <= 0.0:
@@ -304,27 +377,66 @@ func _refresh_candle(visitor: ShopOrder) -> void:
 func _refresh_hints() -> void:
 	var job := session.run.job
 	for visitor in _people:
-		var person := _people[visitor]
-		person.hint = "Talk to %s" % visitor.person_name
-		for child in person.above.get_children():
-			if child.name != "Candle":
-				child.queue_free()
-		if visitor == job:
-			person.hint = "%s is waiting for this" % visitor.person_name
+		_people[visitor].hint = "%s is waiting" % visitor.person_name
+	_counter.hint = ""
+	if _served != null:
+		_people[_served].hint = "Ask %s again" % _served.person_name
+		if _served == job:
+			_people[_served].hint = "%s is waiting for this" % _served.person_name
 			if job.is_finished():
-				person.hint = "Give it to %s" % visitor.person_name
-			var icon := _icon(job, ICON_SIZE)
-			icon.position = ICON_BESIDE - icon.size / 2.0
-			person.above.add_child(icon)
+				_people[_served].hint = "Give it to %s" % _served.person_name
+				_counter.hint = _people[_served].hint
 	_circle.hint = "The enchanting circle"
 	if job != null and not job.is_finished():
 		_circle.hint = "Put %s on %s" % [job.shape.display_name, job.goods.counted(1)]
+	_shelf.hint = _shelf_hint()
 	var coming := session.run.queue.size()
 	_door.hint = "%d still to come today" % coming
 	if session.can_close():
 		_door.hint = "Close the shop for today"
 	elif coming == 0:
 		_door.hint = "Nobody else is coming today"
+
+
+func _shelf_hint() -> String:
+	if _served != null and not _served.brings_item and not _served.is_taken:
+		var why_not := session.why_not(_served)
+		if why_not.is_empty():
+			return "Take %s for %s" % [_served.goods.counted(1), _served.person_name]
+		return why_not
+	var there: PackedStringArray = []
+	for goods in session.village.items:
+		if session.bench.item_count(goods) > 0:
+			there.append(goods.counted(session.bench.item_count(goods)))
+	return "Your shelf: %s" % (", ".join(there) if not there.is_empty() else "nothing to sell yet")
+
+
+## What they brought, their card and the bell, as long as there is something to decide
+func _lay_on_counter() -> void:
+	CandlelitStyles.clear(_put_down)
+	if _served == null or _served.is_finished():
+		return
+	if _served.brings_item and not _served.is_taken:
+		var item := _icon(_served, ITEM_SIZE)
+		item.hint = "Take it to do it"
+		_put(item, ITEM_AT, _take)
+	var is_garrison := _served.is_from_garrison()
+	var card := VillageThing.new()
+	card.show_texture(
+		art.small_card_garrison if is_garrison else art.small_card_villager, 1.0 / PROP_DETAIL
+	)
+	card.hint = "Look closer"
+	_put(card, CARD_AT, wants_to_inspect.emit)
+	var bell := VillageThing.new()
+	bell.show_texture(art.bell, 1.0 / BELL_DETAIL)
+	bell.hint = "Ring to say no to %s" % _served.person_name
+	_put(bell, BELL_AT, _ring_bell)
+
+
+func _put(thing: VillageThing, middle: Vector2, does: Callable) -> void:
+	thing.position = middle - thing.size / 2.0 - _counter.position
+	thing.picked.connect(go_to_counter.bind(does))
+	_put_down.add_child(thing)
 
 
 ## What the player has in their hands
@@ -345,6 +457,28 @@ func _icon(visitor: ShopOrder, room: float) -> VillageThing:
 	var out := VillageThing.new()
 	out.show_texture(texture, room / maxf(texture.get_width(), texture.get_height()))
 	return out
+
+
+## Somewhere in the picture of the room that can be picked
+func _add_place(area: Rect2, on_picked: Callable) -> VillageThing:
+	var out := VillageThing.new()
+	out.position = area.position
+	out.size = area.size
+	out.has_hint_above = false
+	out.picked.connect(on_picked)
+	add_child(out)
+	return out
+
+
+func _build_counter() -> void:
+	_counter = VillageThing.new()
+	_counter.show_texture(art.counter, 1.0 / ROOM_DETAIL)
+	_counter.position = art.counter_position
+	_counter.picked.connect(go_to_counter.bind(_talk))
+	_floor.add_child(_counter)
+	_put_down = Control.new()
+	_put_down.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_counter.add_child(_put_down)
 
 
 func _build_page() -> void:
@@ -377,9 +511,7 @@ func _page_text() -> String:
 	if notes.gave_up > 0:
 		lines.append("Got tired of waiting: %d" % notes.gave_up)
 	if notes.rules_broken > 0:
-		lines.append(
-			"Said yes to %d that broke a rule: −%d gold" % [notes.rules_broken, notes.fines]
-		)
+		lines.append("Did %d that broke a rule: −%d gold" % [notes.rules_broken, notes.fines])
 	if notes.missed > 0:
 		lines.append("Turned away %d that you could have helped" % notes.missed)
 	if notes.rules_broken + notes.missed + notes.gave_up == 0:
@@ -389,11 +521,9 @@ func _page_text() -> String:
 
 func _build_jars() -> void:
 	for at in JARS:
-		var jar := add_thing(art.jars[0].levels[0], at)
+		var jar := add_thing(art.jars[0].levels[0], at, 1.0 / PROP_DETAIL)
 		_jars.append(jar)
-		_jar_notes.append(
-			write_on(jar, "", Rect2(0, 48, jar.size.x, 46), 32, CandlelitStyles.CREAM)
-		)
+		_jar_notes.append(write_on(jar, "", JAR_COUNT, JAR_COUNT_SIZE, CandlelitStyles.CREAM))
 		outline(_jar_notes[-1])
 
 
@@ -410,6 +540,6 @@ func _refresh_jars() -> void:
 				level = step
 		for jar in art.jars:
 			if jar.reagent == reagents[i]:
-				_jars[i].show_texture(jar.levels[level])
+				_jars[i].show_texture(jar.levels[level], 1.0 / PROP_DETAIL)
 		_jars[i].hint = "%s. %s" % [reagents[i].display_name, reagents[i].summary]
 		_jar_notes[i].text = str(count)

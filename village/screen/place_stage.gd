@@ -39,7 +39,7 @@ func refresh() -> void:
 	CandlelitStyles.clear(_table)
 	if place == null:
 		return
-	var back := _add_plaque(art.plaque_later, BACK_AT, "Goodbye")
+	var back := _add_plaque(art.plaque_back, BACK_AT, "Goodbye")
 	back.hint = "Back to the village"
 	back.picked.connect(left.emit)
 	var count := place.stock.size() + place.lessons.size()

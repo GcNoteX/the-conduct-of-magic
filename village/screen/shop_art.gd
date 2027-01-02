@@ -6,13 +6,12 @@ extends Resource
 
 @export_group("The shop floor")
 @export var room: Texture2D
-@export var table: Texture2D
-## Where the top left corner of each goes in the room
-@export var table_position: Vector2 = Vector2.ZERO
-@export var block: Texture2D
-@export var block_position: Vector2 = Vector2.ZERO
-@export var bench: Texture2D
-@export var bench_position: Vector2 = Vector2.ZERO
+@export var counter: Texture2D
+## Where its top left corner goes in the room
+@export var counter_position: Vector2 = Vector2.ZERO
+@export var bell: Texture2D
+@export var small_card_villager: Texture2D
+@export var small_card_garrison: Texture2D
 @export var jars: Array[JarArt] = []
 ## How long somebody will wait, from nearly nothing to all of it
 @export var candles: Array[Texture2D] = []
@@ -29,9 +28,7 @@ extends Resource
 @export var rulebook: Texture2D
 @export var card_villager: Texture2D
 @export var card_garrison: Texture2D
-@export var plaque_yes: Texture2D
-@export var plaque_no: Texture2D
-@export var plaque_later: Texture2D
+@export var plaque_back: Texture2D
 @export var book: Texture2D
 @export_group("The map")
 @export var ground: Texture2D

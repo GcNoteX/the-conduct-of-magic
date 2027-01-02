@@ -2,8 +2,9 @@ class_name VillageSession
 extends RefCounted
 
 ## One run of the village and the rules of it: who is in the shop and how long they will wait,
-## saying yes or no, handing over, and what can be done once the shop is closed. The enchanting is
-## in VillageWorkbench. It knows nothing about the screen, so tests and bots can play it too.
+## taking work on or not, handing over, and what can be done once the shop is closed. The
+## enchanting is in VillageWorkbench. It knows nothing about the screen, so tests and bots can play
+## it too.
 
 signal changed
 signal visitor_came(visitor: ShopOrder)
@@ -73,20 +74,22 @@ func patience_left(visitor: ShopOrder) -> float:
 	return clampf(visitor.patience / village.patience_seconds, 0.0, 1.0)
 
 
-## What keeps the player from saying yes, or nothing
+## What keeps the player from taking the work on, or nothing
 func why_not(visitor: ShopOrder) -> String:
 	if visitor == run.job:
-		return "You already said yes."
+		return "You’re doing this one."
 	if run.job != null:
 		return (
 			"Finish %s’s %s first." % [run.job.person_name, run.job.goods.display_name.to_lower()]
 		)
+	if visitor != run.first_in_line():
+		return "%s was here first." % run.first_in_line().person_name
 	if not bench.has_item_for(visitor):
 		return "You don’t have %s. The smith does." % visitor.goods.counted(1)
 	return ""
 
 
-## Says yes: the player gets what they brought. They start waiting all over again.
+## Takes the work on: the player gets what they brought. They start waiting all over again.
 func take(visitor: ShopOrder) -> bool:
 	if visitor not in run.inside or not why_not(visitor).is_empty():
 		return false
@@ -101,7 +104,7 @@ func take(visitor: ShopOrder) -> bool:
 	return true
 
 
-## Says no. That can still be done after a yes, as long as nothing is on the item.
+## Says no. That can still be done after taking it on, as long as nothing is on the item.
 func turn_away(visitor: ShopOrder) -> void:
 	if visitor not in run.inside or visitor.is_finished():
 		return
