@@ -66,7 +66,8 @@ func test_stopping_in_the_middle_of_a_write() -> void:
 	assert_true(SaveStore.exists(PATH))
 	assert_eq(_newest(), "after end")
 	SaveStore.write_text(PATH, "later end", _is_good)
-	assert_eq(_names(), ["run.old1.txt", "run.txt"])
+	assert_eq(_names(), ["run.old1.txt", "run.old2.txt", "run.txt"])
+	assert_eq(FileAccess.get_file_as_string(SaveStore.beside(PATH, "old1")), "after end")
 
 
 func test_a_damaged_save_is_set_aside() -> void:

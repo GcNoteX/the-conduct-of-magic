@@ -273,6 +273,7 @@ func _full_run() -> TownRun:
 	board.placed.append(board.placements(FLAME, true)[2])
 	var design := board.to_design()
 	design.traits = STEEL_DAGGER.essence.traits.duplicate()
+	design.threads = [_free_thread(board)]
 	var ends := Binding.thread_ends(_free_thread(board))
 	board.draw_thread(ends[0], ends[1])
 	var dagger := _add_dagger(run)
