@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/head_elsa_0_0.webp" id="1_gwyj8"]
+[ext_resource type="Texture2D" path="res://village/art/head_elsa_0_1.webp" id="2_twv27"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="3_0vbgg"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_elsa_0_0.webp" id="4_t5id2"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_elsa_0_1.webp" id="5_s77v5"]
+
+[resource]
+script = ExtResource("3_0vbgg")
+drawings = Array[Texture2D]([ExtResource("1_gwyj8"), ExtResource("2_twv27")])
+colours = 2
+skins = PackedInt32Array(0)
+offset = Vector2(-133, -274)
+small_drawings = Array[Texture2D]([ExtResource("4_t5id2"), ExtResource("5_s77v5")])
+small_offset = Vector2(-57, -90)

@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_0_0.webp" id="1_6uhp5"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_0_1.webp" id="2_ysvhd"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_1_0.webp" id="3_e4q5p"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_1_1.webp" id="4_sa53w"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_2_0.webp" id="5_ea5p8"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_2_1.webp" id="6_cd2qq"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_0jewg"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_0_0.webp" id="8_ghlie"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_0_1.webp" id="9_ohejt"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_1_0.webp" id="10_tu5fh"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_1_1.webp" id="11_mptpm"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_2_0.webp" id="12_a7p0h"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_dunstan_2_1.webp" id="13_10mlj"]
+
+[resource]
+script = ExtResource("7_0jewg")
+drawings = Array[Texture2D]([ExtResource("1_6uhp5"), ExtResource("2_ysvhd"), ExtResource("3_e4q5p"), ExtResource("4_sa53w"), ExtResource("5_ea5p8"), ExtResource("6_cd2qq")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-182, -245)
+neck = 202.96
+small_drawings = Array[Texture2D]([ExtResource("8_ghlie"), ExtResource("9_ohejt"), ExtResource("10_tu5fh"), ExtResource("11_mptpm"), ExtResource("12_a7p0h"), ExtResource("13_10mlj")])
+small_offset = Vector2(-80, -273.5)
+small_neck = 255.5

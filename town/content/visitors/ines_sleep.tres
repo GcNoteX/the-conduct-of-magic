@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/ines.tres" id="1_41qyy"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_yyvnx"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_hij1s"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_k4cu4"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_5wlrl"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_fjxsd"]
+
+[sub_resource type="Resource" id="Resource_41qyy"]
+script = ExtResource("4_k4cu4")
+wanted = Array[ExtResource("5_5wlrl")]([ExtResource("6_fjxsd")])
+
+[sub_resource type="Resource" id="Resource_yyvnx"]
+script = ExtResource("3_hij1s")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_41qyy")
+
+[resource]
+script = ExtResource("2_yyvnx")
+id = &"ines_sleep"
+person = ExtResource("1_41qyy")
+words = "Ashwood is louder than it should be. I’d like to sleep without one eye open."
+hint = "It would still come and sniff at me."
+thanks = "Quieter already."
+wanted = SubResource("Resource_yyvnx")
+tip = 20
+parts = 2
+needs_finished = &"bridge"

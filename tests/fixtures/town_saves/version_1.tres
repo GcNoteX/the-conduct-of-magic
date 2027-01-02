@@ -1,0 +1,177 @@
+[gd_resource type="Resource" script_class="TownRun" format=3]
+
+[ext_resource type="Script" path="res://town/rules/carried_goods.gd" id="1_tyu0m"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="2_gsuv8"]
+[ext_resource type="Script" path="res://enchanting/rules/placed_enchantment.gd" id="3_rulf2"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="4_fymn2"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="5_g3nsj"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="6_8ayhc"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_design.gd" id="7_tgb0w"]
+[ext_resource type="Script" path="res://enchanting/rules/trait_rule.gd" id="8_hcl3v"]
+[ext_resource type="Resource" path="res://enchanting/content/node_types/fire.tres" id="9_4qxvx"]
+[ext_resource type="Resource" path="res://town/content/goods/steel_dagger.tres" id="10_opodr"]
+[ext_resource type="Resource" path="res://town/content/goods/ruby.tres" id="11_8l313"]
+[ext_resource type="Resource" path="res://town/content/goods/iron_shield.tres" id="12_h23sf"]
+[ext_resource type="Resource" path="res://town/content/goods/timber.tres" id="13_oa4bg"]
+[ext_resource type="Script" path="res://town/rules/town_bag.gd" id="14_tpii2"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/iron.tres" id="15_ri67i"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="16_8pjbd"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="17_ihcw3"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="18_upvbi"]
+[ext_resource type="Script" path="res://town/rules/town_request.gd" id="19_vd3p3"]
+[ext_resource type="Resource" path="res://town/content/requests/steel_flame.tres" id="20_dumg4"]
+[ext_resource type="Resource" path="res://town/content/requests/dagger_plain.tres" id="21_r7q8n"]
+[ext_resource type="Resource" path="res://town/content/requests/ice_mend.tres" id="22_otftc"]
+[ext_resource type="Resource" path="res://town/content/requests/ice_ward.tres" id="23_wpslp"]
+[ext_resource type="Resource" path="res://town/content/requests/steel_heat.tres" id="24_bh2uu"]
+[ext_resource type="Script" path="res://town/rules/town_run.gd" id="25_utma5"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="26_0lbaw"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="27_ljsaj"]
+
+[sub_resource type="Resource" id="Resource_30j81"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("4_fymn2")
+turn = 1
+origin = Vector2i(0, -1)
+
+[sub_resource type="Resource" id="Resource_p668h"]
+script = ExtResource("8_hcl3v")
+id = &"heated"
+display_name = "Heated"
+element = ExtResource("9_4qxvx")
+
+[sub_resource type="Resource" id="Resource_0e4mw"]
+script = ExtResource("7_tgb0w")
+essence = ExtResource("2_gsuv8")
+reagents = Array[ExtResource("5_g3nsj")]([ExtResource("6_8ayhc"), ExtResource("6_8ayhc")])
+placed = Array[ExtResource("3_rulf2")]([SubResource("Resource_30j81")])
+traits = Array[ExtResource("8_hcl3v")]([SubResource("Resource_p668h")])
+
+[sub_resource type="Resource" id="Resource_it845"]
+script = ExtResource("1_tyu0m")
+goods = ExtResource("10_opodr")
+design = SubResource("Resource_0e4mw")
+
+[sub_resource type="Resource" id="Resource_uvm0q"]
+script = ExtResource("1_tyu0m")
+goods = ExtResource("11_8l313")
+count = 3
+
+[sub_resource type="Resource" id="Resource_kvwmt"]
+script = ExtResource("1_tyu0m")
+goods = ExtResource("12_h23sf")
+
+[sub_resource type="Resource" id="Resource_ohv1d"]
+script = ExtResource("1_tyu0m")
+goods = ExtResource("13_oa4bg")
+count = 2
+
+[sub_resource type="Resource" id="Resource_cxird"]
+script = ExtResource("14_tpii2")
+contents = Array[ExtResource("1_tyu0m")]([SubResource("Resource_it845"), SubResource("Resource_uvm0q"), SubResource("Resource_kvwmt"), SubResource("Resource_ohv1d")])
+
+[sub_resource type="Resource" id="Resource_qn4qn"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("4_fymn2")
+turn = 1
+origin = Vector2i(0, -1)
+
+[sub_resource type="Resource" id="Resource_jr2kh"]
+script = ExtResource("7_tgb0w")
+essence = ExtResource("15_ri67i")
+reagents = Array[ExtResource("5_g3nsj")]([ExtResource("6_8ayhc")])
+placed = Array[ExtResource("3_rulf2")]([SubResource("Resource_qn4qn")])
+
+[sub_resource type="Resource" id="Resource_0c1nt"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("16_8pjbd")
+origin = Vector2i(-2, 0)
+
+[sub_resource type="Resource" id="Resource_0jcc7"]
+script = ExtResource("7_tgb0w")
+essence = ExtResource("15_ri67i")
+reagents = Array[ExtResource("5_g3nsj")]([ExtResource("6_8ayhc"), ExtResource("17_ihcw3")])
+placed = Array[ExtResource("3_rulf2")]([SubResource("Resource_0c1nt")])
+
+[sub_resource type="Resource" id="Resource_1tdsv"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("4_fymn2")
+origin = Vector2i(-1, 1)
+
+[sub_resource type="Resource" id="Resource_ees4o"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("16_8pjbd")
+origin = Vector2i(-2, 0)
+
+[sub_resource type="Resource" id="Resource_c27dk"]
+script = ExtResource("7_tgb0w")
+essence = ExtResource("15_ri67i")
+reagents = Array[ExtResource("5_g3nsj")]([ExtResource("6_8ayhc"), ExtResource("17_ihcw3")])
+placed = Array[ExtResource("3_rulf2")]([SubResource("Resource_1tdsv"), SubResource("Resource_ees4o")])
+
+[sub_resource type="Resource" id="Resource_nqb4m"]
+script = ExtResource("3_rulf2")
+shape = ExtResource("18_upvbi")
+origin = Vector2i(-2, 0)
+
+[sub_resource type="Resource" id="Resource_g5a4f"]
+script = ExtResource("7_tgb0w")
+essence = ExtResource("2_gsuv8")
+reagents = Array[ExtResource("5_g3nsj")]([ExtResource("6_8ayhc"), ExtResource("17_ihcw3"), ExtResource("17_ihcw3")])
+placed = Array[ExtResource("3_rulf2")]([SubResource("Resource_nqb4m")])
+traits = Array[ExtResource("8_hcl3v")]([SubResource("Resource_p668h")])
+
+[sub_resource type="Resource" id="Resource_cpnii"]
+script = ExtResource("19_vd3p3")
+definition = ExtResource("20_dumg4")
+state = 1
+taken_at = 4721.216404596963
+
+[sub_resource type="Resource" id="Resource_qm4ph"]
+script = ExtResource("19_vd3p3")
+definition = ExtResource("21_r7q8n")
+
+[sub_resource type="Resource" id="Resource_rtdjb"]
+script = ExtResource("19_vd3p3")
+definition = ExtResource("22_otftc")
+
+[sub_resource type="Resource" id="Resource_vq701"]
+script = ExtResource("19_vd3p3")
+definition = ExtResource("23_wpslp")
+
+[sub_resource type="Resource" id="Resource_qckc0"]
+script = ExtResource("19_vd3p3")
+definition = ExtResource("24_bh2uu")
+
+[resource]
+script = ExtResource("25_utma5")
+minutes = 4721.216404596963
+gold = 178
+energy = 49.86269209120017
+position = Vector2(420, 1260)
+bag = SubResource("Resource_cxird")
+shapes = Array[ExtResource("26_0lbaw")]([ExtResource("4_fymn2"), ExtResource("16_8pjbd"), ExtResource("27_ljsaj"), ExtResource("18_upvbi")])
+designs = Array[ExtResource("7_tgb0w")]([SubResource("Resource_jr2kh"), SubResource("Resource_0jcc7"), SubResource("Resource_c27dk"), SubResource("Resource_g5a4f"), SubResource("Resource_0e4mw")])
+requests = Array[ExtResource("19_vd3p3")]([SubResource("Resource_cpnii"), SubResource("Resource_qm4ph"), SubResource("Resource_rtdjb"), SubResource("Resource_vq701"), SubResource("Resource_qckc0")])
+last_ended = Dictionary[StringName, int]({
+&"both_dagger": 2,
+&"both_ring": 3,
+&"bridge": 1,
+&"flame_dagger": 1,
+&"flame_shield": 1,
+&"mend_ring": 2,
+&"shield_plain": 1,
+&"steel_temper": 4
+})
+finished = Array[StringName]([&"bridge"])
+stock = Dictionary[StringName, PackedInt32Array]({
+&"camp": PackedInt32Array(2, 2, 1, 2, 2, 1, 4, 4, 4, 4),
+&"house": PackedInt32Array(),
+&"inn": PackedInt32Array(),
+&"library": PackedInt32Array(),
+&"market": PackedInt32Array(3, 2, 2, 2, 5, 5, 8)
+})
+helped = 8
+earned = 538
+spent = 420
+luck = 7

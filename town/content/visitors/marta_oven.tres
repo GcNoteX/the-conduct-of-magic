@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/marta.tres" id="1_hyb2v"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_xsmo8"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_qjln8"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_m35ao"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_6woe7"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="6_6eudt"]
+
+[sub_resource type="Resource" id="Resource_hyb2v"]
+script = ExtResource("4_m35ao")
+wanted = Array[ExtResource("5_6woe7")]([ExtResource("6_6eudt")])
+
+[sub_resource type="Resource" id="Resource_xsmo8"]
+script = ExtResource("3_qjln8")
+kinds = Array[int]([3, 1])
+wish = SubResource("Resource_hyb2v")
+
+[resource]
+script = ExtResource("2_xsmo8")
+id = &"marta_oven"
+person = ExtResource("1_hyb2v")
+words = "Forty loaves waiting, and my oven’s gone out again. I need something that’ll start it in a blink."
+hint = "That won’t light an oven, love."
+thanks = "In a blink! Come by for a bun."
+wanted = SubResource("Resource_xsmo8")
+tip = 10
+parts = 1

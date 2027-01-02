@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/written_down_1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/effects/written_down_2.wav" id="3"]
+
+[resource]
+script = ExtResource("1")
+bus = "Interface"
+takes = Array[AudioStream]([ExtResource("2"), ExtResource("3")])
+volume_db = -19.0
+volume_variation_db = 1.0
+pitch_variation = 0.5
+cooldown = 0.1
+most_at_once = 1

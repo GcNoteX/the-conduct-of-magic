@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="GoodsDefinition" format=3]
+
+[ext_resource type="Resource" path="res://enchanting/content/essences/iron.tres" id="1_cyagk"]
+[ext_resource type="Texture2D" path="res://village/art/item_spear.webp" id="2_p1ru1"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="3_ut5nd"]
+
+[resource]
+script = ExtResource("3_ut5nd")
+id = &"spear"
+display_name = "Spear"
+icon = ExtResource("2_p1ru1")
+worth = 8
+essence = ExtResource("1_cyagk")
+is_weapon = true

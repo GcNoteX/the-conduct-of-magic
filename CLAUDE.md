@@ -1,6 +1,6 @@
 # The Conduct of Magic: working rules
 
-Godot 4.7 (GDScript) game. The game design lives in [docs/design/game-design.md](docs/design/game-design.md).
+Godot 4.7 (GDScript) game. Every design and project document lives in Linear, in the [The Conduct of Magic](https://linear.app/gavin-chandra/project/the-conduct-of-magic-9cc064a66c11) project (Gavin Chandra team), not in this repo. The game design is its [Game Design Document](https://linear.app/gavin-chandra/document/game-design-document-aabbcebb86ad). Read and write these documents with the Linear connector.
 
 Gavin is the designer. Only decisions he has confirmed go into documents, including this file and the design doc. Offer options and recommendations in conversation; write them down only after he confirms.
 
@@ -23,9 +23,9 @@ Bug fixes, renames and one-function changes are not macro work. They skip the sh
 
 ## Planning sheets
 
-- Copy [docs/plans/TEMPLATE.md](docs/plans/TEMPLATE.md). Keep it to about one page.
-- Draft it as a Claude Doc so Gavin can comment inline.
-- Once approved, commit it to `docs/plans/NNNN-short-title.md` (next free number) in the same PR as the code it describes, so later work can read it.
+- Copy the [Planning sheet template](https://linear.app/gavin-chandra/document/planning-sheet-template-eedf3f7041b3). Keep it to about one page.
+- Draft it in Linear as a sub-document of [Planning sheets](https://linear.app/gavin-chandra/document/planning-sheets-28561ed9aed6), titled `NNNN: Short title` (next free number) and marked as a draft, so Gavin can comment inline.
+- Once approved, mark it approved in Linear and link it from the PR, so later work can read it.
 - Code follows the approved sheet. If the plan has to change mid-way, stop and update the sheet with Gavin before continuing.
 
 ## Branches and test reports
@@ -34,9 +34,9 @@ Gavin tests features when he gets back to the project, so every batch of work le
 
 - Each feature is built on its own branch.
 - Also build **one combined branch** that merges every feature branch in the batch, so everything can be tested from one checkout. If that isn't possible (the features conflict, or one has to be tested alone), use the fewest branches you can and say in the report why they're separate.
-- Write a **test report** for the batch from [docs/test-reports/TEMPLATE.md](docs/test-reports/TEMPLATE.md). For each branch to test, it lists what to test, how, and the acceptance criteria. This applies even when the batch is a single feature.
-- Commit the report to `docs/test-reports/YYYY-MM-DD-short-title.md` on the combined branch.
-- Open the PR from the combined branch, or one PR per branch that couldn't be combined. The PR description repeats the test report. When either one changes, update the other.
+- Write a **test report** for the batch from the [Test report template](https://linear.app/gavin-chandra/document/test-report-template-9ec2ffacdc30). For each branch to test, it lists what to test, how, and the acceptance criteria. This applies even when the batch is a single feature.
+- Save the report in Linear as a sub-document of [Test reports](https://linear.app/gavin-chandra/document/test-reports-c115e160a353), titled `YYYY-MM-DD: Short title`.
+- Open the PR from the combined branch, or one PR per branch that couldn't be combined. The PR description repeats the test report and links to it in Linear. When either one changes, update the other.
 - Once a batch is merged, delete its remote branches: the combined branch and every feature branch in it. Also delete any other branch whose PR has been merged. Keep any branch that still has an open PR, or commits that aren't in a merged PR. If you can't delete them yourself, list them for Gavin, and remind him that turning on "Automatically delete head branches" (Settings → General) would do it for him.
 
 ## Coding style

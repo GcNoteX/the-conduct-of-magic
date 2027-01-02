@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/coins_paid_1.wav" id="2"]
+[ext_resource type="AudioStream" path="res://audio/effects/coins_paid_2.wav" id="3"]
+[ext_resource type="AudioStream" path="res://audio/effects/coins_paid_3.wav" id="4"]
+
+[resource]
+script = ExtResource("1")
+takes = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+volume_db = -20.0
+volume_variation_db = 1.0
+pitch_variation = 0.5

@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/elsa.tres" id="1_67ecd"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_15u78"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_j50tp"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/ice.tres" id="4_o2hi8"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="5_rdxgh"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="6_umudi"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="7_yxcvo"]
+
+[sub_resource type="Resource" id="Resource_67ecd"]
+script = ExtResource("5_rdxgh")
+essence = ExtResource("4_o2hi8")
+wanted = Array[ExtResource("6_umudi")]([ExtResource("7_yxcvo")])
+
+[sub_resource type="Resource" id="Resource_15u78"]
+script = ExtResource("3_j50tp")
+kinds = Array[int]([4])
+wish = SubResource("Resource_67ecd")
+
+[resource]
+script = ExtResource("2_15u78")
+id = &"elsa_cellar"
+person = ExtResource("1_67ecd")
+words = "My cellar’s too warm for butter. I want cold that doesn’t run out."
+hint = "It has to be ice, and it has to last."
+thanks = "I can see my breath. Wonderful."
+wanted = SubResource("Resource_15u78")
+tip = 10
+parts = 2

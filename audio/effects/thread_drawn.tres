@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_1.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_2.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_3.ogg" id="4"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_4.ogg" id="5"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_5.ogg" id="6"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_6.ogg" id="7"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_7.ogg" id="8"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_8.ogg" id="9"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_9.ogg" id="10"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_10.ogg" id="11"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_11.ogg" id="12"]
+[ext_resource type="AudioStream" path="res://audio/effects/thread_drawn_12.ogg" id="13"]
+
+[resource]
+script = ExtResource("1")
+takes = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4"), ExtResource("5"), ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+volume_db = -19.0
+volume_variation_db = 0.5
+cooldown = 0.03
+most_at_once = 4
+follows_song = true

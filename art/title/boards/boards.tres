@@ -1,0 +1,60 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://art/title/boards/board_normal.png" id="1_normal"]
+[ext_resource type="Texture2D" path="res://art/title/boards/board_hover.png" id="2_hover"]
+[ext_resource type="Texture2D" path="res://art/title/boards/board_pressed.png" id="3_pressed"]
+
+[sub_resource type="StyleBoxTexture" id="Board_normal"]
+content_margin_left = 40.0
+content_margin_top = 4.0
+content_margin_right = 40.0
+content_margin_bottom = 6.0
+texture = ExtResource("1_normal")
+texture_margin_left = 64.0
+texture_margin_top = 18.0
+texture_margin_right = 64.0
+texture_margin_bottom = 20.0
+expand_margin_left = 6.0
+expand_margin_top = 3.0
+expand_margin_right = 6.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="Board_hover"]
+content_margin_left = 40.0
+content_margin_top = 4.0
+content_margin_right = 40.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hover")
+texture_margin_left = 64.0
+texture_margin_top = 18.0
+texture_margin_right = 64.0
+texture_margin_bottom = 20.0
+expand_margin_left = 6.0
+expand_margin_top = 3.0
+expand_margin_right = 6.0
+expand_margin_bottom = 3.0
+
+[sub_resource type="StyleBoxTexture" id="Board_pressed"]
+content_margin_left = 40.0
+content_margin_top = 4.0
+content_margin_right = 40.0
+content_margin_bottom = 6.0
+texture = ExtResource("3_pressed")
+texture_margin_left = 64.0
+texture_margin_top = 18.0
+texture_margin_right = 64.0
+texture_margin_bottom = 20.0
+expand_margin_left = 6.0
+expand_margin_top = 3.0
+expand_margin_right = 6.0
+expand_margin_bottom = 3.0
+
+[resource]
+Button/colors/font_color = Color(1, 0.914, 0.722, 1)
+Button/colors/font_hover_color = Color(1, 0.965, 0.86, 1)
+Button/colors/font_outline_color = Color(0.169, 0.071, 0.086, 1)
+Button/colors/font_pressed_color = Color(0.95, 0.8, 0.6, 1)
+Button/constants/outline_size = 7
+Button/styles/hover = SubResource("Board_hover")
+Button/styles/normal = SubResource("Board_normal")
+Button/styles/pressed = SubResource("Board_pressed")

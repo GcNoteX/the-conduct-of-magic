@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/person_peddler.webp" id="1_w40o1"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_88v6d"]
+[ext_resource type="Texture2D" path="res://village/art/small_peddler.webp" id="3_fchyf"]
+
+[resource]
+script = ExtResource("2_88v6d")
+id = &"peddler"
+display_name = "The peddler"
+figure = ExtResource("1_w40o1")
+standing = ExtResource("3_fchyf")
+standing_offset = Vector2(-108, -384.5)

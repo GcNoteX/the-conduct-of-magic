@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/head_marta_0_0.webp" id="1_5irgg"]
+[ext_resource type="Texture2D" path="res://village/art/head_marta_1_0.webp" id="2_tnv66"]
+[ext_resource type="Texture2D" path="res://village/art/head_marta_2_0.webp" id="3_s2kqk"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="4_ps65o"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_marta_0_0.webp" id="5_22m84"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_marta_1_0.webp" id="6_uvjmy"]
+[ext_resource type="Texture2D" path="res://village/art/small_head_marta_2_0.webp" id="7_gelwt"]
+
+[resource]
+script = ExtResource("4_ps65o")
+drawings = Array[Texture2D]([ExtResource("1_5irgg"), ExtResource("2_tnv66"), ExtResource("3_s2kqk")])
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-139, -358)
+small_drawings = Array[Texture2D]([ExtResource("5_22m84"), ExtResource("6_uvjmy"), ExtResource("7_gelwt")])
+small_offset = Vector2(-52, -146)

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/hob.tres" id="1_f0uds"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_xqh0l"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_g34ey"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="4_ndj8f"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="5_4gwjd"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="6_cj332"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="7_axo3g"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="8_ftanp"]
+
+[sub_resource type="Resource" id="Resource_f0uds"]
+script = ExtResource("5_4gwjd")
+essence = ExtResource("4_ndj8f")
+wanted = Array[ExtResource("6_cj332")]([ExtResource("7_axo3g"), ExtResource("8_ftanp")])
+
+[sub_resource type="Resource" id="Resource_xqh0l"]
+script = ExtResource("3_g34ey")
+kinds = Array[int]([1, 2])
+wish = SubResource("Resource_f0uds")
+
+[resource]
+script = ExtResource("2_xqh0l")
+id = &"hob_show"
+person = ExtResource("1_f0uds")
+words = "I can forge good steel, but I can’t make it sing. Show me a piece that burns and never chips, and I’ll hang it over my door."
+hint = "I’ve got plain work of my own. Steel, with a flame, and it mends. That’s what I can’t do."
+thanks = "So that’s how it’s done. Well, well."
+wanted = SubResource("Resource_xqh0l")
+tip = 15
+parts = 2

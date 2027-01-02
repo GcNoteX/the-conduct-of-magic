@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_simeon.webp" id="1_b4fj2"]
+[ext_resource type="Texture2D" path="res://town/art/figure_simeon.webp" id="2_6axgx"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_simeon.webp" id="2_o5krw"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_6axgx"]
+
+[resource]
+script = ExtResource("3_6axgx")
+id = &"simeon"
+display_name = "Simeon"
+calling = "Ship’s captain"
+portrait = ExtResource("2_o5krw")
+face = ExtResource("1_b4fj2")
+figure = ExtResource("2_6axgx")

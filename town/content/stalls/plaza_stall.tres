@@ -1,0 +1,38 @@
+[gd_resource type="Resource" script_class="StallSpot" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/stall_plaza.webp" id="1_tknd5"]
+[ext_resource type="Script" path="res://town/rules/stall_spot.gd" id="2_hcv33"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="3_wj6b6"]
+[ext_resource type="Resource" path="res://town/content/visitors/sela_dance.tres" id="4_6pql0"]
+[ext_resource type="Resource" path="res://town/content/visitors/sela_ice.tres" id="5_7j4e8"]
+[ext_resource type="Resource" path="res://town/content/visitors/edric_light.tres" id="6_g8ars"]
+[ext_resource type="Resource" path="res://town/content/visitors/edric_graves.tres" id="7_8t7jb"]
+[ext_resource type="Resource" path="res://town/content/visitors/orin_looks.tres" id="8_j3hlt"]
+[ext_resource type="Resource" path="res://town/content/visitors/orin_cold.tres" id="9_0nxp1"]
+[ext_resource type="Resource" path="res://town/content/visitors/orin_lens.tres" id="10_inntx"]
+[ext_resource type="Resource" path="res://town/content/visitors/rolf_gate.tres" id="11_bh68m"]
+[ext_resource type="Resource" path="res://town/content/visitors/rolf_dent.tres" id="12_vjo07"]
+[ext_resource type="Resource" path="res://town/content/visitors/ada_watch.tres" id="13_3vpdg"]
+[ext_resource type="Resource" path="res://town/content/visitors/ada_rain.tres" id="14_ay51u"]
+[ext_resource type="Resource" path="res://town/content/visitors/yusuf_voice.tres" id="15_uv2kf"]
+[ext_resource type="Resource" path="res://town/content/visitors/yusuf_drill.tres" id="16_fm3p2"]
+[ext_resource type="Resource" path="res://town/content/visitors/tomas_road.tres" id="17_h6kxb"]
+[ext_resource type="Resource" path="res://town/content/visitors/tomas_front.tres" id="18_eqbls"]
+[ext_resource type="Resource" path="res://town/content/visitors/tomas_best.tres" id="19_xm17n"]
+[ext_resource type="Resource" path="res://town/content/visitors/hob_temper.tres" id="20_q33gr"]
+[ext_resource type="Resource" path="res://town/content/visitors/rolf_steel.tres" id="21_nv7gf"]
+[ext_resource type="Resource" path="res://town/content/visitors/wren_gift.tres" id="22_xpp23"]
+[ext_resource type="Resource" path="res://town/content/visitors/mara_hands.tres" id="23_17tmn"]
+[ext_resource type="Resource" path="res://town/content/visitors/elsa_cellar.tres" id="24_kay1y"]
+[ext_resource type="Resource" path="res://town/content/visitors/kofi_keel.tres" id="25_b3mym"]
+[ext_resource type="Resource" path="res://town/content/visitors/simeon_wheel.tres" id="26_0adjc"]
+[ext_resource type="Resource" path="res://town/content/visitors/simeon_fish.tres" id="27_q3qif"]
+[ext_resource type="Resource" path="res://town/content/visitors/oskar_line.tres" id="28_128h0"]
+
+[resource]
+script = ExtResource("2_hcv33")
+display_name = "Plaza stall"
+backdrop = ExtResource("1_tknd5")
+visitors = Array[ExtResource("3_wj6b6")]([ExtResource("4_6pql0"), ExtResource("5_7j4e8"), ExtResource("6_g8ars"), ExtResource("7_8t7jb"), ExtResource("8_j3hlt"), ExtResource("9_0nxp1"), ExtResource("10_inntx"), ExtResource("11_bh68m"), ExtResource("12_vjo07"), ExtResource("13_3vpdg"), ExtResource("14_ay51u"), ExtResource("15_uv2kf"), ExtResource("16_fm3p2"), ExtResource("17_h6kxb"), ExtResource("18_eqbls"), ExtResource("19_xm17n"), ExtResource("20_q33gr"), ExtResource("21_nv7gf"), ExtResource("22_xpp23"), ExtResource("23_17tmn"), ExtResource("24_kay1y"), ExtResource("25_b3mym"), ExtResource("26_0adjc"), ExtResource("27_q3qif"), ExtResource("28_128h0")])
+id = &"plaza_stall"
+position = Vector2(790, 866)

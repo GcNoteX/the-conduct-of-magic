@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_wren.webp" id="1_q1hue"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_wren.webp" id="2_qybig"]
+[ext_resource type="Texture2D" path="res://town/art/figure_wren.webp" id="2_sabik"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_sabik"]
+
+[resource]
+script = ExtResource("3_sabik")
+id = &"wren"
+display_name = "Wren"
+calling = "Travelling trader"
+portrait = ExtResource("2_qybig")
+face = ExtResource("1_q1hue")
+figure = ExtResource("2_sabik")

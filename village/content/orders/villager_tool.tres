@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="OrderKind" format=3]
+
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="1_f1br8"]
+
+[resource]
+script = ExtResource("1_f1br8")
+id = &"villager_tool"
+words = PackedStringArray("I’d like {enchantment} on {item}.", "{enchantment} on {item}, please.", "Could you put {enchantment} on {item}?")

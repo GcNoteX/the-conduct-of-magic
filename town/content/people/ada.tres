@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_ada.webp" id="1_6jqke"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_ada.webp" id="2_228r7"]
+[ext_resource type="Texture2D" path="res://town/art/figure_ada.webp" id="2_jukd2"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_jukd2"]
+
+[resource]
+script = ExtResource("3_jukd2")
+id = &"ada"
+display_name = "Ada"
+calling = "Guard at the north gate"
+portrait = ExtResource("2_228r7")
+face = ExtResource("1_6jqke")
+figure = ExtResource("2_jukd2")

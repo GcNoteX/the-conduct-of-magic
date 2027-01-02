@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_yusuf_0_0.webp" id="1_2aeil"]
+[ext_resource type="Texture2D" path="res://village/art/body_yusuf_1_0.webp" id="2_j0jru"]
+[ext_resource type="Texture2D" path="res://village/art/body_yusuf_2_0.webp" id="3_nweqj"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="4_m84jg"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_yusuf_0_0.webp" id="5_lqrh1"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_yusuf_1_0.webp" id="6_exxlq"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_yusuf_2_0.webp" id="7_qq8rw"]
+
+[resource]
+script = ExtResource("4_m84jg")
+drawings = Array[Texture2D]([ExtResource("1_2aeil"), ExtResource("2_j0jru"), ExtResource("3_nweqj")])
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-105, -199)
+neck = 182.32
+small_drawings = Array[Texture2D]([ExtResource("5_lqrh1"), ExtResource("6_exxlq"), ExtResource("7_qq8rw")])
+small_offset = Vector2(-77, -275.5)
+small_neck = 262.5

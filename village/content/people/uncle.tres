@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/person_uncle.webp" id="1_vyplg"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_g0umb"]
+[ext_resource type="Texture2D" path="res://village/art/small_uncle.webp" id="3_f1x8n"]
+
+[resource]
+script = ExtResource("2_g0umb")
+id = &"uncle"
+display_name = "Your uncle"
+figure = ExtResource("1_vyplg")
+standing = ExtResource("3_f1x8n")
+standing_offset = Vector2(-90, -374.5)

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/lotte.tres" id="1_de1o3"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_amp1y"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_jvg52"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_mx8ea"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_1o6x5"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="6_pxtbp"]
+
+[sub_resource type="Resource" id="Resource_de1o3"]
+script = ExtResource("4_mx8ea")
+wanted = Array[ExtResource("5_1o6x5")]([ExtResource("6_pxtbp")])
+
+[sub_resource type="Resource" id="Resource_amp1y"]
+script = ExtResource("3_jvg52")
+kinds = Array[int]([4])
+wish = SubResource("Resource_de1o3")
+
+[resource]
+script = ExtResource("2_amp1y")
+id = &"lotte_wilt"
+person = ExtResource("1_de1o3")
+words = "My flowers droop by noon. I thought of something to hang on the cart, so they’d pick themselves up."
+hint = "I don’t think that would perk up a rose."
+thanks = "They’ve all turned to look at it!"
+wanted = SubResource("Resource_amp1y")
+parts = 3

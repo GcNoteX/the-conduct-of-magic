@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_marta_0_0.webp" id="1_niguh"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_0_1.webp" id="2_3ayrd"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_1_0.webp" id="3_gbinm"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_1_1.webp" id="4_62pvo"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_2_0.webp" id="5_8bvws"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_2_1.webp" id="6_6tutb"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_dn1ru"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_0_0.webp" id="8_gxt1o"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_0_1.webp" id="9_x8hf4"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_1_0.webp" id="10_ax7hq"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_1_1.webp" id="11_jfnwy"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_2_0.webp" id="12_mp3c3"]
+[ext_resource type="Texture2D" path="res://village/art/small_body_marta_2_1.webp" id="13_inx4h"]
+
+[resource]
+script = ExtResource("7_dn1ru")
+drawings = Array[Texture2D]([ExtResource("1_niguh"), ExtResource("2_3ayrd"), ExtResource("3_gbinm"), ExtResource("4_62pvo"), ExtResource("5_8bvws"), ExtResource("6_6tutb")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-239, -220)
+neck = 194.36
+small_drawings = Array[Texture2D]([ExtResource("8_gxt1o"), ExtResource("9_x8hf4"), ExtResource("10_ax7hq"), ExtResource("11_jfnwy"), ExtResource("12_mp3c3"), ExtResource("13_inx4h")])
+small_offset = Vector2(-118, -284.5)
+small_neck = 266.0

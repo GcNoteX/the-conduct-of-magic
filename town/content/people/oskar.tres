@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_oskar.webp" id="1_00066"]
+[ext_resource type="Texture2D" path="res://town/art/figure_oskar.webp" id="2_brg5k"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_oskar.webp" id="2_t2dgf"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_brg5k"]
+
+[resource]
+script = ExtResource("3_brg5k")
+id = &"oskar"
+display_name = "Oskar"
+calling = "Ferryman"
+portrait = ExtResource("2_t2dgf")
+face = ExtResource("1_00066")
+figure = ExtResource("2_brg5k")

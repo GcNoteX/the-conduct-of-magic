@@ -1,0 +1,67 @@
+[gd_resource type="Resource" script_class="QuestDefinition" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/nadia.tres" id="1_ixqrs"]
+[ext_resource type="Script" path="res://town/rules/quest_definition.gd" id="2_2kq4d"]
+[ext_resource type="Script" path="res://town/rules/quest_step.gd" id="3_euloh"]
+[ext_resource type="Script" path="res://town/rules/quest_choice.gd" id="4_ufbv5"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="5_3gg7o"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="6_bws82"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="7_61s6q"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="8_6t830"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="9_2kq4d"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="9_vtq3e"]
+
+[sub_resource type="Resource" id="Resource_ixqrs"]
+script = ExtResource("6_bws82")
+wanted = Array[ExtResource("7_61s6q")]([ExtResource("8_6t830")])
+
+[sub_resource type="Resource" id="Resource_2kq4d"]
+script = ExtResource("5_3gg7o")
+kinds = Array[int]([3, 4])
+wish = SubResource("Resource_ixqrs")
+
+[sub_resource type="Resource" id="Resource_euloh"]
+script = ExtResource("4_ufbv5")
+label = "Give her the warding"
+wanted = SubResource("Resource_2kq4d")
+thanks = "It’s warm. It knows something’s there. Right. Stand back."
+pay = 40
+
+[sub_resource type="Resource" id="Resource_ufbv5"]
+script = ExtResource("3_euloh")
+words = "Shh. Put your hand here. Feel that? This door breathes. I’m not opening it without a warding between me and it. A ring or an amulet, I don’t mind which."
+task = "Bring Nadia a ring or an amulet with Warding. The library teaches Warding."
+choices = Array[ExtResource("4_ufbv5")]([SubResource("Resource_euloh")])
+
+[sub_resource type="Resource" id="Resource_3gg7o"]
+script = ExtResource("6_bws82")
+wanted = Array[ExtResource("7_61s6q")]([ExtResource("9_vtq3e")])
+
+[sub_resource type="Resource" id="Resource_bws82"]
+script = ExtResource("5_3gg7o")
+wish = SubResource("Resource_3gg7o")
+
+[sub_resource type="Resource" id="Resource_61s6q"]
+script = ExtResource("4_ufbv5")
+label = "Give her the light"
+wanted = SubResource("Resource_bws82")
+thanks = "Come on, then. I’m not reading this alone."
+news = "You learned Tempering. Nadia will stay and read the rest, and there’s a light in the tower now."
+lore = "The walls are covered in bindings, drawn by people who did what you do. They built the tower to watch the river. The last of them wrote one enchantment out in full, so it wouldn’t be lost, and under it: “It sleeps while the stones hum the right note.”"
+marks = Array[StringName]([&"tower_open"])
+teaches = ExtResource("9_2kq4d")
+
+[sub_resource type="Resource" id="Resource_6t830"]
+script = ExtResource("3_euloh")
+words = "It’s open! And it’s black as pitch. I’ve lit three lamps, and they go out on the second stair. I need a light that can’t go out. Anything that burns by itself."
+task = "Bring Nadia anything with Flaming Blade, to see by."
+choices = Array[ExtResource("4_ufbv5")]([SubResource("Resource_61s6q")])
+
+[resource]
+script = ExtResource("2_2kq4d")
+title = "The old tower"
+person = ExtResource("1_ixqrs")
+rumour = "There’s a light some nights at the ruin past the forest. That’ll be Nadia. She digs up what ought to stay buried."
+steps = Array[ExtResource("3_euloh")]([SubResource("Resource_ufbv5"), SubResource("Resource_6t830")])
+id = &"tower"
+position = Vector2(1845, 1040)

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VisitorNeed" format=3]
+
+[ext_resource type="Resource" path="res://town/content/people/kofi.tres" id="1_p0pun"]
+[ext_resource type="Script" path="res://town/rules/visitor_need.gd" id="2_jri7h"]
+[ext_resource type="Script" path="res://town/rules/wanted_goods.gd" id="3_kfmcf"]
+[ext_resource type="Script" path="res://enchanting/rules/enchanting_wish.gd" id="4_scxlm"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="5_qu57n"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="6_778nk"]
+
+[sub_resource type="Resource" id="Resource_p0pun"]
+script = ExtResource("4_scxlm")
+wanted = Array[ExtResource("5_qu57n")]([ExtResource("6_778nk")])
+
+[sub_resource type="Resource" id="Resource_jri7h"]
+script = ExtResource("3_kfmcf")
+kinds = Array[int]([2])
+wish = SubResource("Resource_p0pun")
+
+[resource]
+script = ExtResource("2_jri7h")
+id = &"kofi_keel"
+person = ExtResource("1_p0pun")
+words = "The yard’s open again, and that’s your doing. I’d like something broad on the keel, so nothing under the water gets ideas."
+hint = "Something down there would still get ideas."
+thanks = "She’ll sail like she’s being carried."
+wanted = SubResource("Resource_jri7h")
+tip = 30
+parts = 3
+needs_finished = &"docks_helped"

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_kofi.webp" id="1_fn8xx"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_kofi.webp" id="2_oins3"]
+[ext_resource type="Texture2D" path="res://town/art/figure_kofi.webp" id="2_qi8jf"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_qi8jf"]
+
+[resource]
+script = ExtResource("3_qi8jf")
+id = &"kofi"
+display_name = "Kofi"
+calling = "Shipwright"
+portrait = ExtResource("2_oins3")
+face = ExtResource("1_fn8xx")
+figure = ExtResource("2_qi8jf")

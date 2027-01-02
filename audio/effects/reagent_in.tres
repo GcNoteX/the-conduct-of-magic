@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="SoundEffect" format=3]
+
+[ext_resource type="Script" path="res://audio/sound_effect.gd" id="1"]
+[ext_resource type="AudioStream" path="res://audio/effects/reagent_in_1.ogg" id="2"]
+[ext_resource type="AudioStream" path="res://audio/effects/reagent_in_2.ogg" id="3"]
+[ext_resource type="AudioStream" path="res://audio/effects/reagent_in_3.ogg" id="4"]
+
+[resource]
+script = ExtResource("1")
+takes = Array[AudioStream]([ExtResource("2"), ExtResource("3"), ExtResource("4")])
+volume_db = -18.5
+volume_variation_db = 0.5
+follows_song = true

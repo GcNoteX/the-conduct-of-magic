@@ -1,0 +1,43 @@
+[gd_resource type="Resource" script_class="TitlePicture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_sky.webp" id="1_bnufg"]
+[ext_resource type="Script" path="res://menus/title/title_layer.gd" id="2_3nmyu"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_clouds.webp" id="3_h284n"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_land.webp" id="4_vsfxh"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_threads.webp" id="5_jbjxq"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_smoke.webp" id="6_olya7"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/town_title.webp" id="7_m0yy7"]
+[ext_resource type="Script" path="res://menus/title/title_picture.gd" id="8_6xiye"]
+
+[sub_resource type="Resource" id="Resource_57tvm"]
+script = ExtResource("2_3nmyu")
+texture = ExtResource("3_h284n")
+position = Vector2(-20, 20)
+motion = 3
+
+[sub_resource type="Resource" id="Resource_4t66r"]
+script = ExtResource("2_3nmyu")
+texture = ExtResource("4_vsfxh")
+position = Vector2(0, 258)
+
+[sub_resource type="Resource" id="Resource_feal8"]
+script = ExtResource("2_3nmyu")
+texture = ExtResource("5_jbjxq")
+position = Vector2(845, 480)
+motion = 2
+
+[sub_resource type="Resource" id="Resource_7hp6g"]
+script = ExtResource("2_3nmyu")
+texture = ExtResource("6_olya7")
+position = Vector2(192, 400)
+
+[sub_resource type="Resource" id="Resource_mxhay"]
+script = ExtResource("2_3nmyu")
+texture = ExtResource("7_m0yy7")
+position = Vector2(108, 19)
+
+[resource]
+script = ExtResource("8_6xiye")
+back = ExtResource("1_bnufg")
+layers = Array[ExtResource("2_3nmyu")]([SubResource("Resource_57tvm"), SubResource("Resource_4t66r"), SubResource("Resource_feal8"), SubResource("Resource_7hp6g"), SubResource("Resource_mxhay")])
+menu_area = Rect2(118, 490, 370, 480)

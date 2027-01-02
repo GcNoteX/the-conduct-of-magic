@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://town/art/face_tomas.webp" id="1_l513x"]
+[ext_resource type="Texture2D" path="res://town/art/figure_tomas.webp" id="2_d1tku"]
+[ext_resource type="Texture2D" path="res://town/art/portrait_tomas.webp" id="2_d7ftj"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="3_d1tku"]
+
+[resource]
+script = ExtResource("3_d1tku")
+id = &"tomas"
+display_name = "Tomas"
+calling = "Caravan guard"
+portrait = ExtResource("2_d7ftj")
+face = ExtResource("1_l513x")
+figure = ExtResource("2_d1tku")
