@@ -426,6 +426,7 @@ func _on_story_wanted(quest: QuestDefinition) -> void:
 
 
 func _on_packed_up() -> void:
+	PanelEaser.note_leaving()
 	_stall.hide()
 	_cursor.enabled = true
 	_comfort.give_keys_to(null)
@@ -487,6 +488,7 @@ func _on_enchanted(design: EnchantingDesign) -> void:
 
 
 func _close_enchanting() -> void:
+	PanelEaser.note_leaving()
 	_enchanting.hide()
 	_lay_out_news()
 	_cursor.enabled = true

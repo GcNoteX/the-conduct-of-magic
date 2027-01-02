@@ -77,7 +77,8 @@ func _start_essence() -> StringName:
 func _show_item(is_other: bool) -> void:
 	if item == null:
 		return
-	_runner.focus_on(null)
+	if is_visible_in_tree():
+		_runner.focus_on(null)
 	_fill_field(_name, item.draft.display_name)
 	_fill_fields()
 	var now := ContentSignature.of(item.draft) + str(item.get_instance_id())

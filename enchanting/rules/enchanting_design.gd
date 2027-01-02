@@ -8,6 +8,8 @@ extends Resource
 @export var reagents: Array[ReagentDefinition] = []
 @export var placed: Array[PlacedEnchantment] = []
 @export var traits: Array[TraitRule] = []
+## Threads outside the enchantments, which may be what a trait comes from (see Binding.thread)
+@export var threads: Array[Vector4i] = []
 
 
 func shapes() -> Array[EnchantmentShape]:

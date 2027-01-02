@@ -59,6 +59,16 @@ func turns(shape: EnchantmentShape) -> Array[int]:
 	return out
 
 
+## The way round out of turns() that looks just like `turn`, or -1. Some shapes look the same
+## flipped.
+func turn_like(shape: EnchantmentShape, turn: int) -> int:
+	var wanted := _look_of(shape, turn)
+	for other in turns(shape):
+		if _look_of(shape, other) == wanted:
+			return other
+	return -1
+
+
 ## How many threads are drawn where a shape is furthest along, or -1 if it fits nowhere
 func progress(shape: EnchantmentShape) -> int:
 	var there := board.claimed()
@@ -105,7 +115,7 @@ func wrong_nodes(p: PlacedEnchantment) -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
 	var cells := p.cells()
 	for i in cells.size():
-		if board.binding.nodes.get(cells[i]) != p.shape.types[i]:
+		if not p.shape.accepts(i, board.binding.nodes.get(cells[i])):
 			out.append(cells[i])
 	return out
 
@@ -130,6 +140,8 @@ func why_not(shape: EnchantmentShape) -> String:
 	var have := count_types(board.binding.nodes.values())
 	var need := count_types(shape.types)
 	for type in need:
+		if type.id == NodeType.ANY:
+			continue
 		if have.get(type, 0) < need[type]:
 			return (
 				"%s needs %d %s nodes, and this binding has %s."
@@ -157,6 +169,21 @@ func _all_spots(shape: EnchantmentShape) -> Array:
 	if not _spots.has(shape):
 		_spots[shape] = board.placements(shape, true)
 	return _spots[shape]
+
+
+## Its threads and the types of its nodes, wherever it lies
+func _look_of(shape: EnchantmentShape, turn: int) -> Array:
+	var cells := shape.turned(turn)
+	var corner := cells[0]
+	for cell in cells:
+		corner = corner.min(cell)
+	var out: Array = []
+	for i in cells.size():
+		out.append([cells[i] - corner, shape.types[i].id])
+	for link in shape.links:
+		out.append([Binding.thread(cells[link.x] - corner, cells[link.y] - corner)])
+	out.sort_custom(func(a: Array, b: Array) -> bool: return str(a) < str(b))
+	return out
 
 
 func _forget_if_regrown() -> void:

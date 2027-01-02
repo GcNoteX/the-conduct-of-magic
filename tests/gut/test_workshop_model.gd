@@ -193,3 +193,31 @@ func test_problems_are_told_in_words() -> void:
 		func(p: WorkshopProblem) -> String: return p.text
 	)
 	assert_has(texts, "It takes up to 4 reagents, but its description says otherwise.")
+
+
+func test_work_on_a_file_that_went_away_is_kept() -> void:
+	var ruby := library.find_id(KIND.REAGENT, &"ruby")
+	library.history.edit(ruby, "Name", func(r: Resource) -> void: r.display_name = "Garnet")
+	DirAccess.remove_absolute(FOLDER + "reagents/ruby.tres")
+	DirAccess.remove_absolute(FOLDER + "reagents/amber.tres")
+	library.refresh()
+	assert_has(library.changed_items(), ruby)
+	assert_null(library.find_id(KIND.REAGENT, &"amber"), "nothing was being done to this one")
+
+
+func test_changes_from_outside_are_read_in_full_and_not_undone() -> void:
+	var ice := library.find_id(KIND.ESSENCE, &"ice")
+	library.history.edit(ice, "Name", func(e: Resource) -> void: e.display_name = "Icy")
+	assert_eq(ContentSaver.new().save_all(library), "")
+	var file := FOLDER + "essences/ice.tres"
+	var fresh: EssenceDefinition = ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE)
+	assert_ne(fresh.rules.size(), 0)
+	fresh.rules = []
+	fresh.summary = "Written elsewhere"
+	ResourceSaver.save(fresh, file)
+	library.refresh()
+	var draft: EssenceDefinition = ice.draft
+	assert_eq(draft.rules.size(), 0, "back to what it is when the file says nothing")
+	assert_eq(draft.summary, "Written elsewhere")
+	library.history.undo()
+	assert_eq((ice.draft as EssenceDefinition).summary, "Written elsewhere")

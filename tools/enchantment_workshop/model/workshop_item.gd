@@ -40,10 +40,24 @@ static func from_file(new_kind: Kind, file: String) -> WorkshopItem:
 ## Starts again from what is in the file
 func read_file() -> void:
 	saved = load(path)
+	_clear_what_is_not_in_the_file()
 	draft = saved.duplicate(true)
 	file_mark = FileAccess.get_md5(path)
 	_saved_signature = ContentSignature.of(saved)
 	_draft_signature = ""
+
+
+## Loading a file again leaves everything alone that the file no longer mentions
+func _clear_what_is_not_in_the_file() -> void:
+	var fresh := ResourceLoader.load(path, "", ResourceLoader.CACHE_MODE_IGNORE)
+	for property in fresh.get_property_list():
+		if (
+			property.usage & PROPERTY_USAGE_SCRIPT_VARIABLE
+			and property.usage & PROPERTY_USAGE_STORAGE
+		):
+			var plain: Variant = fresh.get_script().get_property_default_value(property.name)
+			if fresh.get(property.name) == plain and saved.get(property.name) != plain:
+				saved.set(property.name, fresh.get(property.name))
 
 
 ## Called after the draft was written to its file

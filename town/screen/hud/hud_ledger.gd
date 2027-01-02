@@ -129,6 +129,8 @@ func throw_away(carried: CarriedGoods, count: int) -> void:
 	else:
 		carried.count -= count
 		session.changed.emit()
+	# During a walk nothing else would show that it's gone
+	changed.emit()
 
 
 ## Items to enchant by what they are, then materials

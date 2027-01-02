@@ -40,7 +40,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(PauseMenu.PAUSE_ACTION):
+	if not Settings.is_menu_open() and event.is_action_pressed(PauseMenu.PAUSE_ACTION):
 		close()
 		get_viewport().set_input_as_handled()
 
@@ -70,6 +70,7 @@ func refresh() -> void:
 ## saved first; if that fails, nothing happens.
 func go() -> void:
 	if keeper != null and keeper.save(TownSlot.Kind.AUTO) != OK:
+		TownKeeper.forget_next()
 		_say(NOT_SAVED)
 		return
 	get_tree().paused = false
@@ -87,7 +88,13 @@ func _on_new_wanted() -> void:
 
 
 func _on_copy_wanted(slot: TownSlot) -> void:
-	var copy := slots.copy(slot)
+	if keeper != null and keeper.is_on:
+		# A new run that isn't saved yet has only its number, which the copy would take
+		DirAccess.make_dir_recursive_absolute(keeper.slot.folder)
+		if keeper.slot.id == slot.id and keeper.save(TownSlot.Kind.AUTO) != OK:
+			_say(COPY_FAILED)
+			return
+	var copy := slots.copy(slots.find(slot.id))
 	refresh()
 	if copy == null:
 		_say(COPY_FAILED)

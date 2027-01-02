@@ -30,6 +30,11 @@ static func write(path: String, make: Callable, is_good: Callable, kept: int = K
 	if err != OK:
 		return err
 	var fresh := beside(path, NEW)
+	# Stopped halfway through the last save, the newest copy may only be under its new name
+	if not FileAccess.file_exists(path) and FileAccess.file_exists(fresh) and is_good.call(fresh):
+		err = DirAccess.rename_absolute(fresh, path)
+		if err != OK:
+			return err
 	err = make.call(fresh)
 	if err == OK and not is_good.call(fresh):
 		err = ERR_FILE_CORRUPT

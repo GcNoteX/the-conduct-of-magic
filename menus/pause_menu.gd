@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if visible and event.is_action_pressed(PAUSE_ACTION):
+	if visible and not Settings.is_menu_open() and event.is_action_pressed(PAUSE_ACTION):
 		close()
 		get_viewport().set_input_as_handled()
 

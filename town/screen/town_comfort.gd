@@ -67,6 +67,11 @@ func _ready() -> void:
 	Settings.interface.changed.connect(_apply)
 
 
+func _input(event: InputEvent) -> void:
+	if PanelEaser.is_second_click(event):
+		get_viewport().set_input_as_handled()
+
+
 ## Adds the small buttons for the list and for hurrying to the front of a row, and the list
 ## above it
 func build_buttons(row: HBoxContainer, above: Control) -> void:

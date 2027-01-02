@@ -99,6 +99,15 @@ func redo() -> void:
 		_go_to(_steps[_done - 1].item, _steps[_done - 1].after)
 
 
+## Drops every step about one item
+func forget(item: WorkshopItem) -> void:
+	for i in range(_steps.size() - 1, -1, -1):
+		if _steps[i].item == item:
+			_steps.remove_at(i)
+			if i < _done:
+				_done -= 1
+
+
 func _go_to(item: WorkshopItem, to: Dictionary) -> void:
 	item.restore(to)
 	changed.emit(item)

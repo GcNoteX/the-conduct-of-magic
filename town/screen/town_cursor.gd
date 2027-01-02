@@ -49,6 +49,13 @@ func _init(map: TownMap) -> void:
 	_map = map
 
 
+func _notification(what: int) -> void:
+	# A button let go of meanwhile never says so, and the map would stick to the mouse
+	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_is_pressed = false
+		_is_dragging = false
+
+
 ## The map can move under a mouse that stays still, so what is under it is looked up again
 func _process(_delta: float) -> void:
 	if not enabled or session == null or _is_dragging or _has_picked:

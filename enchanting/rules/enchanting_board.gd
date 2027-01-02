@@ -34,6 +34,9 @@ func reopen(design: EnchantingDesign) -> void:
 	placed.clear()
 	_regrow()
 	placed = design.placed.duplicate()
+	for t in design.threads:
+		if Binding.thread_ends(t).all(func(c: Vector2i) -> bool: return binding.nodes.has(c)):
+			threads[t] = true
 	changed.emit()
 
 
@@ -157,6 +160,7 @@ func to_design() -> EnchantingDesign:
 	out.reagents = reagents.duplicate()
 	out.placed = placed.duplicate()
 	out.traits = traits()
+	out.threads = threads.keys()
 	return out
 
 

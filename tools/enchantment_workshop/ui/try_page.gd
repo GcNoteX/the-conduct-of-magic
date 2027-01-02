@@ -42,10 +42,10 @@ func refresh() -> void:
 	if not is_visible_in_tree():
 		return
 	CandlelitStyles.clear(_columns)
+	_check()
 	_add_items(_add_column("What to enchant"))
 	_add_ticks(_add_column("Reagents to have"), _library.of_kind(WorkshopItem.Kind.REAGENT))
 	_add_ticks(_add_column("Enchantments to know"), _library.of_kind(WorkshopItem.Kind.ENCHANTMENT))
-	_check()
 
 
 func _pick_first() -> void:
@@ -121,9 +121,12 @@ func _ticked(kind: WorkshopItem.Kind) -> Array[WorkshopItem]:
 
 
 func _check() -> void:
+	if _library.find_id(WorkshopItem.Kind.ESSENCE, _essence_id) == null:
+		# Deleted, or known by another id since it got a name
+		_pick_first()
 	var reagents := _ticked(WorkshopItem.Kind.REAGENT).size()
 	var shapes := _ticked(WorkshopItem.Kind.ENCHANTMENT).size()
-	_go.disabled = reagents == 0 or shapes == 0
+	_go.disabled = reagents == 0 or shapes == 0 or _library.essences().is_empty()
 	if _go.disabled:
 		_hint.text = "Pick at least one reagent and one enchantment."
 		return

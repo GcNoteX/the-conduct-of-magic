@@ -51,8 +51,15 @@ func refresh() -> void:
 				ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_REPLACE)
 				item.read_file()
 				_read_worth(item)
+				# Undoing further would bring back the file as it was before
+				history.forget(item)
 	for item: WorkshopItem in items.duplicate():
-		if not item.is_new() and not FileAccess.file_exists(item.path):
+		if item.is_new() or FileAccess.file_exists(item.path):
+			continue
+		if item.is_changed() and not item.deleted:
+			# The file went, such as with another git branch, but not the work on it
+			forget_file(item)
+		else:
 			items.erase(item)
 
 

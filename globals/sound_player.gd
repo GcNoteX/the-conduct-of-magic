@@ -129,7 +129,7 @@ func lend_voice(bus: StringName) -> FadingPlayer:
 
 ## Fades out a voice that was lent, and then removes it
 func take_back(voice: FadingPlayer) -> void:
-	if voice.playing:
+	if voice.playing and voice.level > 0.0:
 		voice.fade_to(0.0, RING_SECONDS)
 		_ringing.append(voice)
 	else:

@@ -180,6 +180,10 @@ func follow_player() -> void:
 	_zoom_at = Vector2.INF
 
 
+func is_following() -> bool:
+	return _is_following
+
+
 func contains(point: Vector2) -> bool:
 	return Rect2(Vector2.ZERO, session.town.terrain.size).has_point(point)
 

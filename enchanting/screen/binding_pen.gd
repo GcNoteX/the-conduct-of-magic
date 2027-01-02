@@ -75,8 +75,13 @@ func stop() -> void:
 	_drawing = false
 	_waiting = false
 	_takes_away = null
+	_ends_here = false
+	var has_drawn := was_drawing and not _path.is_empty()
 	_path.clear()
 	_clear_loose()
+	if has_drawn and _view.board.binding.nodes.has(_at):
+		# What is completely drawn by now has to wake up all the same
+		_view.board.settle(_at, false)
 	if was_drawing:
 		lifted.emit()
 
@@ -151,6 +156,13 @@ func _move(point: Vector2, is_down: bool) -> void:
 		_lift(false)
 	elif _drawing:
 		_follow(point)
+	elif is_down and _ends_here:
+		if _has_moved:
+			# It wasn't a click but a stroke from the node where the pen waited
+			_ends_here = false
+			_view.show_wells = false
+			_begin(_at)
+			_follow(point)
 	elif is_down and _takes_away != null:
 		# The stroke started beside a node instead of on one
 		if _has_moved:

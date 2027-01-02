@@ -10,6 +10,10 @@ const OUT_SECONDS := 0.12
 ## How far a panel travels, in pixels
 const TRAVEL := Vector2(0, 22)
 const TWEEN := &"panel_easer_tween"
+## How long after something closed the second half of a double click is still meant for it
+const SECOND_CLICK_MSEC := 500
+
+static var _left_at := -SECOND_CLICK_MSEC
 
 
 static func ease_in(panel: Control, from: Vector2 = TRAVEL) -> void:
@@ -32,6 +36,8 @@ static func ease_in(panel: Control, from: Vector2 = TRAVEL) -> void:
 
 static func ease_out(panel: Control, to: Vector2 = TRAVEL / 2.0) -> void:
 	_stop(panel)
+	if panel.is_visible_in_tree():
+		note_leaving()
 	if not Settings.interface.eases_panels or not panel.is_visible_in_tree():
 		panel.hide()
 		_settle(panel)
@@ -43,6 +49,23 @@ static func ease_out(panel: Control, to: Vector2 = TRAVEL / 2.0) -> void:
 	tween.tween_property(panel, ^"modulate:a", 0.0, OUT_SECONDS)
 	tween.tween_property(panel, ^"offset_transform_position", to, OUT_SECONDS)
 	tween.chain().tween_callback(panel.hide)
+
+
+## For something that closes without sliding out
+static func note_leaving() -> void:
+	_left_at = Time.get_ticks_msec()
+
+
+## Whether this is the second half of a double click that has just closed something. It shouldn't
+## land on whatever was behind.
+static func is_second_click(event: InputEvent) -> bool:
+	var button := event as InputEventMouseButton
+	return (
+		button != null
+		and button.double_click
+		and button.pressed
+		and Time.get_ticks_msec() - _left_at < SECOND_CLICK_MSEC
+	)
 
 
 ## Whether a panel is on its way out, or gone

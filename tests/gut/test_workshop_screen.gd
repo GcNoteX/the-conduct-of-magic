@@ -206,3 +206,51 @@ func test_pairs_are_right_after_a_look_at_another_page() -> void:
 			func(e: EssenceDefinition) -> bool: return not study.together(s, e).is_empty()
 		)
 	assert_true(others.any(fits), "some of them fit on one item")
+
+
+func test_the_search_still_knows_its_enchantment_after_reading_the_files_again() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	workshop.read_files()
+	workshop.runner.finish_now()
+	assert_not_null(workshop.runner.study.focus)
+
+
+func test_drafts_come_back_without_a_picture_that_is_gone() -> void:
+	var first := WorkshopLibrary.new()
+	for id: StringName in [&"ruby", &"amber"]:
+		var item := first.find_id(WorkshopItem.Kind.REAGENT, id)
+		first.history.edit(item, "Name", func(r: Resource) -> void: r.display_name = "New " + id)
+	KeptDrafts.keep(first, DRAFTS)
+	var text := FileAccess.get_file_as_string(DRAFTS)
+	var find := RegEx.create_from_string('(?: uid="[^"]*")?( path="[^"]*)ruby.png')
+	var file := FileAccess.open(DRAFTS, FileAccess.WRITE)
+	file.store_string(find.sub(text, "$1gone.png"))
+	file.close()
+	assert_string_contains(FileAccess.get_file_as_string(DRAFTS), "gone.png")
+	var second := WorkshopLibrary.new()
+	assert_eq(KeptDrafts.bring_back(second, DRAFTS), 2)
+	var ruby: ReagentDefinition = second.find_id(WorkshopItem.Kind.REAGENT, &"ruby").draft
+	assert_eq(ruby.display_name, "New ruby")
+	assert_null(ruby.icon)
+
+
+func test_saving_after_stopping_the_search_still_says_what_changes() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var library := workshop.library
+	var ruby := library.find_id(WorkshopItem.Kind.REAGENT, &"ruby")
+	library.history.edit(
+		ruby, "Element", func(r: ReagentDefinition) -> void: r.growth.element = library.plain()
+	)
+	workshop.runner.stop()
+	workshop.ask_to_save()
+	assert_true(workshop._sheet.visible)
+
+
+func test_trying_an_essence_that_got_another_name_since() -> void:
+	var workshop := _open()
+	await wait_process_frames(2)
+	var page: TryPage = workshop.find_children("*", "TryPage", true, false)[0]
+	page._pick(null, &"something_gone")
+	assert_not_null(workshop.library.find_id(WorkshopItem.Kind.ESSENCE, page._essence_id))

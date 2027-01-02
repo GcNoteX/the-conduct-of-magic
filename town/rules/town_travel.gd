@@ -30,6 +30,8 @@ var walked: float = 0.0
 func _init(new_run: TownRun, terrain: MapTerrain) -> void:
 	run = new_run
 	paths = TownPaths.new(terrain, run.finished)
+	# An older save may have stopped where nobody can walk
+	run.position = paths.nearest_ground(run.position)
 
 
 func can_reach(point: Vector2) -> bool:
@@ -67,7 +69,7 @@ func is_walking() -> bool:
 func walk(minutes: float) -> void:
 	var step := minf(minf(minutes, route.total_minutes() - walked), walking_left())
 	walked += step
-	run.position = route.at(walked)
+	run.position = paths.nearest_ground(route.at(walked))
 	run.energy = maxf(run.energy - energy_for(step), 0.0)
 	var arrived := walked >= route.total_minutes() - 0.001
 	if arrived:

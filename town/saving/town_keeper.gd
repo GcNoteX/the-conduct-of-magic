@@ -69,6 +69,12 @@ static func open_next(from: TownSlot, file: TownSaveFile) -> void:
 	_next_file = file
 
 
+## When nothing is opened after all
+static func forget_next() -> void:
+	_has_next = false
+	_next_file = null
+
+
 static func start_new_next() -> void:
 	_has_next = true
 	_next_file = null
@@ -146,6 +152,8 @@ func save(kind: TownSlot.Kind) -> Error:
 		if kind == TownSlot.Kind.HAND:
 			_hand_state = state
 	else:
+		# Tries again at the next chance
+		_is_wanted = true
 		push_warning("Couldn't save the town run in %s (error %d)." % [slot.folder, err])
 	if kind == TownSlot.Kind.AUTO:
 		autosaved.emit("" if err == OK else FAILED)

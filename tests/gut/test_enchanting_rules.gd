@@ -151,6 +151,10 @@ func test_enough_lit_fire_wells_heat_molten_steel() -> void:
 		board.draw_thread(ends[0], ends[1])
 	assert_gte(board.lit_wells(_types["f"]), 7)
 	assert_eq(board.traits(), _steel.traits)
+	# Made again, or opened again, it's still heated
+	var again := EnchantingBoard.new(_steel, board.known)
+	again.reopen(board.to_design())
+	assert_eq(again.traits(), _steel.traits)
 
 
 func test_a_solved_design_fits_its_own_binding() -> void:

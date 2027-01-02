@@ -342,8 +342,11 @@ func _flip(shape: EnchantmentShape) -> void:
 	if shape == null:
 		return
 	var turn := (parts.shelf.turn_of(shape) + 6) % EnchantmentShape.TURNS
-	if shape == picked and finder.best_spot(shape, turn) != null:
-		_wanted_turn = turn
+	var like := finder.turn_like(shape, turn) if shape == picked else -1
+	if like >= 0:
+		if like == parts.shelf.turn_of(shape):
+			_say("It looks the same flipped.")
+		_wanted_turn = like
 		_queue_refresh()
 	elif shape != picked:
 		parts.shelf.set_turn(shape, turn)

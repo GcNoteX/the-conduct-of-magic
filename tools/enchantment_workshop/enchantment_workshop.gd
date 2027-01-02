@@ -106,6 +106,9 @@ func show_page(page: Page) -> void:
 func ask_to_save() -> void:
 	if not has_changes() or _sheet.visible or _is_trying or library.history.is_mid_step():
 		return
+	if runner.is_stopped:
+		# What saving would change has to be known, even if the search was stopped before
+		runner.want(0.0)
 	runner.finish_now()
 	var lines: Array[Dictionary] = []
 	var blocked: Array[WorkshopItem] = []
@@ -124,12 +127,12 @@ func ask_to_save() -> void:
 				lines.append(
 					{text = "%s: %s" % [item.title(), problem.text], colour = WorkshopStyle.BAD}
 				)
+	if runner.impact != null and not good.is_empty():
+		for line in runner.impact.lines:
+			lines.append({text = line.text, colour = ImpactList.COLOURS[line.turn]})
 	if not blocked.is_empty():
 		_ask_about_blocked(blocked, good, lines)
 		return
-	if runner.impact != null:
-		for line in runner.impact.lines:
-			lines.append({text = line.text, colour = ImpactList.COLOURS[line.turn]})
 	if lines.is_empty():
 		_save_items(good)
 		return

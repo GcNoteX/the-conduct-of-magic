@@ -175,3 +175,40 @@ func test_moving_the_mouse_draws_no_enchantment_again() -> void:
 		_hand.move(_hand.place(Vector2(i * 0.2 - 1.0, 0.3)))
 		await wait_process_frames(1)
 	assert_signal_not_emitted(layer, "draw")
+
+
+func test_a_stroke_may_start_at_the_node_the_pen_waits_on() -> void:
+	_hand.click(_hand.node(Vector2i(-2, 0)))
+	_hand.drag([Vector2(-2, 0), Vector2(0, 0)])
+	assert_eq(_board.threads.size(), 2)
+
+
+func test_switching_layout_mid_stroke_still_finishes_an_enchantment() -> void:
+	var p := _screen.finder.best_spot(_flame)
+	var threads := p.threads()
+	for t: Vector4i in threads.slice(0, -1):
+		_hand.drag_cells(Binding.thread_ends(t))
+	var ends := Binding.thread_ends(threads[-1])
+	_hand.move(_hand.node(ends[0]))
+	_hand.press()
+	_hand.move(_hand.node(ends[1]))
+	_screen._next_layout()
+	assert_eq(_board.placed.size(), 1)
+	await wait_process_frames(2)
+	_hand.release()
+
+
+func test_flipping_a_shape_that_looks_the_same_does_not_say_it_will_not_fit() -> void:
+	_screen._pick(_flame)
+	await wait_process_frames(2)
+	_screen._flip(_flame)
+	assert_ne(_screen.parts.message.text, "Flipped, it doesn’t fit.")
+
+
+func test_any_node_will_do_where_an_enchantment_says_so() -> void:
+	var shape: EnchantmentShape = _flame.duplicate(true)
+	shape.types[0] = preload("res://enchanting/rules/any_node.tres")
+	for miss: PlacedEnchantment in _board.placements(shape, false):
+		assert_does_not_have(_screen.finder.wrong_nodes(miss), miss.cells()[0])
+	_board.take_out(0)
+	assert_false("anything" in _screen.finder.why_not(shape).to_lower())

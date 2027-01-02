@@ -6,6 +6,9 @@ extends Resource
 ## time it opens, the work is there again, still unsaved.
 
 const FILE := "user://enchantment_workshop_drafts.tres"
+## Added to the name of a file that can't be read, so new drafts don't take its place
+const UNREADABLE := ".unreadable"
+const REPAIRED := ".repaired.tres"
 
 @export var kinds: Array[WorkshopItem.Kind] = []
 ## The files they belong to, or "" for something new
@@ -32,12 +35,41 @@ static func keep(library: WorkshopLibrary, file: String = FILE) -> void:
 		ResourceSaver.save(out, file)
 
 
+## A picture or something else the drafts use may be gone by now. They come back without it.
+static func _read(file: String) -> KeptDrafts:
+	var text := FileAccess.get_file_as_string(file)
+	var is_whole := true
+	for found in RegEx.create_from_string("\\[ext_resource [^\\n]*\\]\\n").search_all(text):
+		var line := found.get_string()
+		if ResourceLoader.exists(_word_after(line, " uid=")):
+			continue
+		if not ResourceLoader.exists(_word_after(line, " path=")):
+			is_whole = false
+			text = text.replace(line, "")
+			text = text.replace('ExtResource("%s")' % _word_after(line, " id="), "null")
+	if is_whole:
+		return ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE) as KeptDrafts
+	var repaired := FileAccess.open(file + REPAIRED, FileAccess.WRITE)
+	if repaired == null:
+		return null
+	repaired.store_string(text)
+	repaired.close()
+	var out := ResourceLoader.load(file + REPAIRED, "", ResourceLoader.CACHE_MODE_IGNORE)
+	DirAccess.remove_absolute(file + REPAIRED)
+	return out as KeptDrafts
+
+
+static func _word_after(line: String, name: String) -> String:
+	return line.get_slice(name + '"', 1).get_slice('"', 0) if name + '"' in line else ""
+
+
 ## Brings kept work back as steps that can be undone. Returns how many things it brought back.
 static func bring_back(library: WorkshopLibrary, file: String = FILE) -> int:
 	if not FileAccess.file_exists(file):
 		return 0
-	var kept := ResourceLoader.load(file, "", ResourceLoader.CACHE_MODE_IGNORE) as KeptDrafts
+	var kept := _read(file)
 	if kept == null:
+		DirAccess.rename_absolute(file, file + UNREADABLE)
 		return 0
 	var out := 0
 	for i in kept.drafts.size():

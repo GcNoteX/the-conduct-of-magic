@@ -74,7 +74,12 @@ func _process(delta: float) -> void:
 	if Settings.interface.walks_with_keys:
 		_walk(way)
 		way = Vector2.ZERO
+	elif _is_walking:
+		_walk(Vector2.ZERO)
 	way += _edge_way(delta)
+	if way == Vector2.ZERO and _map.is_following():
+		# A walk began meanwhile, and the view goes along with it
+		_panning = Vector2.ZERO
 	_panning = _panning.lerp(way.limit_length() * PAN_SPEED, 1.0 - exp(-PAN_EASING * delta))
 	if _panning.length() > 1.0:
 		_map.pan(-_panning * delta)

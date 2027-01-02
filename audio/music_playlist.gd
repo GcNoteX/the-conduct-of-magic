@@ -55,6 +55,7 @@ func _process(_delta: float) -> void:
 func _exit_tree() -> void:
 	_last_track = current()
 	_last_position = _position
+	SoundPlayer.song_shift = 0
 
 
 func current() -> MusicTrack:
