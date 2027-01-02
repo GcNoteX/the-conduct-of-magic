@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_0_0.webp" id="1_qh8nf"]
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_0_1.webp" id="2_s0dlr"]
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_1_0.webp" id="3_62ay0"]
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_1_1.webp" id="4_hv5lv"]
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_2_0.webp" id="5_q6bm0"]
+[ext_resource type="Texture2D" path="res://village/art/body_hanne_2_1.webp" id="6_62uac"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_rh1yt"]
+
+[resource]
+script = ExtResource("7_rh1yt")
+drawings = Array[Texture2D]([ExtResource("1_qh8nf"), ExtResource("2_s0dlr"), ExtResource("3_62ay0"), ExtResource("4_hv5lv"), ExtResource("5_q6bm0"), ExtResource("6_62uac")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-133, -220)
+neck = 194.36

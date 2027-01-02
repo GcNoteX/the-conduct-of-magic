@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_0_0.webp" id="1_n8hpj"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_0_1.webp" id="2_8uawx"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_1_0.webp" id="3_s0hxy"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_1_1.webp" id="4_5wviw"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_2_0.webp" id="5_bxp6h"]
+[ext_resource type="Texture2D" path="res://village/art/body_elsa_2_1.webp" id="6_dyjg1"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_62dkq"]
+
+[resource]
+script = ExtResource("7_62dkq")
+drawings = Array[Texture2D]([ExtResource("1_n8hpj"), ExtResource("2_8uawx"), ExtResource("3_s0hxy"), ExtResource("4_5wviw"), ExtResource("5_bxp6h"), ExtResource("6_dyjg1")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-232, -211)
+neck = 194.36

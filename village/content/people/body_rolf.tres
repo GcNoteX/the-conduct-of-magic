@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_rolf_0_0.webp" id="1_hcvex"]
+[ext_resource type="Texture2D" path="res://village/art/body_rolf_1_0.webp" id="2_ihe08"]
+[ext_resource type="Texture2D" path="res://village/art/body_rolf_2_0.webp" id="3_60w11"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="4_n6qm0"]
+
+[resource]
+script = ExtResource("4_n6qm0")
+drawings = Array[Texture2D]([ExtResource("1_hcvex"), ExtResource("2_ihe08"), ExtResource("3_60w11")])
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-204, -304)
+neck = 276.92

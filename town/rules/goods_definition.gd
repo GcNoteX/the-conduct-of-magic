@@ -25,6 +25,8 @@ const KIND_NAMES: Dictionary[Kind, String] = {
 ## Set if this is a reagent
 @export var reagent: ReagentDefinition
 ## How many places one of them, or one stack, takes in the bag
+## Whether it is a weapon, which the village shop may only enchant for the garrison
+@export var is_weapon: bool = false
 @export_range(1, 4) var slots: int = 1
 ## How many go in one stack
 @export_range(1, 20) var stack: int = 1

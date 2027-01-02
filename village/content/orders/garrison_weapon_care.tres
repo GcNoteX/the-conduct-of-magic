@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="OrderKind" format=3]
+
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="1_dvbg3"]
+
+[resource]
+script = ExtResource("1_dvbg3")
+id = &"garrison_weapon_care"
+group = 1
+is_weapon = true
+looks_like_garrison = true
+words = PackedStringArray("I’d like {enchantment} on {item}.", "{enchantment} on {item}, please.", "Could you put {enchantment} on {item}?")

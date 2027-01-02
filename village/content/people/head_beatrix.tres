@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_0_0.webp" id="1_dcquq"]
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_0_1.webp" id="2_wsvic"]
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_1_0.webp" id="3_dweqb"]
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_1_1.webp" id="4_swns2"]
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_2_0.webp" id="5_7tn6t"]
+[ext_resource type="Texture2D" path="res://village/art/head_beatrix_2_1.webp" id="6_iqa7w"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_gfgsq"]
+
+[resource]
+script = ExtResource("7_gfgsq")
+drawings = Array[Texture2D]([ExtResource("1_dcquq"), ExtResource("2_wsvic"), ExtResource("3_dweqb"), ExtResource("4_swns2"), ExtResource("5_7tn6t"), ExtResource("6_iqa7w")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-118, -288)

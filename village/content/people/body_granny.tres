@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_granny_0_0.webp" id="1_11fhr"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_0_1.webp" id="2_j3nei"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_1_0.webp" id="3_puiy0"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_1_1.webp" id="4_1jvcy"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_2_0.webp" id="5_o0bj0"]
+[ext_resource type="Texture2D" path="res://village/art/body_granny_2_1.webp" id="6_w2vlv"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_6qlcb"]
+
+[resource]
+script = ExtResource("7_6qlcb")
+drawings = Array[Texture2D]([ExtResource("1_11fhr"), ExtResource("2_j3nei"), ExtResource("3_puiy0"), ExtResource("4_1jvcy"), ExtResource("5_o0bj0"), ExtResource("6_w2vlv")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-118, -159)
+neck = 139.32

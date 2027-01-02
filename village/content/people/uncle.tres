@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/person_uncle.webp" id="1_ys4op"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_vyplg"]
+
+[resource]
+script = ExtResource("2_vyplg")
+id = &"uncle"
+display_name = "Your uncle"
+figure = ExtResource("1_ys4op")

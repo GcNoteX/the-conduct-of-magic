@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_0_0.webp" id="1_mf2k3"]
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_0_1.webp" id="2_1yrta"]
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_1_0.webp" id="3_jm0nq"]
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_1_1.webp" id="4_behj6"]
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_2_0.webp" id="5_wxpxu"]
+[ext_resource type="Texture2D" path="res://village/art/head_rogue_2_1.webp" id="6_gxx1x"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_skdah"]
+
+[resource]
+script = ExtResource("7_skdah")
+drawings = Array[Texture2D]([ExtResource("1_mf2k3"), ExtResource("2_1yrta"), ExtResource("3_jm0nq"), ExtResource("4_behj6"), ExtResource("5_wxpxu"), ExtResource("6_gxx1x")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-109, -270)

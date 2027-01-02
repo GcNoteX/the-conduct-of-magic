@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="PersonDefinition" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/person_farmer.webp" id="1_w6e6k"]
+[ext_resource type="Script" path="res://town/rules/person_definition.gd" id="2_viavs"]
+
+[resource]
+script = ExtResource("2_viavs")
+id = &"farmer"
+display_name = "The farmer"
+figure = ExtResource("1_w6e6k")

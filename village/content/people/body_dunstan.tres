@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_0_0.webp" id="1_xd46t"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_0_1.webp" id="2_32eif"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_1_0.webp" id="3_6owua"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_1_1.webp" id="4_jkwib"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_2_0.webp" id="5_g6q38"]
+[ext_resource type="Texture2D" path="res://village/art/body_dunstan_2_1.webp" id="6_kylb1"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_6uhp5"]
+
+[resource]
+script = ExtResource("7_6uhp5")
+drawings = Array[Texture2D]([ExtResource("1_xd46t"), ExtResource("2_32eif"), ExtResource("3_6owua"), ExtResource("4_jkwib"), ExtResource("5_g6q38"), ExtResource("6_kylb1")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-182, -245)
+neck = 202.96

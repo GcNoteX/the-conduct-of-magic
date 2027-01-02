@@ -1,9 +1,10 @@
 class_name TownSaveCodec
 extends RefCounted
 
-## Turns a town run into plain data and back. The game's own things (goods, quests, enchantments)
-## are written as where to find them, and everything the player made or changed is written out in
-## full. Every exported field is included, so a new one is saved without anything to add here.
+## Turns a town or village run into plain data and back. The game's own things (goods, quests,
+## enchantments) are written as where to find them, and everything the player made or changed is
+## written out in full. Every exported field is included, so a new one is saved without anything
+## to add here.
 ##
 ## Anything that can't be found again is left out and listed in `missing`; the rest still loads.
 
@@ -31,6 +32,18 @@ const INSIDE := "::"
 ## Files of things that aren't in the game any more
 var missing: PackedStringArray = []
 
+var _kinds := KINDS.duplicate()
+var _needs := NEEDS.duplicate()
+
+
+## Takes more classes a save may hold, and what each can't do without (see VillageSave)
+func _init(
+	more_kinds: Dictionary[StringName, GDScript] = {},
+	more_needs: Dictionary[StringName, Array] = {}
+) -> void:
+	_kinds.merge(more_kinds)
+	_needs.merge(more_needs)
+
 
 func encode(value: Variant) -> Variant:
 	if value is Resource:
@@ -46,7 +59,12 @@ func encode(value: Variant) -> Variant:
 
 
 func decode_run(data: Dictionary) -> TownRun:
-	return _decode_part(data, &"TownRun") as TownRun
+	return decode(data, &"TownRun") as TownRun
+
+
+## Anything else that was encoded in full, such as a village run, or null if it isn't one
+func decode(data: Dictionary, kind: StringName) -> Resource:
+	return _decode_part(data, kind)
 
 
 static func saved_fields(thing: Object) -> Array[Dictionary]:
@@ -80,7 +98,7 @@ func _encode_resource(thing: Resource) -> Dictionary:
 			out["uid"] = ResourceUID.id_to_text(uid)
 		return out
 	var kind := (thing.get_script() as Script).get_global_name()
-	assert(KINDS.has(kind), "%s has to be in TownSaveCodec.KINDS to be saved" % kind)
+	assert(_kinds.has(kind), "%s has to be in TownSaveCodec.KINDS to be saved" % kind)
 	var out := {"kind": String(kind)}
 	for field in saved_fields(thing):
 		out[field.name] = encode(thing.get(field.name))
@@ -100,13 +118,13 @@ func _decode(data: Variant, kind: StringName) -> Resource:
 
 
 func _decode_part(data: Dictionary, kind: StringName) -> Resource:
-	if data.get("kind") != String(kind) or not KINDS.has(kind):
+	if data.get("kind") != String(kind) or not _kinds.has(kind):
 		return null
-	var out: Resource = KINDS[kind].new()
+	var out: Resource = _kinds[kind].new()
 	for field in saved_fields(out):
 		if data.has(field.name):
 			_fill(out, field, data[field.name])
-	for need: String in NEEDS.get(kind, []):
+	for need: String in _needs.get(kind, []):
 		if out.get(need) == null:
 			return null
 	return out

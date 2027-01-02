@@ -1,0 +1,317 @@
+[gd_resource type="Resource" script_class="VillageDefinition" format=3]
+
+[ext_resource type="Script" path="res://village/rules/village_day_plan.gd" id="1_7qlrm"]
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="2_ve53x"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_tool.tres" id="3_201yn"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_weapon.tres" id="4_u6c8e"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_weapon.tres" id="5_lnlfb"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_flaming_tool.tres" id="6_j00xq"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_weapon_care.tres" id="7_7wob4"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_tool.tres" id="8_lpwn6"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_without_item.tres" id="9_shwxo"]
+[ext_resource type="Resource" path="res://village/content/orders/villager_dressed_as_garrison.tres" id="10_3jelc"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_weapon_care.tres" id="11_llwf8"]
+[ext_resource type="Resource" path="res://village/content/orders/garrison_in_plain_clothes.tres" id="12_ffyk1"]
+[ext_resource type="Script" path="res://enchanting/rules/enchantment_shape.gd" id="13_6gjlv"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/mending.tres" id="14_bh7yx"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/flaming_blade.tres" id="15_fhkdr"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/warding.tres" id="16_2uw6d"]
+[ext_resource type="Resource" path="res://enchanting/content/enchantments/tempering.tres" id="17_b56ld"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="18_vsexm"]
+[ext_resource type="Resource" path="res://village/content/people/body_ada.tres" id="19_k0el1"]
+[ext_resource type="Resource" path="res://village/content/people/body_rolf.tres" id="20_atq53"]
+[ext_resource type="Resource" path="res://village/content/people/body_yusuf.tres" id="21_gp1gv"]
+[ext_resource type="Resource" path="res://village/content/people/body_ines.tres" id="22_4wiqh"]
+[ext_resource type="Resource" path="res://village/content/people/head_ada.tres" id="23_254h0"]
+[ext_resource type="Resource" path="res://village/content/people/head_rolf.tres" id="24_b7lna"]
+[ext_resource type="Resource" path="res://village/content/people/head_yusuf.tres" id="25_iwlyf"]
+[ext_resource type="Resource" path="res://village/content/people/head_ines.tres" id="26_c24i5"]
+[ext_resource type="Script" path="res://enchanting/rules/reagent_definition.gd" id="27_1ivcg"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="28_m0ga0"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="29_6rgh0"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="30_2rplu"]
+[ext_resource type="Resource" path="res://village/content/items/sword.tres" id="31_53n0n"]
+[ext_resource type="Resource" path="res://village/content/items/spear.tres" id="32_fi28v"]
+[ext_resource type="Resource" path="res://village/content/items/bow.tres" id="33_e3tny"]
+[ext_resource type="Resource" path="res://village/content/items/steel_sword.tres" id="34_s8lqp"]
+[ext_resource type="Resource" path="res://village/content/items/sickle.tres" id="35_rk0sb"]
+[ext_resource type="Resource" path="res://village/content/items/bucket.tres" id="36_o5bv3"]
+[ext_resource type="Resource" path="res://village/content/items/lantern.tres" id="37_texgd"]
+[ext_resource type="Resource" path="res://village/content/items/pan.tres" id="38_6g1dx"]
+[ext_resource type="Resource" path="res://village/content/items/boots.tres" id="39_pil1e"]
+[ext_resource type="Resource" path="res://village/content/items/horseshoe.tres" id="40_ulwdf"]
+[ext_resource type="Resource" path="res://village/content/items/kettle.tres" id="41_rlm1j"]
+[ext_resource type="Resource" path="res://village/content/items/steel_shovel.tres" id="42_yrcem"]
+[ext_resource type="Script" path="res://enchanting/rules/essence_definition.gd" id="43_0gfy4"]
+[ext_resource type="Resource" path="res://enchanting/content/essences/molten_steel.tres" id="44_jiyxx"]
+[ext_resource type="Script" path="res://village/rules/village_place.gd" id="45_uku4u"]
+[ext_resource type="Texture2D" path="res://village/art/place_garrison.webp" id="46_7ragb"]
+[ext_resource type="Resource" path="res://village/content/people/uncle.tres" id="47_k5o8v"]
+[ext_resource type="Script" path="res://town/rules/lesson_definition.gd" id="48_qxjji"]
+[ext_resource type="Script" path="res://town/rules/stock_line.gd" id="49_taba0"]
+[ext_resource type="Texture2D" path="res://village/art/at_garrison.webp" id="50_tgalo"]
+[ext_resource type="Texture2D" path="res://village/art/place_library.webp" id="51_hdom7"]
+[ext_resource type="Resource" path="res://village/content/people/librarian.tres" id="52_fksgo"]
+[ext_resource type="Texture2D" path="res://village/art/at_library.webp" id="53_ljwpg"]
+[ext_resource type="Texture2D" path="res://village/art/place_farm.webp" id="54_qjxvk"]
+[ext_resource type="Resource" path="res://village/content/people/farmer.tres" id="55_2rpow"]
+[ext_resource type="Texture2D" path="res://village/art/at_farm.webp" id="56_ghx0y"]
+[ext_resource type="Texture2D" path="res://village/art/place_smith.webp" id="57_adfm2"]
+[ext_resource type="Resource" path="res://village/content/people/smith.tres" id="58_k6y57"]
+[ext_resource type="Texture2D" path="res://village/art/at_smith.webp" id="59_b64vn"]
+[ext_resource type="Texture2D" path="res://village/art/place_peddler.webp" id="60_um832"]
+[ext_resource type="Resource" path="res://village/content/people/peddler.tres" id="61_u723m"]
+[ext_resource type="Resource" path="res://town/content/goods/ruby.tres" id="62_blwkj"]
+[ext_resource type="Resource" path="res://town/content/goods/sapphire.tres" id="63_5ab87"]
+[ext_resource type="Resource" path="res://town/content/goods/moonstone.tres" id="64_n2psq"]
+[ext_resource type="Resource" path="res://town/content/goods/amber.tres" id="65_50rfj"]
+[ext_resource type="Texture2D" path="res://village/art/at_peddler.webp" id="66_dwtx0"]
+[ext_resource type="Texture2D" path="res://village/art/place_merchant.webp" id="67_nl2rs"]
+[ext_resource type="Resource" path="res://village/content/people/merchant.tres" id="68_xhc7w"]
+[ext_resource type="Texture2D" path="res://village/art/at_merchant.webp" id="69_cvsb6"]
+[ext_resource type="Script" path="res://village/rules/order_rule.gd" id="70_0q4d1"]
+[ext_resource type="Script" path="res://village/rules/weapon_rule.gd" id="71_u7bk8"]
+[ext_resource type="Script" path="res://village/rules/village_definition.gd" id="72_ylgy1"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/moonstone.tres" id="73_38coo"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/amber.tres" id="74_kmqpc"]
+[ext_resource type="Resource" path="res://village/content/people/body_beatrix.tres" id="75_nlkeq"]
+[ext_resource type="Resource" path="res://village/content/people/body_dunstan.tres" id="76_mhfv3"]
+[ext_resource type="Resource" path="res://village/content/people/body_elsa.tres" id="77_s62yj"]
+[ext_resource type="Resource" path="res://village/content/people/body_hanne.tres" id="78_yiwxl"]
+[ext_resource type="Resource" path="res://village/content/people/body_marta.tres" id="79_kuxxg"]
+[ext_resource type="Resource" path="res://village/content/people/body_fisher.tres" id="80_4coea"]
+[ext_resource type="Resource" path="res://village/content/people/body_rogue.tres" id="81_5gv4o"]
+[ext_resource type="Resource" path="res://village/content/people/body_granny.tres" id="82_y7ugl"]
+[ext_resource type="Resource" path="res://village/content/people/head_beatrix.tres" id="83_h5asr"]
+[ext_resource type="Resource" path="res://village/content/people/head_dunstan.tres" id="84_sl2ke"]
+[ext_resource type="Resource" path="res://village/content/people/head_elsa.tres" id="85_nd6ix"]
+[ext_resource type="Resource" path="res://village/content/people/head_hanne.tres" id="86_tw3ij"]
+[ext_resource type="Resource" path="res://village/content/people/head_marta.tres" id="87_cntbi"]
+[ext_resource type="Resource" path="res://village/content/people/head_fisher.tres" id="88_pa3p6"]
+[ext_resource type="Resource" path="res://village/content/people/head_rogue.tres" id="89_ucstp"]
+[ext_resource type="Resource" path="res://village/content/people/head_granny.tres" id="90_8fk3o"]
+[ext_resource type="Resource" path="res://village/content/people/head_lotte.tres" id="91_stuvf"]
+
+[sub_resource type="Resource" id="Resource_pxm3o"]
+script = ExtResource("1_7qlrm")
+kinds = Array[ExtResource("2_ve53x")]([ExtResource("3_201yn"), ExtResource("4_u6c8e"), ExtResource("5_lnlfb"), ExtResource("3_201yn")])
+
+[sub_resource type="Resource" id="Resource_6xdvc"]
+script = ExtResource("1_7qlrm")
+kinds = Array[ExtResource("2_ve53x")]([ExtResource("4_u6c8e"), ExtResource("6_j00xq"), ExtResource("3_201yn"), ExtResource("7_7wob4"), ExtResource("8_lpwn6")])
+
+[sub_resource type="Resource" id="Resource_y5htx"]
+script = ExtResource("1_7qlrm")
+kinds = Array[ExtResource("2_ve53x")]([ExtResource("9_shwxo"), ExtResource("10_3jelc"), ExtResource("11_llwf8"), ExtResource("3_201yn"), ExtResource("5_lnlfb")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_q0qwv"]
+script = ExtResource("1_7qlrm")
+kinds = Array[ExtResource("2_ve53x")]([ExtResource("12_ffyk1"), ExtResource("3_201yn"), ExtResource("9_shwxo"), ExtResource("10_3jelc"), ExtResource("4_u6c8e")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_i6vgl"]
+script = ExtResource("1_7qlrm")
+kinds = Array[ExtResource("2_ve53x")]([ExtResource("3_201yn"), ExtResource("3_201yn"), ExtResource("4_u6c8e"), ExtResource("12_ffyk1"), ExtResource("10_3jelc"), ExtResource("6_j00xq"), ExtResource("9_shwxo")])
+is_shuffled = true
+
+[sub_resource type="Resource" id="Resource_68ret"]
+script = ExtResource("48_qxjji")
+shape = ExtResource("17_b56ld")
+price = 0
+
+[sub_resource type="Resource" id="Resource_6x532"]
+script = ExtResource("45_uku4u")
+building = ExtResource("46_7ragb")
+view = ExtResource("50_tgalo")
+opens_on_day = 3
+display_name = "The garrison"
+keeper = ExtResource("47_k5o8v")
+greeting = "How is the shop? I can show you something for steel."
+lessons = Array[ExtResource("48_qxjji")]([SubResource("Resource_68ret")])
+id = &"garrison"
+position = Vector2(1536, 24)
+
+[sub_resource type="Resource" id="Resource_q3vi5"]
+script = ExtResource("48_qxjji")
+shape = ExtResource("16_2uw6d")
+
+[sub_resource type="Resource" id="Resource_6rlmd"]
+script = ExtResource("45_uku4u")
+building = ExtResource("51_hdom7")
+view = ExtResource("53_ljwpg")
+opens_on_day = 2
+display_name = "The library"
+keeper = ExtResource("52_fksgo")
+greeting = "Quiet, please. This one can be copied."
+lessons = Array[ExtResource("48_qxjji")]([SubResource("Resource_q3vi5")])
+id = &"library"
+position = Vector2(863, 115)
+
+[sub_resource type="Resource" id="Resource_5dwvh"]
+script = ExtResource("45_uku4u")
+building = ExtResource("54_qjxvk")
+view = ExtResource("56_ghx0y")
+display_name = "The farm"
+keeper = ExtResource("55_2rpow")
+greeting = "Evening. (Nothing to do here yet.)"
+id = &"farm"
+position = Vector2(105, 329)
+
+[sub_resource type="Resource" id="Resource_rwqpx"]
+script = ExtResource("49_taba0")
+goods = ExtResource("35_rk0sb")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_v7tow"]
+script = ExtResource("49_taba0")
+goods = ExtResource("37_texgd")
+price = 8
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_os00q"]
+script = ExtResource("49_taba0")
+goods = ExtResource("38_6g1dx")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_sgkcc"]
+script = ExtResource("49_taba0")
+goods = ExtResource("40_ulwdf")
+price = 5
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_3cqth"]
+script = ExtResource("49_taba0")
+goods = ExtResource("41_rlm1j")
+price = 7
+each_morning = 2
+
+[sub_resource type="Resource" id="Resource_r0xu4"]
+script = ExtResource("45_uku4u")
+building = ExtResource("57_adfm2")
+view = ExtResource("59_b64vn")
+opens_on_day = 2
+display_name = "The smith"
+keeper = ExtResource("58_k6y57")
+greeting = "If a customer comes without one, I have it."
+stock = Array[ExtResource("49_taba0")]([SubResource("Resource_rwqpx"), SubResource("Resource_v7tow"), SubResource("Resource_os00q"), SubResource("Resource_sgkcc"), SubResource("Resource_3cqth")])
+id = &"smith"
+position = Vector2(1165, 220)
+
+[sub_resource type="Resource" id="Resource_5bl4r"]
+script = ExtResource("49_taba0")
+goods = ExtResource("62_blwkj")
+price = 5
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_vhk8n"]
+script = ExtResource("49_taba0")
+goods = ExtResource("63_5ab87")
+price = 5
+each_morning = 6
+
+[sub_resource type="Resource" id="Resource_oi0cw"]
+script = ExtResource("49_taba0")
+goods = ExtResource("64_n2psq")
+price = 7
+each_morning = 4
+
+[sub_resource type="Resource" id="Resource_y6j17"]
+script = ExtResource("49_taba0")
+goods = ExtResource("65_50rfj")
+price = 5
+each_morning = 4
+
+[sub_resource type="Resource" id="Resource_13a0w"]
+script = ExtResource("45_uku4u")
+building = ExtResource("60_um832")
+view = ExtResource("66_dwtx0")
+display_name = "The peddler"
+keeper = ExtResource("61_u723m")
+greeting = "Have a look. New things every evening."
+stock = Array[ExtResource("49_taba0")]([SubResource("Resource_5bl4r"), SubResource("Resource_vhk8n"), SubResource("Resource_oi0cw"), SubResource("Resource_y6j17")])
+id = &"peddler"
+position = Vector2(934, 578)
+
+[sub_resource type="Resource" id="Resource_36sdl"]
+script = ExtResource("49_taba0")
+goods = ExtResource("62_blwkj")
+price = 3
+each_morning = 12
+
+[sub_resource type="Resource" id="Resource_0ka03"]
+script = ExtResource("49_taba0")
+goods = ExtResource("63_5ab87")
+price = 3
+each_morning = 12
+
+[sub_resource type="Resource" id="Resource_kxky6"]
+script = ExtResource("49_taba0")
+goods = ExtResource("64_n2psq")
+price = 4
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_ibcqx"]
+script = ExtResource("49_taba0")
+goods = ExtResource("65_50rfj")
+price = 3
+each_morning = 10
+
+[sub_resource type="Resource" id="Resource_10rub"]
+script = ExtResource("45_uku4u")
+building = ExtResource("67_nl2rs")
+view = ExtResource("69_cvsb6")
+opens_on_day = 4
+every_days = 7
+display_name = "The travelling merchant"
+keeper = ExtResource("68_xhc7w")
+greeting = "I am here tonight, and again in a week."
+stock = Array[ExtResource("49_taba0")]([SubResource("Resource_36sdl"), SubResource("Resource_0ka03"), SubResource("Resource_kxky6"), SubResource("Resource_ibcqx")])
+id = &"merchant"
+position = Vector2(1461, 657)
+
+[sub_resource type="Resource" id="Resource_1j08q"]
+script = ExtResource("71_u7bk8")
+weapon_enchantments = Array[ExtResource("13_6gjlv")]([ExtResource("15_fhkdr")])
+text = "Weapons, and Flaming Blade on anything, are for the garrison only."
+fine = 40
+
+[resource]
+script = ExtResource("72_ylgy1")
+days = Array[ExtResource("1_7qlrm")]([SubResource("Resource_pxm3o"), SubResource("Resource_6xdvc"), SubResource("Resource_y5htx"), SubResource("Resource_q0qwv"), SubResource("Resource_i6vgl")])
+rules = Array[ExtResource("70_0q4d1")]([SubResource("Resource_1j08q")])
+items = Array[ExtResource("30_2rplu")]([ExtResource("31_53n0n"), ExtResource("32_fi28v"), ExtResource("33_e3tny"), ExtResource("34_s8lqp"), ExtResource("35_rk0sb"), ExtResource("36_o5bv3"), ExtResource("37_texgd"), ExtResource("38_6g1dx"), ExtResource("39_pil1e"), ExtResource("40_ulwdf"), ExtResource("41_rlm1j"), ExtResource("42_yrcem")])
+weapon_enchantments = Array[ExtResource("13_6gjlv")]([ExtResource("15_fhkdr")])
+other_enchantments = Array[ExtResource("13_6gjlv")]([ExtResource("14_bh7yx"), ExtResource("16_2uw6d"), ExtResource("17_b56ld")])
+needs_essence = Dictionary[ExtResource("13_6gjlv"), ExtResource("43_0gfy4")]({
+ExtResource("17_b56ld"): ExtResource("44_jiyxx")
+})
+fees = Dictionary[ExtResource("13_6gjlv"), int]({
+ExtResource("14_bh7yx"): 16,
+ExtResource("15_fhkdr"): 20,
+ExtResource("16_2uw6d"): 26,
+ExtResource("17_b56ld"): 40
+})
+villager_bodies = Array[ExtResource("18_vsexm")]([ExtResource("75_nlkeq"), ExtResource("76_mhfv3"), ExtResource("77_s62yj"), ExtResource("78_yiwxl"), ExtResource("79_kuxxg"), ExtResource("80_4coea"), ExtResource("81_5gv4o"), ExtResource("82_y7ugl")])
+villager_heads = Array[ExtResource("18_vsexm")]([ExtResource("83_h5asr"), ExtResource("84_sl2ke"), ExtResource("85_nd6ix"), ExtResource("86_tw3ij"), ExtResource("87_cntbi"), ExtResource("88_pa3p6"), ExtResource("89_ucstp"), ExtResource("90_8fk3o"), ExtResource("91_stuvf")])
+garrison_bodies = Array[ExtResource("18_vsexm")]([ExtResource("19_k0el1"), ExtResource("20_atq53"), ExtResource("21_gp1gv"), ExtResource("22_4wiqh")])
+garrison_heads = Array[ExtResource("18_vsexm")]([ExtResource("23_254h0"), ExtResource("24_b7lna"), ExtResource("25_iwlyf"), ExtResource("26_c24i5")])
+names = PackedStringArray("Alma", "Bert", "Cora", "Dell", "Edda", "Finn", "Greta", "Hob", "Ida", "Jon", "Kit", "Lena", "Milo", "Nell", "Otto", "Pia", "Rudd", "Sam", "Tess", "Wim")
+taken_words = PackedStringArray("I’ll be back for it.", "Good. I’ll come by later.")
+refused_words = PackedStringArray("Oh. Never mind, then.", "Hm. If you say so.")
+collecting_words = PackedStringArray("Is it ready?", "I’m here for my order.")
+thanks_words = PackedStringArray("Thank you!", "Just what I wanted.")
+places = Array[ExtResource("45_uku4u")]([SubResource("Resource_6x532"), SubResource("Resource_6rlmd"), SubResource("Resource_5dwvh"), SubResource("Resource_r0xu4"), SubResource("Resource_13a0w"), SubResource("Resource_10rub")])
+start_shapes = Array[ExtResource("13_6gjlv")]([ExtResource("14_bh7yx"), ExtResource("15_fhkdr")])
+start_reagents = Dictionary[ExtResource("27_1ivcg"), int]({
+ExtResource("28_m0ga0"): 6,
+ExtResource("29_6rgh0"): 5,
+ExtResource("73_38coo"): 1,
+ExtResource("74_kmqpc"): 2
+})
+handout = Dictionary[ExtResource("27_1ivcg"), int]({
+ExtResource("28_m0ga0"): 3,
+ExtResource("29_6rgh0"): 2
+})

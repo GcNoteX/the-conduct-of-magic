@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="PersonPart" format=3]
+
+[ext_resource type="Texture2D" path="res://village/art/body_marta_0_0.webp" id="1_t7pve"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_0_1.webp" id="2_j0m8r"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_1_0.webp" id="3_5d8xw"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_1_1.webp" id="4_u1mek"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_2_0.webp" id="5_23elb"]
+[ext_resource type="Texture2D" path="res://village/art/body_marta_2_1.webp" id="6_e016p"]
+[ext_resource type="Script" path="res://village/rules/person_part.gd" id="7_niguh"]
+
+[resource]
+script = ExtResource("7_niguh")
+drawings = Array[Texture2D]([ExtResource("1_t7pve"), ExtResource("2_j0m8r"), ExtResource("3_5d8xw"), ExtResource("4_u1mek"), ExtResource("5_23elb"), ExtResource("6_e016p")])
+colours = 2
+skins = PackedInt32Array(0, 1, 2)
+offset = Vector2(-239, -220)
+neck = 194.36

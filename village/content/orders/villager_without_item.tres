@@ -1,0 +1,9 @@
+[gd_resource type="Resource" script_class="OrderKind" format=3]
+
+[ext_resource type="Script" path="res://village/rules/order_kind.gd" id="1_dbihk"]
+
+[resource]
+script = ExtResource("1_dbihk")
+id = &"villager_without_item"
+brings_item = false
+words = PackedStringArray("I don’t have one, but I’d like {item} with {enchantment}.", "Do you have {item}? I want {enchantment} on it.")

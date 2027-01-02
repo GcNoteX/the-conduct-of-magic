@@ -5,6 +5,7 @@ extends Control
 ## through the title pictures.
 
 const PRACTICE_SCENE := "res://enchanting/practice/enchanting_practice.tscn"
+const VILLAGE_SCENE := "res://village/village.tscn"
 const TOWN_SCENE := "res://town/town.tscn"
 const PICTURES: Dictionary[InterfacePreferences.Title, TitlePicture] = {
 	InterfacePreferences.Title.STALL: preload("res://art/title/pictures/stall.tres"),
@@ -82,6 +83,7 @@ func _build_ui() -> void:
 	_save_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_menu.add_child(_save_label)
 	_button(_menu, "New game", _on_new_game)
+	_button(_menu, "The village", get_tree().change_scene_to_file.bind(VILLAGE_SCENE))
 	_button(_menu, "Town map prototype", get_tree().change_scene_to_file.bind(TOWN_SCENE))
 	_button(_menu, "Your town runs", func() -> void: add_child(RunsMenu.new(TownSlots.new())))
 	_button(_menu, "Enchanting practice", get_tree().change_scene_to_file.bind(PRACTICE_SCENE))

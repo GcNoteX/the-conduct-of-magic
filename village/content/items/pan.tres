@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="GoodsDefinition" format=3]
+
+[ext_resource type="Resource" path="res://enchanting/content/essences/iron.tres" id="1_0j3jn"]
+[ext_resource type="Texture2D" path="res://village/art/item_pan.webp" id="2_ipbuv"]
+[ext_resource type="Script" path="res://town/rules/goods_definition.gd" id="3_y7i3i"]
+
+[resource]
+script = ExtResource("3_y7i3i")
+id = &"pan"
+display_name = "Frying pan"
+icon = ExtResource("2_ipbuv")
+worth = 5
+essence = ExtResource("1_0j3jn")
