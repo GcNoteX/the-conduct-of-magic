@@ -2,9 +2,7 @@
 
 A shop-management, inspection and crafting game about running an enchanter's shop, made in Godot. Serve customers and inspect their goods by day, then enchant items by night.
 
-Game design: [docs/design/game-design.md](docs/design/game-design.md)
-
-Story: [docs/story/story-bible.md](docs/story/story-bible.md)
+Design and project documents live in Linear, in the [The Conduct of Magic](https://linear.app/gavin-chandra/project/the-conduct-of-magic-9cc064a66c11) project: the [Game Design Document](https://linear.app/gavin-chandra/document/game-design-document-aabbcebb86ad), the [Story Bible](https://linear.app/gavin-chandra/document/story-bible-0160b6af80ad), planning sheets, test reports and reviews.
 
 ## Running the inscribing prototype
 Open the project in Godot 4.7 and run it (F5). The main scene is the inscribing table (`inscribing/inscribing_table.tscn`), set up with the demo player in `inscribing/demo/demo_setup.tres`: three swords of different sizes (a dagger, a short sword and a long sword) and a pre-carved long sword. Bastion, in the enchantment list, is an example of a big node with two ports, not a real enchantment.
@@ -20,7 +18,7 @@ Open the project in Godot 4.7 and run it (F5). The main scene is the inscribing 
 Tests: `godot --headless --path . res://tests/test_inscription_board.tscn`, `res://tests/test_disenchant_board.tscn`, `res://tests/test_item_overview.tscn`, `res://tests/test_scene_bake.tscn` and `res://tests/test_solvability_checker.tscn` (each exits 1 on failure).
 Solvability check (dev tool): in `inscribing/inscribing_table.tscn`, select the `SolvabilityCheck` node and tick **Enabled**. Run the game (F5) and the Output panel shows, for each carved item (again whenever you pick one), whether it can be disenchanted with your materials (for all its carvings together and for each alone), what to dissolve and the steps in order, numbered as they'll appear in the plan list, like "4. Cut Kindle A – M2". Nodes go by the labels drawn on the board in Disenchant mode: **M4** is magic node 4, **Keen B** is Keen's second node (letters follow the enchantment's own node order). The report also lists what each enchantment node holds, like "Keen B (Blue stone)".
 Headless: `godot --headless --path . res://tools/solvability_checker.tscn` prints the same report for the demo items; its test is `res://tests/test_solvability_checker.tscn`.
-Building content in the editor: [build a map](docs/guides/build-a-map.md) (cell and magic node layers, and a tutorial for making your own magic node, with the Ember Well on the short sword as the example), [build an enchantment](docs/guides/build-an-enchantment.md) (big nodes with ports, more than one line between two nodes, and art; Bastion is the example).
+Building content in the editor: the [Guides](https://linear.app/gavin-chandra/document/guides-78b93d5ad27c) in Linear, "Build an item map" (cell and magic node layers, and a tutorial for making your own magic node, with the Ember Well on the short sword as the example) and "Build an enchantment" (big nodes with ports, more than one line between two nodes, and art; Bastion is the example).
 Placeholder art (drawn by Claude, to be replaced) is in `art/placeholder/`; `python3 tools/placeholder_art/make_placeholder_art.py` redraws it.
 The table's board is drawn with that art through `art/placeholder/board_skin.tres` (one texture per kind of board element, sheet 0006); untick **Use art** on the `InscribingTable` root node to see the flat drawing instead.
 
