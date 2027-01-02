@@ -1,0 +1,40 @@
+[gd_resource type="Resource" script_class="TitlePicture" format=3]
+
+[ext_resource type="Texture2D" path="res://art/title/pictures/road_sky.webp" id="1_sky"]
+[ext_resource type="Script" path="res://menus/title/title_layer.gd" id="2_layer"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/road_clouds.webp" id="3_clouds"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/road_front.webp" id="4_front"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/road_magic.webp" id="5_magic"]
+[ext_resource type="Texture2D" path="res://art/title/pictures/road_glow.webp" id="6_glow"]
+[ext_resource type="Script" path="res://menus/title/title_picture.gd" id="7_picture"]
+[ext_resource type="Theme" path="res://art/title/boards/boards.tres" id="8_boards"]
+
+[sub_resource type="Resource" id="Resource_clouds"]
+script = ExtResource("2_layer")
+texture = ExtResource("3_clouds")
+position = Vector2(236, 167)
+motion = 3
+
+[sub_resource type="Resource" id="Resource_front"]
+script = ExtResource("2_layer")
+texture = ExtResource("4_front")
+position = Vector2(0, 27)
+
+[sub_resource type="Resource" id="Resource_magic"]
+script = ExtResource("2_layer")
+texture = ExtResource("5_magic")
+position = Vector2(1159, 247)
+motion = 2
+
+[sub_resource type="Resource" id="Resource_glow"]
+script = ExtResource("2_layer")
+texture = ExtResource("6_glow")
+position = Vector2(853, 217)
+motion = 1
+
+[resource]
+script = ExtResource("7_picture")
+back = ExtResource("1_sky")
+layers = Array[ExtResource("2_layer")]([SubResource("Resource_clouds"), SubResource("Resource_front"), SubResource("Resource_magic"), SubResource("Resource_glow")])
+menu_area = Rect2(148, 440, 370, 480)
+menu_theme = ExtResource("8_boards")

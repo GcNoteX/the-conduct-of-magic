@@ -13,7 +13,7 @@ enum Hud { SIDEBAR, BAR, KEEPSAKES }
 ## Ways to talk and offer things at a stall
 enum Stall { CARD, BUBBLE, SHELF }
 ## Pictures for the title screen
-enum Title { STALL, BENCH, TOWN }
+enum Title { STALL, BENCH, TOWN, ROAD }
 enum BagOrder { PACKED, KIND, WORTH }
 enum BagFilter { ALL, PLAIN, ENCHANTED, MATERIALS }
 

@@ -51,6 +51,23 @@ func test_the_menu_stays_on_the_screen_with_the_largest_text() -> void:
 		assert_true(menu.get_rect().encloses(menu._menu.get_rect()), "picture %d" % title)
 
 
+func test_the_menu_takes_on_the_look_of_its_picture() -> void:
+	var menu := _open()
+	Settings.interface.title = InterfacePreferences.Title.ROAD
+	menu._show_picture()
+	var board := MainMenu.PICTURES[InterfacePreferences.Title.ROAD].menu_theme
+	assert_eq(
+		menu._settings_button.get_theme_stylebox(&"normal"),
+		board.get_stylebox(&"normal", &"Button")
+	)
+	Settings.interface.title = InterfacePreferences.Title.TOWN
+	menu._show_picture()
+	assert_ne(
+		menu._settings_button.get_theme_stylebox(&"normal"),
+		board.get_stylebox(&"normal", &"Button")
+	)
+
+
 func test_things_move_but_never_vanish_for_good() -> void:
 	for motion: int in TitleLayer.Motion.size():
 		var most := 0.0

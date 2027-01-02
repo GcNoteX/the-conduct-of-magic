@@ -10,6 +10,7 @@ const PICTURES: Dictionary[InterfacePreferences.Title, TitlePicture] = {
 	InterfacePreferences.Title.STALL: preload("res://art/title/pictures/stall.tres"),
 	InterfacePreferences.Title.BENCH: preload("res://art/title/pictures/bench.tres"),
 	InterfacePreferences.Title.TOWN: preload("res://art/title/pictures/town.tres"),
+	InterfacePreferences.Title.ROAD: preload("res://art/title/pictures/road.tres"),
 }
 const BUTTON_HEIGHT := 50.0
 ## Between the menu and the edge of the screen
@@ -111,6 +112,7 @@ func _button(parent: Control, label: String, action: Callable) -> Button:
 
 func _show_picture() -> void:
 	_backdrop.picture = PICTURES[Settings.interface.title]
+	_menu.theme = _backdrop.picture.menu_theme
 	_lay_out()
 
 

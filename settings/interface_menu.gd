@@ -13,7 +13,9 @@ const HUD_CHOICES: Array[String] = ["Drawer at the side", "Bar along the top", "
 const STALL_CHOICES: Array[String] = [
 	"Sheet and cards", "Speech bubble and bag", "Shelf at the side"
 ]
-const TITLE_CHOICES: Array[String] = ["Your stall at dusk", "Your bench at night", "The town"]
+const TITLE_CHOICES: Array[String] = [
+	"Your stall at dusk", "Your bench at night", "The town", "On the road"
+]
 const ARROW_CHOICES: Array[String] = ["Move the map", "Walk"]
 const SWITCHES: Dictionary[StringName, String] = {
 	&"hurries": "Hurry when walking",
