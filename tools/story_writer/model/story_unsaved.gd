@@ -27,7 +27,7 @@ static func keep(document: StoryDocument) -> void:
 	for thing in document.dirty_files():
 		var entry := _written(thing, true) as Dictionary
 		entry["path"] = thing.resource_path
-		entry["before"] = document.text_on_disk(thing.resource_path).md5_text()
+		entry["before"] = document.text_on_disk(thing.resource_path)
 		things.append(entry)
 	DirAccess.make_dir_recursive_absolute(FOLDER)
 	# Written next to the old one first, so that stopping half-way never spoils it
@@ -67,7 +67,11 @@ static func bring_back(document: StoryDocument) -> String:
 	for deleted: String in kept.deleted:
 		_take_out(document, here.get(deleted))
 	document.end()
-	return _told(document, kept.things) if document.is_dirty() else ""
+	if not document.is_dirty():
+		# Saved some other way by now. Kept any longer, it would come back over newer words.
+		forget(document.files.folder)
+		return ""
+	return _told(document, kept.things)
 
 
 static func _told(document: StoryDocument, entries: Array) -> String:
@@ -78,7 +82,7 @@ static func _told(document: StoryDocument, entries: Array) -> String:
 		if not name.is_empty():
 			names.append(name)
 	for entry: Dictionary in entries:
-		if document.text_on_disk(entry.path).md5_text() != entry.before:
+		if document.text_on_disk(entry.path) != entry.before:
 			changed.append(String(entry.path).get_file())
 	var out := BROUGHT_BACK % (", ".join(names) if not names.is_empty() else "the map")
 	return out + (LOOK_FIRST % ", ".join(changed) if not changed.is_empty() else "")
@@ -123,8 +127,22 @@ static func _fill(
 			continue
 		var now: Variant = thing.get(property)
 		var value: Variant = _read(entry.says[property], now, here)
+		if value is Array and now is Array:
+			_add_from_elsewhere(value, now, entry.before)
 		if StorySnapshot.text_of_value(value) != StorySnapshot.text_of_value(now):
 			document.set_value(thing, property, value)
+
+
+## Keeps what something else, such as git, has put in a list since: the file didn't name it before
+static func _add_from_elsewhere(list: Array, now: Array, before: String) -> void:
+	for item: Variant in now:
+		if item is not Resource or item in list:
+			continue
+		var name: String = item.resource_scene_unique_id
+		if not item.is_built_in():
+			name = item.resource_path
+		if not '"%s"' % name in before:
+			list.append(item)
 
 
 ## Anything as plain values. Resources, lists and dictionaries become dictionaries that say so.

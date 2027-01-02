@@ -9,7 +9,7 @@ static func open(
 	desk: StoryDesk, title: String, text: String, words: String, action: Callable
 ) -> void:
 	var out := _sheet(title, text)
-	var line := StoryLineView.add_line(out, desk.document)
+	var line := StoryLineView.add_line(out, null)
 	line.text = words
 	line.select_all()
 	var accept := func(written: String) -> void:

@@ -19,10 +19,12 @@ var _form: VBoxContainer
 var _title: Label
 ## What is wrong with where it is
 var _where: Label
+## The marks there were when the map was last brought up to date
+var _known_marks: Array[StringName] = []
 
 
 func open(thing: Resource, inner: Resource = null, property: StringName = &"") -> void:
-	if thing is TownDefinition:
+	if thing is TownDefinition or thing is MapTerrain:
 		thing = null
 	# The map stays put while only a field of the open thing is looked for
 	var is_moving := thing != shown or property == &""
@@ -85,8 +87,10 @@ func _sign() -> Array:
 	# What a place sells is laid out to fit the size of the words
 	var scale_now := StoryLook.scale_of(self)
 	var place := shown as PlaceDefinition
+	if shown == null:
+		return [scale_now, _places_and_stalls().map(StoryWorld.title_of), _comes_and_goes()]
 	if place == null:
-		return [scale_now, shown] if shown != null else [scale_now] + desk.world().spots()
+		return [scale_now, shown]
 	return [scale_now, place, place.house_price > 0] + place.stock + place.lessons
 
 
@@ -149,6 +153,7 @@ func _show_hint() -> void:
 func _fill_marks() -> void:
 	CandlelitStyles.clear(_marks)
 	var marks := StoryMarks.all(desk.world())
+	_follow_marks(marks)
 	for mark in marks:
 		var is_on := mark in board.finished
 		var text := ("✓ " if is_on else "") + StoryMarks.words_of(mark)
@@ -157,6 +162,19 @@ func _fill_marks() -> void:
 		chip.set_pressed_no_signal(is_on)
 	if marks.is_empty():
 		StoryLook.label(_marks, "Nothing gets done for good yet.", CandlelitStyles.SOFT_LABEL)
+
+
+## Keeps the map as it's shown when a mark gets another name, and forgets marks that are gone
+func _follow_marks(marks: Array[StringName]) -> void:
+	if marks.size() == _known_marks.size():
+		for i in marks.size():
+			var at := board.finished.find(_known_marks[i])
+			if at >= 0 and _known_marks[i] not in marks:
+				board.finished[at] = marks[i]
+	board.finished.assign(
+		board.finished.filter(func(mark: StringName) -> bool: return mark in marks)
+	)
+	_known_marks = marks
 
 
 func _rebuild() -> void:
@@ -244,16 +262,29 @@ func _show_who_comes(stall: StallSpot) -> void:
 
 ## With nothing picked: every place, and what isn't always there, which is easy to miss on the map
 func _list_everything() -> void:
-	var town := desk.world().town
 	StoryLook.label(_form, "Places and stalls", CandlelitStyles.INK_LABEL)
 	var row := HFlowContainer.new()
 	_form.add_child(row)
-	var spots: Array[MapSpot] = []
-	spots.append_array(town.places)
-	spots.append_array(town.stalls)
-	for spot in spots:
+	for spot in _places_and_stalls():
 		StoryLook.button(row, StoryWorld.title_of(spot), open.bind(spot), StoryLook.CHIP_BUTTON)
 	StoryLook.label(_form, "Things that come and go", CandlelitStyles.INK_LABEL)
+	for line: Array in _comes_and_goes():
+		var button := StoryLook.button(_form, line[1], open.bind(line[0]))
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+
+
+func _places_and_stalls() -> Array[MapSpot]:
+	var out: Array[MapSpot] = []
+	out.append_array(desk.world().town.places)
+	out.append_array(desk.world().town.stalls)
+	return out
+
+
+## Everything that waits for a mark, as [the thing, when it's there in words]
+func _comes_and_goes() -> Array[Array]:
+	var out: Array[Array] = []
+	var town := desk.world().town
 	var things: Array[Resource] = []
 	things.append_array(town.patches)
 	things.append_array(town.terrain.areas)
@@ -265,12 +296,9 @@ func _list_everything() -> void:
 			if mark is StringName and mark != &"":
 				var words := "gone after “%s”" if property == &"until_finished" else "from “%s” on"
 				waits.append(words % StoryMarks.words_of(mark))
-		if waits.is_empty():
-			continue
-		var text := "%s: %s" % [StoryWorld.title_of(thing), " and ".join(waits)]
-		var line := StoryLook.button(_form, text, open.bind(thing))
-		line.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if not waits.is_empty():
+			out.append([thing, "%s: %s" % [StoryWorld.title_of(thing), " and ".join(waits)]])
+	return out
 
 
 func _kind_of(thing: Resource) -> String:

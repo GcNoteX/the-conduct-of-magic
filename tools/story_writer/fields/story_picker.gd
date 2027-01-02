@@ -104,7 +104,7 @@ static func _texture_of(thing: Resource) -> Texture2D:
 
 
 func _add_search(row: Node) -> void:
-	_search = StoryLineView.add_line(row, _desk.document)
+	_search = StoryLineView.add_line(row, null)
 	_search.placeholder_text = (
 		"Find…" if new_label.is_empty() else "Write a name, or find one below…"
 	)
