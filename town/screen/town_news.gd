@@ -28,6 +28,11 @@ func tell(text: String) -> void:
 	_place()
 
 
+## Takes the news away, as it is about something else
+func hush() -> void:
+	_toast.hush()
+
+
 ## Takes the room around it that is in use: left, top, right and bottom. With a panel in the
 ## middle the news goes above it, as the buttons of a panel are at its bottom.
 func lay_out(used: Vector4, is_at_top: bool) -> void:

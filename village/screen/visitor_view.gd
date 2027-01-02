@@ -1,12 +1,11 @@
 class_name VisitorView
 extends Control
 
-## Somebody behind a counter: a visitor put together from a body and a head, or one of the
-## village's own people in one piece. They breathe, move their head as they speak, and come and go.
-## Its own position is the middle of the counter's edge.
+## Somebody: a visitor put together from a body and a head, or one of the village's own people in
+## one piece. They breathe, move their head as they speak, and hop along when they walk. Its own
+## position is the ground between their feet.
 
 const COME_SECONDS := 0.45
-const LEAVE_SECONDS := 0.4
 const HIDDEN := Vector2(-170, 60)
 const BREATH_SECONDS := 3.4
 const BREATH := 0.008
@@ -14,6 +13,15 @@ const SWAY := 0.018
 const TALK_SECONDS := 0.9
 const TALK_SPEED := 17.0
 const TALK_TILT := 0.05
+const HOP_SPEED := 11.0
+const HOP := 16.0
+const HOP_TILT := 0.035
+
+var is_walking := false
+var faces_left := false:
+	set(value):
+		faces_left = value
+		_figure.scale.x = -1.0 if value else 1.0
 
 var _figure := Control.new()
 var _body := TextureRect.new()
@@ -45,6 +53,12 @@ func _process(delta: float) -> void:
 	if _talk_left > 0.0:
 		_talk_left -= delta
 		_neck.rotation += sin(_time * TALK_SPEED) * TALK_TILT * _talk_left / TALK_SECONDS
+	if is_walking:
+		_figure.position.y = -absf(sin(_time * HOP_SPEED)) * HOP
+		_figure.rotation = sin(_time * HOP_SPEED) * HOP_TILT
+	elif _figure.rotation != 0.0:
+		_figure.position.y = 0.0
+		_figure.rotation = 0.0
 
 
 func show_look(look: VisitorLook) -> void:
@@ -60,13 +74,26 @@ func show_person(person: PersonDefinition) -> void:
 	_head.hide()
 
 
+## How tall they are, from the ground to the top of their head
+func height() -> float:
+	if _head.visible:
+		return -_neck.position.y - _head.position.y
+	return -_body.position.y
+
+
+func width() -> float:
+	return _body.size.x
+
+
 func talk() -> void:
 	_talk_left = TALK_SECONDS
 
 
 func come() -> void:
 	show()
-	_start_moving()
+	if _moving != null:
+		_moving.kill()
+	_moving = create_tween()
 	_figure.position = HIDDEN
 	_figure.modulate.a = 0.0
 	_moving.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -75,23 +102,9 @@ func come() -> void:
 	talk()
 
 
-func leave() -> void:
-	_start_moving()
-	_moving.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	_moving.tween_property(_figure, ^"position", HIDDEN, LEAVE_SECONDS)
-	_moving.parallel().tween_property(_figure, ^"modulate:a", 0.0, LEAVE_SECONDS)
-	_moving.tween_callback(hide)
-
-
 func _place(part: TextureRect, texture: Texture2D, offset: Vector2) -> void:
 	part.texture = texture
 	part.size = texture.get_size()
 	part.position = offset
 	# Grows from where it meets what is below it
 	part.pivot_offset = -offset
-
-
-func _start_moving() -> void:
-	if _moving != null:
-		_moving.kill()
-	_moving = create_tween()

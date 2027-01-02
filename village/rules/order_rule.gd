@@ -2,11 +2,10 @@
 @abstract class_name OrderRule
 extends Resource
 
-## Something the shop isn't allowed to do. The player checks each order against the rules, and
-## hears about a mistake when the shop closes.
+## Something the shop isn't allowed to do. The player checks what everybody asks for against the
+## rules, and hears about a mistake when the shop closes. The player reads them in the rulebook (see
+## VillageDefinition.rulebook_pages).
 
-## The rule as it is written on the board in the shop
-@export_multiline var text: String = ""
 ## What breaking it costs
 @export var fine: int = 20
 

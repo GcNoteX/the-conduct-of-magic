@@ -5,8 +5,12 @@ extends PlaceDefinition
 ## Somewhere in the village the player can go once the shop is closed. What it offers is whatever
 ## is filled in.
 
-## The building on the picture of the village; `position` is where its top left corner goes
+## The building on the map, and where its top left corner goes. `position` is where the player
+## stands to go in.
 @export var building: Texture2D
+@export var building_position: Vector2 = Vector2.ZERO
+## Where whoever runs it stands on the map
+@export var keeper_position: Vector2 = Vector2.ZERO
 ## The view behind whoever is there
 @export var view: Texture2D
 ## The first evening it is open

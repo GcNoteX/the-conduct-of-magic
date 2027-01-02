@@ -1,83 +1,70 @@
 class_name PlaceStage
-extends VillageStage
+extends TableStage
 
-## Somewhere in the village, up close: whoever is there stands behind a counter with what they
-## have to sell or teach laid out on it. Picking something buys it.
+## Somewhere in the village: whoever is there, and what they have to sell or teach laid out on a
+## mat. Picking something buys it.
 
-signal left
-
-const COUNTER_EDGE := 776.0
-const KEEPER_AT := Vector2(560, COUNTER_EDGE)
-const BUBBLE_AT := Vector2(1130, 400)
-const SIGN_AT := Vector2(150, 1040)
-const PURSE_AT := Vector2(1790, 1050)
-const GOODS_MIDDLE := Vector2(970, 985)
-const GOODS_STEP := 230.0
-const GOODS_HEIGHT := 150.0
-const NOTE_OFFSET := 32.0
-const OUTLINE := 12
+const MAT_AT := Vector2(1310, 500)
+const MAT_SCALE := 1.42
+const GOODS_MIDDLE := Vector2(1310, 470)
+const GOODS_STEP := Vector2(250, 290)
+const GOODS_IN_A_ROW := 4
+const GOODS_SIZE := 170.0
+const PRICE_DROP := 26.0
 const PRICE_SIZE := 28
+const BACK_AT := Vector2(1715, 980)
+const PURSE_HERE := Vector2(840, 1060)
 
 var place: VillagePlace
 
-var _art: ShopArt
-var _view: TextureRect
-var _keeper := VisitorView.new()
-var _bubble: TextureRect
-var _speech: Label
-var _gold: Label
-var _goods := Control.new()
 
-
-func _init(art: ShopArt) -> void:
-	super()
-	_art = art
-	_view = add_picture(null)
-	_keeper.position = KEEPER_AT
-	add_child(_keeper)
-	add_picture(art.counter, Vector2(0, PAINTED.y - art.counter.get_height()))
-	_bubble = add_picture(art.bubble, BUBBLE_AT - art.bubble.get_size() * Vector2(0.5, 1.0))
-	_speech = write_on(_bubble, "", Rect2(34, 22, art.bubble.get_width() - 68, 206), 29)
-	var back := add_thing(art.sign_closed, SIGN_AT)
-	back.hint = "Back to the village"
-	back.picked.connect(left.emit)
-	write_on(back, "Back", Rect2(10, 62, 198, 96), 40, Color.WHITE)
-	var purse := add_thing(art.purse, PURSE_AT)
-	purse.hint = "What you have"
-	_gold = write_on(purse, "", Rect2(30, 66, 110, 70), 36, CandlelitStyles.BRIGHT_GOLD)
-	_goods.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(_goods)
+func _init(new_art: ShopArt) -> void:
+	super(new_art)
+	add_purse(art, PURSE_HERE)
 
 
 func open(new_session: VillageSession, new_place: VillagePlace) -> void:
 	show_session(new_session)
 	place = new_place
 	_view.texture = place.view
-	_keeper.show_person(place.keeper)
-	_keeper.come()
+	_person.show_person(place.keeper)
+	_fit_person()
+	_person.come()
 	_say(place.greeting)
 	refresh()
 
 
 func refresh() -> void:
+	super()
+	CandlelitStyles.clear(_table)
 	if place == null:
 		return
-	_gold.text = CandlelitStyles.number(session.run.gold)
-	CandlelitStyles.clear(_goods)
+	var back := _add_plaque(art.plaque_later, BACK_AT, "Goodbye")
+	back.hint = "Back to the village"
+	back.picked.connect(left.emit)
 	var count := place.stock.size() + place.lessons.size()
-	var at := GOODS_MIDDLE - Vector2(GOODS_STEP * (count - 1) / 2.0, 0.0)
+	if count == 0:
+		return
+	_lay(art.mat, MAT_AT, MAT_SCALE)
 	for i in place.stock.size():
-		_add_goods(i, at)
-		at.x += GOODS_STEP
-	for lesson in place.lessons:
-		_add_lesson(lesson, at)
-		at.x += GOODS_STEP
+		_add_goods(i, _spot(i, count))
+	for i in place.lessons.size():
+		_add_lesson(place.lessons[i], _spot(place.stock.size() + i, count))
+
+
+## Where the next thing goes: in rows, with every row in the middle
+static func _spot(index: int, count: int) -> Vector2:
+	var rows := ceili(count / float(GOODS_IN_A_ROW))
+	var row := index / GOODS_IN_A_ROW
+	var in_row := mini(GOODS_IN_A_ROW, count - row * GOODS_IN_A_ROW)
+	var from_middle := Vector2(index % GOODS_IN_A_ROW - (in_row - 1) / 2.0, row - (rows - 1) / 2.0)
+	return GOODS_MIDDLE + GOODS_STEP * from_middle
 
 
 func _add_goods(index: int, at: Vector2) -> void:
 	var line := place.stock[index]
 	var left_over := session.stock_left(place, index)
-	var thing := _lay_out(line.goods.icon, at)
+	var thing := _lay_goods(line.goods.icon, at)
 	var have := (
 		session.bench.reagent_count(line.goods.reagent)
 		if line.goods.reagent != null
@@ -90,7 +77,7 @@ func _add_goods(index: int, at: Vector2) -> void:
 
 
 func _add_lesson(lesson: LessonDefinition, at: Vector2) -> void:
-	var thing := _lay_out(_art.book, at)
+	var thing := _lay_goods(art.book, at)
 	var knows := session.knows(lesson.shape)
 	thing.hint = "%s. %s." % [lesson.shape.display_name, lesson.shape.summary]
 	thing.set_dark(knows or session.run.gold < lesson.price)
@@ -115,25 +102,16 @@ func _on_lesson_picked(lesson: LessonDefinition) -> void:
 
 func _refuse() -> void:
 	SoundPlayer.play(Sounds.OFFER_WRONG)
-	_keeper.talk()
+	_person.talk()
 
 
-func _say(text: String) -> void:
-	_speech.text = CandlelitStyles.spoken(text)
-	_keeper.talk()
-
-
-func _lay_out(texture: Texture2D, at: Vector2) -> VillageThing:
-	var out := VillageThing.new()
-	out.show_texture(texture, minf(1.0, GOODS_HEIGHT / texture.get_height()))
-	out.stand_at(at)
-	_goods.add_child(out)
-	return out
+func _lay_goods(texture: Texture2D, at: Vector2) -> VillageThing:
+	return _lay(texture, at, GOODS_SIZE / maxf(texture.get_width(), texture.get_height()))
 
 
 func _write_price(thing: VillageThing, text: String) -> void:
-	var label := thing.add_note(
-		text, Vector2(thing.size.x / 2.0, thing.size.y + NOTE_OFFSET), PRICE_SIZE
+	var label := thing.add_note(text, Vector2.ZERO, PRICE_SIZE)
+	label.position = Vector2(
+		(thing.size.x - label.size.x) / 2.0, (thing.size.y + GOODS_SIZE) / 2.0 + PRICE_DROP / 2.0
 	)
-	label.add_theme_constant_override(&"outline_size", OUTLINE)
-	label.add_theme_color_override(&"font_outline_color", CandlelitStyles.INK)
+	outline(label)

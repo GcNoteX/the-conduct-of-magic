@@ -2,7 +2,7 @@ class_name VillageWorkbench
 extends RefCounted
 
 ## The workbench of the uncle's shop: what is in the jars and on the shelf, the work that is half
-## done, and putting an enchantment on what somebody ordered
+## done, and putting an enchantment on what somebody brought
 
 signal changed
 
@@ -16,7 +16,7 @@ func _init(new_village: VillageDefinition, new_run: VillageRun) -> void:
 	run = new_run
 
 
-## Whether there is something to enchant for this order
+## Whether there is something to enchant for them
 func has_item_for(order: ShopOrder) -> bool:
 	return order.brings_item or item_count(order.goods) > 0
 
@@ -46,7 +46,11 @@ func board_for(order: ShopOrder) -> EnchantingBoard:
 		_boards[order] = board
 		if order.draft != null:
 			order.draft.lay_on(board)
-		board.changed.connect(func() -> void: order.draft = EnchantingDraft.of(board))
+		# Weak, or the board would keep itself in memory for good
+		var watched: WeakRef = weakref(board)
+		board.changed.connect(
+			func() -> void: order.draft = EnchantingDraft.of(watched.get_ref() as EnchantingBoard)
+		)
 	var out := _boards[order]
 	# Reagents may have gone into something else since
 	for i in range(out.reagents.size() - 1, -1, -1):
@@ -56,7 +60,7 @@ func board_for(order: ShopOrder) -> EnchantingBoard:
 	return out
 
 
-## Enchants what was ordered, if the design has what was asked for. Returns what is wrong with it,
+## Enchants what somebody brought, if the design has what was asked for. Returns what is wrong,
 ## or nothing if it's done.
 func enchant(order: ShopOrder, design: EnchantingDesign) -> String:
 	if order.shape not in design.shapes():

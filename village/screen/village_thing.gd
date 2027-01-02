@@ -1,13 +1,10 @@
 class_name VillageThing
 extends Control
 
-## Something in a picture that can be picked, picked up, or given something: an order on the cord,
-## a building, a sword on the counter. VillageCursor decides what the player does with it; this
-## only shows it and passes it on.
+## Something in a picture that can be picked: a person, a building, a sword on a table.
+## VillageCursor decides what the player does with it; this only shows it and passes it on.
 
 signal picked
-## Something the player was holding was let go of over this
-signal given(thing: VillageThing)
 
 const HOVER_SCALE := 1.05
 const HOVER_LIGHT := Color(1.16, 1.13, 1.08)
@@ -20,14 +17,8 @@ const SCREEN_EDGE := 8.0
 ## What it is or what picking it does, shown beside it while the mouse is on it
 var hint := ""
 var is_enabled := true
-## Whether it comes along with the mouse, to be given to something else
-var can_be_held := false
-## Only there to be given things. It can't be picked with empty hands.
-var is_target_only := false
 ## Whether the hint goes above it instead of below
 var has_hint_above := true
-## For holding: what it can be given to
-var targets: Array[VillageThing] = []
 
 var _picture: TextureRect
 var _tag: PanelContainer
@@ -53,9 +44,14 @@ func show_texture(texture: Texture2D, by: float = 1.0) -> void:
 	pivot_offset = size / 2.0
 
 
-## Puts the middle of its lower edge here, like something standing on a table
+## Puts the middle of its lower edge here, like something standing on the floor
 func stand_at(point: Vector2) -> void:
 	position = point - Vector2(size.x / 2.0, size.y)
+
+
+## The point it stands on
+func foot() -> Vector2:
+	return position + Vector2(size.x / 2.0, size.y)
 
 
 func set_dark(is_dark: bool) -> void:
@@ -79,7 +75,6 @@ func hover(is_hovered: bool) -> void:
 	if _is_hovered == is_hovered:
 		return
 	_is_hovered = is_hovered
-	z_index = 1 if is_hovered else 0
 	_ease_to(HOVER_SCALE if is_hovered else 1.0, HOVER_LIGHT if is_hovered else Color.WHITE)
 	show_hint(is_hovered)
 

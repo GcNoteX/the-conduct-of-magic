@@ -13,18 +13,26 @@ enum Stage { SHOP, VILLAGE }
 @export var gold: int = 0
 ## How much of each reagent is in the jars, by its id
 @export var reagents: Dictionary[StringName, int] = {}
-## Plain items bought for orders that came without one, by their id
+## Plain items bought for people who come without one, by their id
 @export var items: Dictionary[StringName, int] = {}
 @export var shapes: Array[EnchantmentShape] = []
 @export var designs: Array[EnchantingDesign] = []
-## Everybody still to come in today. The first is at the counter, unless somebody is collecting.
+## Everybody still to come in today
 @export var queue: Array[ShopOrder] = []
-## The orders that were taken and haven't been handed over yet
-@export var orders: Array[ShopOrder] = []
+## Everybody in the shop now
+@export var inside: Array[ShopOrder] = []
 @export var today: DayNotes = DayNotes.new()
 ## How many of each thing places have left tonight, by place id, in the order of their stock
 @export var stock: Dictionary[StringName, PackedInt32Array] = {}
 @export var luck: int = 1
+
+## Whoever the player said yes to, or null
+var job: ShopOrder:
+	get:
+		for visitor in inside:
+			if visitor.is_taken:
+				return visitor
+		return null
 
 
 func summary() -> String:

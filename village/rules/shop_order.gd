@@ -2,7 +2,7 @@
 class_name ShopOrder
 extends Resource
 
-## One visitor and what they want done, from walking in to collecting it
+## One visitor and what they want done, from walking in until they leave
 
 @export var look: VisitorLook
 @export var person_name: String = ""
@@ -14,6 +14,10 @@ extends Resource
 ## Without an item of their own, the shop has to have one
 @export var brings_item: bool = true
 @export var words: String = ""
+## How many more seconds they will wait
+@export var patience: float = 0.0
+## Whether the player said yes and has what they brought
+@export var is_taken: bool = false
 ## How it was enchanted, or null while it still has to be made
 @export var design: EnchantingDesign
 ## What was started on it and put away, or null

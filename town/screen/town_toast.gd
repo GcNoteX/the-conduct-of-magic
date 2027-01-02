@@ -35,3 +35,10 @@ func tell(text: String) -> void:
 	_fading.tween_interval(SECONDS)
 	_fading.tween_property(self, "modulate:a", 0.0, FADE)
 	_fading.tween_callback(hide)
+
+
+## Takes the news away at once
+func hush() -> void:
+	if _fading != null:
+		_fading.kill()
+	hide()

@@ -2,12 +2,21 @@
 class_name VillageDefinition
 extends Resource
 
-## Everything about the village: who comes to the shop and what for, the rules on the board, the
+## Everything about the village: who comes to the shop and what for, the rules in the book, the
 ## places that open later, and what the player starts with
 
 @export_group("The shop")
 @export var days: Array[VillageDayPlan] = []
 @export var rules: Array[OrderRule] = []
+## The two pages of the rulebook, each with its heading on the first line
+@export var rulebook_pages: PackedStringArray = []
+## Where people can walk in the shop
+@export var shop_ground: MapTerrain
+## How many people can be in the shop together
+@export_range(1, 8) var most_inside: int = 4
+## How long somebody waits before they leave. It stands still while the player talks or enchants.
+@export_range(10.0, 600.0) var patience_seconds: float = 120.0
+@export_range(1.0, 60.0) var seconds_between_visitors: float = 9.0
 ## What people bring, or ask the shop for
 @export var items: Array[GoodsDefinition] = []
 ## The enchantments people ask for on weapons
@@ -27,11 +36,14 @@ extends Resource
 @export_group("What visitors say")
 @export var taken_words: PackedStringArray = []
 @export var refused_words: PackedStringArray = []
-@export var collecting_words: PackedStringArray = []
 @export var thanks_words: PackedStringArray = []
+@export var gave_up_words: PackedStringArray = []
 @export_group("The village")
+## Where the player can walk on the map, and how fast
+@export var ground: MapTerrain
 @export var places: Array[VillagePlace] = []
 @export_group("The start")
+@export var player_look: VisitorLook
 @export var start_gold: int = 20
 @export var start_shapes: Array[EnchantmentShape] = []
 ## What is in the jars on the first day, by the reagent

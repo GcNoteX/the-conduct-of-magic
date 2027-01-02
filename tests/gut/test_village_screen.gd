@@ -2,6 +2,8 @@ extends GutTest
 
 ## The village opening played with the mouse and the keys, the way a player would
 
+const WAIT := 20.0
+
 var screen: VillageScreen
 var session: VillageSession:
 	get:
@@ -20,80 +22,82 @@ func after_each() -> void:
 	Engine.time_scale = 1.0
 
 
-func test_dragging_the_paper_to_the_cord_takes_the_job() -> void:
-	await _wait_for_visitor()
-	var order := session.visitor
-	_drag(screen.shop.paper(), screen.shop.targets()[&"cord"])
-	assert_eq(session.run.orders, [order])
-	assert_null(screen.cursor.held)
+func test_talking_opens_the_inspecting_table() -> void:
+	var visitor := await _somebody()
+	await _talk_to(visitor)
+	assert_eq(screen.current_stage(), screen.inspecting)
+	assert_eq(screen.inspecting.visitor, visitor)
+	_click(_thing_with("They keep waiting"))
+	assert_eq(screen.current_stage(), screen.shop)
+	assert_has(session.run.inside, visitor)
 
 
-func test_dragging_the_paper_back_turns_them_away() -> void:
-	await _wait_for_visitor()
-	_drag(screen.shop.paper(), screen.shop.targets()[&"person"])
+func test_no_sends_them_away() -> void:
+	var visitor := await _somebody()
+	await _talk_to(visitor)
+	_click(_thing_with("Send them away"))
+	assert_eq(screen.current_stage(), screen.shop)
 	assert_eq(session.run.today.turned_away, 1)
-	assert_eq(session.run.orders.size(), 0)
+	assert_null(screen.shop.walker_of(visitor))
 
 
-func test_letting_go_anywhere_else_changes_nothing() -> void:
-	await _wait_for_visitor()
-	var paper := screen.shop.paper()
-	var home := paper.position
-	_press(_middle(paper))
-	_move(Vector2(60, 700))
-	_release(Vector2(60, 700))
-	assert_eq(paper.position, home)
-	assert_true(session.is_deciding())
-
-
-func test_one_click_picks_the_paper_up_and_the_next_gives_it() -> void:
-	await _wait_for_visitor()
-	var at := _middle(screen.shop.paper())
-	_press(at)
-	_release(at)
-	assert_not_null(screen.cursor.held)
-	_press(_middle(screen.shop.targets()[&"cord"]))
-	_release(_middle(screen.shop.targets()[&"cord"]))
-	assert_eq(session.run.orders.size(), 1)
-
-
-func test_the_keys_alone_can_take_a_job() -> void:
-	await _wait_for_visitor()
-	for i in 20:
-		if screen.cursor.held != null:
-			break
-		_act(&"ui_focus_next")
-		if screen.cursor._hovered == screen.shop.paper():
-			_act(&"ui_accept")
-	assert_eq(screen.cursor.held, screen.shop.paper())
-	_act(&"ui_accept")
-	assert_eq(session.run.orders.size(), 1)
-
-
-func test_work_is_opened_from_the_cord_and_handed_over() -> void:
-	await _wait_for_visitor()
-	session.take_order()
-	var order := session.run.orders[0]
-	var slip := _thing_with("Click to enchant")
-	_click(slip)
-	assert_true(screen.enchanting.visible)
+func test_yes_then_the_circle_then_back_to_them() -> void:
+	var visitor := await _somebody()
+	await _talk_to(visitor)
+	_click(_thing_with("Take it"))
+	assert_eq(session.run.job, visitor)
+	_click(screen.shop.circle())
+	await wait_until(func() -> bool: return screen.enchanting.visible, WAIT)
 	assert_false(screen.cursor.is_enabled)
-	screen.enchanting.enchanted.emit(_design(order.shape))
+	screen.enchanting.enchanted.emit(_design(visitor.shape))
 	assert_false(screen.enchanting.visible)
-	assert_true(order.is_finished())
-	await _wait_for_visitor()
-	assert_eq(session.visitor, order)
-	_drag(_ready_item(order), screen.shop.targets()[&"person"])
+	assert_true(visitor.is_finished())
+	_click(screen.shop.walker_of(visitor))
+	await wait_until(func() -> bool: return session.run.job == null, WAIT)
 	assert_eq(session.run.today.handed_over, 1)
 
 
+func test_candles_stand_still_while_talking_and_enchanting() -> void:
+	var visitor := await _somebody()
+	await _talk_to(visitor)
+	var left := visitor.patience
+	await wait_seconds(1.0)
+	assert_eq(visitor.patience, left)
+	_click(_thing_with("Take it"))
+	screen.shop.wants_to_enchant.emit()
+	left = visitor.patience
+	await wait_seconds(1.0)
+	assert_eq(visitor.patience, left)
+	screen.enchanting.step_back()
+	await wait_seconds(1.0)
+	assert_lt(visitor.patience, left)
+
+
+func test_the_keys_alone_can_say_yes() -> void:
+	var visitor := await _somebody()
+	await _choose(screen.shop.walker_of(visitor))
+	await wait_until(func() -> bool: return screen.inspecting.visible, WAIT)
+	await _choose(_thing_with("Take it"))
+	assert_eq(session.run.job, visitor)
+
+
 func test_the_wrong_design_keeps_the_item_open() -> void:
-	await _wait_for_visitor()
-	session.take_order()
-	screen.shop.wants_to_enchant.emit(session.run.orders[0])
+	var visitor := await _somebody()
+	session.take(visitor)
+	screen.shop.wants_to_enchant.emit()
 	screen.enchanting.enchanted.emit(_design(screen.village.weapon_enchantments[0]))
 	assert_true(screen.enchanting.visible)
-	assert_false(session.run.orders[0].is_finished())
+	assert_false(visitor.is_finished())
+
+
+func test_clicking_the_floor_walks_there_instead() -> void:
+	var visitor := await _somebody()
+	screen.shop.go_to(visitor)
+	var to := Vector2(800, 1000)
+	_press(screen.shop.get_global_transform_with_canvas() * to)
+	await wait_until(func() -> bool: return not screen.shop.player.is_walking(), WAIT)
+	assert_almost_eq(screen.shop.player.foot(), to, Vector2.ONE * 30.0)
+	assert_eq(screen.current_stage(), screen.shop)
 
 
 func test_closing_opens_the_village_and_sleeping_starts_day_two() -> void:
@@ -101,19 +105,20 @@ func test_closing_opens_the_village_and_sleeping_starts_day_two() -> void:
 	assert_not_null(screen.shop.page)
 	_click(screen.shop.page)
 	assert_eq(screen.current_stage(), screen.map)
+	screen.map.zoom_by(1)
+	await wait_seconds(1.0)
 	_click(_thing_with("The smith. Not open yet"))
-	assert_eq(screen.current_stage(), screen.map, "the smith isn't open yet")
-	_click(_thing_with("The peddler"))
-	assert_eq(screen.current_stage(), screen.place)
+	assert_false(screen.map.player.is_walking(), "the smith isn't open yet")
+	_click(_thing_with("Go to the peddler"))
+	await wait_until(func() -> bool: return screen.place.visible, WAIT)
 	var gold := session.run.gold
 	_click(_thing_with("Ruby"))
 	assert_lt(session.run.gold, gold)
 	_click(_thing_with("Back to the village"))
 	_click(_thing_with("Go home and sleep"))
-	assert_eq(screen.current_stage(), screen.shop)
+	await wait_until(func() -> bool: return screen.shop.visible, WAIT)
 	assert_eq(session.run.day, 2)
-	await _wait_for_visitor()
-	assert_not_null(screen.shop.paper())
+	await _somebody()
 
 
 func test_every_place_can_be_looked_at() -> void:
@@ -142,12 +147,12 @@ func test_everything_fits_any_screen() -> void:
 
 
 func test_escape_steps_back_one_thing_at_a_time() -> void:
-	await _wait_for_visitor()
-	screen.cursor.hold(screen.shop.paper())
+	var visitor := await _somebody()
+	await _talk_to(visitor)
 	_act(&"ui_cancel", true)
-	assert_null(screen.cursor.held)
-	session.take_order()
-	screen.shop.wants_to_enchant.emit(session.run.orders[0])
+	assert_eq(screen.current_stage(), screen.shop)
+	session.take(visitor)
+	screen.shop.wants_to_enchant.emit()
 	screen.enchanting.step_back()
 	assert_false(screen.enchanting.visible)
 	assert_true(screen.cursor.is_enabled)
@@ -155,18 +160,32 @@ func test_escape_steps_back_one_thing_at_a_time() -> void:
 
 func _to_evening() -> void:
 	while not session.can_close():
-		await _wait_for_visitor()
-		session.turn_away()
-	screen.shop.refresh()
-	_click(screen.shop.targets()[&"sign"])
-	assert_false(session.is_shop_open())
+		session.let_in()
+		session.turn_away(session.run.inside[0])
+	_click(screen.shop.door())
+	await wait_until(func() -> bool: return not session.is_shop_open(), WAIT)
 
 
-func _wait_for_visitor() -> void:
-	await wait_until(func() -> bool: return session.visitor != null, 20.0)
-	await wait_seconds(0.1)
-	# The paper is still sliding in for a moment
-	await wait_seconds(1.0)
+## Waits for the first one to come in
+func _somebody() -> ShopOrder:
+	await wait_until(func() -> bool: return not session.run.inside.is_empty(), WAIT)
+	await wait_process_frames(2)
+	return session.run.inside[0]
+
+
+func _talk_to(visitor: ShopOrder) -> void:
+	_click(screen.shop.walker_of(visitor))
+	await wait_until(func() -> bool: return screen.inspecting.visible, WAIT)
+
+
+## Goes to something with the keys, and picks it
+func _choose(thing: VillageThing) -> void:
+	for i in 30:
+		_act(&"ui_focus_next")
+		if screen.cursor._hovered == thing:
+			_act(&"ui_accept")
+			return
+	fail_test("can't get to " + thing.hint)
 
 
 func _things() -> Array[VillageThing]:
@@ -178,13 +197,6 @@ func _thing_with(hint: String) -> VillageThing:
 		if thing.hint.contains(hint):
 			return thing
 	fail_test("nothing says " + hint)
-	return null
-
-
-func _ready_item(order: ShopOrder) -> VillageThing:
-	for thing in _things():
-		if thing.has_meta(&"order") and thing.get_meta(&"order") == order:
-			return thing
 	return null
 
 
@@ -203,12 +215,6 @@ func _click(thing: VillageThing) -> void:
 	var at := _middle(thing)
 	_press(at)
 	_release(at)
-
-
-func _drag(thing: VillageThing, to: VillageThing) -> void:
-	_press(_middle(thing))
-	_move(_middle(to))
-	_release(_middle(to))
 
 
 func _press(at: Vector2) -> void:

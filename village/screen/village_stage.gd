@@ -4,9 +4,18 @@ extends Control
 ## One picture the player is in, such as the shop, the village or a place in it. It is painted for
 ## one size of screen and scaled as a whole, so everything stays where it was drawn.
 
+## From the notebook: the player wants to save, change settings or leave
+signal wants_menu
+
 const PAINTED := Vector2(1920, 1080)
+const PURSE_AT := Vector2(132, 1060)
+const NOTEBOOK_AT := Vector2(340, 1052)
+const OUTLINE := 12
 
 var session: VillageSession
+
+var _gold: Label
+var _day: Label
 
 
 func _init() -> void:
@@ -25,6 +34,19 @@ func show_session(new_session: VillageSession) -> void:
 
 
 func refresh() -> void:
+	if _gold != null:
+		_gold.text = CandlelitStyles.number(session.run.gold)
+	if _day != null:
+		_day.text = "Day %d" % session.run.day
+
+
+## The player picked a point with nothing on it
+func pick_ground(_at: Vector2) -> void:
+	pass
+
+
+## The player turned the mouse wheel, 1 for further away and -1 for closer
+func zoom_by(_steps: int) -> void:
 	pass
 
 
@@ -51,6 +73,36 @@ func add_thing(texture: Texture2D, stands_at: Vector2, by: float = 1.0) -> Villa
 	out.stand_at(stands_at)
 	add_child(out)
 	return out
+
+
+## Shows what the player has in a corner: the purse with their gold, and the notebook
+func add_keepsakes(art: ShopArt) -> void:
+	var notebook := add_thing(art.notebook, NOTEBOOK_AT)
+	notebook.hint = "Save, settings and leaving"
+	notebook.picked.connect(wants_menu.emit)
+	_day = write_on(notebook, "", Rect2(48, 34, 140, 76), 26)
+	_day.rotation = -0.1
+	add_purse(art, PURSE_AT)
+
+
+func add_purse(art: ShopArt, at: Vector2) -> void:
+	var purse := add_thing(art.purse, at)
+	purse.hint = "What you have"
+	_gold = write_on(purse, "", Rect2(30, 66, 110, 70), 36, CandlelitStyles.BRIGHT_GOLD)
+
+
+## Lays things on a floor over each other by where they stand, the nearest last
+static func sort_by_foot(floor_things: Control) -> void:
+	var all := floor_things.get_children()
+	all.sort_custom(func(a: VillageThing, b: VillageThing) -> bool: return a.foot().y < b.foot().y)
+	for i in all.size():
+		if all[i].get_index() != i:
+			floor_things.move_child(all[i], i)
+
+
+static func outline(label: Label) -> void:
+	label.add_theme_constant_override(&"outline_size", OUTLINE)
+	label.add_theme_color_override(&"font_outline_color", CandlelitStyles.INK)
 
 
 ## Writes on something drawn, inside a part of it, as large as fits

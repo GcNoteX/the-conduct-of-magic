@@ -1,81 +1,99 @@
 [gd_resource type="Resource" script_class="ShopArt" format=3]
 
-[ext_resource type="Texture2D" path="res://village/art/shop_back.webp" id="1_al2q5"]
-[ext_resource type="Texture2D" path="res://village/art/book.webp" id="2_0s10n"]
-[ext_resource type="Texture2D" path="res://village/art/bubble.webp" id="3_w0t26"]
-[ext_resource type="Texture2D" path="res://village/art/cloth.webp" id="4_difti"]
-[ext_resource type="Texture2D" path="res://village/art/counter.webp" id="5_2b60p"]
-[ext_resource type="Script" path="res://village/screen/jar_art.gd" id="6_d3xil"]
-[ext_resource type="Texture2D" path="res://village/art/jar_ruby_0.webp" id="7_mf24a"]
-[ext_resource type="Texture2D" path="res://village/art/jar_ruby_1.webp" id="8_7ss60"]
-[ext_resource type="Texture2D" path="res://village/art/jar_ruby_2.webp" id="9_7rl5h"]
-[ext_resource type="Texture2D" path="res://village/art/jar_ruby_3.webp" id="10_asxrg"]
-[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="11_t36w1"]
-[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_0.webp" id="12_3x1lk"]
-[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_1.webp" id="13_j0kkj"]
-[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_2.webp" id="14_nnwkd"]
-[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_3.webp" id="15_3sni4"]
-[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="16_gnfqo"]
-[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_0.webp" id="17_byo4y"]
-[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_1.webp" id="18_xw2sm"]
-[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_2.webp" id="19_uq40d"]
-[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_3.webp" id="20_awrpq"]
-[ext_resource type="Resource" path="res://enchanting/content/reagents/moonstone.tres" id="21_88ooh"]
-[ext_resource type="Texture2D" path="res://village/art/jar_amber_0.webp" id="22_mu2mu"]
-[ext_resource type="Texture2D" path="res://village/art/jar_amber_1.webp" id="23_hba3u"]
-[ext_resource type="Texture2D" path="res://village/art/jar_amber_2.webp" id="24_bknd2"]
-[ext_resource type="Texture2D" path="res://village/art/jar_amber_3.webp" id="25_p54ft"]
-[ext_resource type="Resource" path="res://enchanting/content/reagents/amber.tres" id="26_2kqn8"]
-[ext_resource type="Texture2D" path="res://village/art/notebook.webp" id="27_gbn48"]
-[ext_resource type="Texture2D" path="res://village/art/paper_garrison.webp" id="28_11dhv"]
-[ext_resource type="Texture2D" path="res://village/art/paper_villager.webp" id="29_epdp4"]
-[ext_resource type="Texture2D" path="res://village/art/purse.webp" id="30_new17"]
-[ext_resource type="Texture2D" path="res://village/art/rule_board.webp" id="31_cr17k"]
-[ext_resource type="Script" path="res://village/screen/shop_art.gd" id="32_if0in"]
-[ext_resource type="Texture2D" path="res://village/art/place_shop.webp" id="33_213ld"]
-[ext_resource type="Texture2D" path="res://village/art/sign_closed.webp" id="34_evwi3"]
-[ext_resource type="Texture2D" path="res://village/art/sign_open.webp" id="35_xljt2"]
-[ext_resource type="Texture2D" path="res://village/art/slip_garrison.webp" id="36_gr5c4"]
-[ext_resource type="Texture2D" path="res://village/art/slip_villager.webp" id="37_iuq6k"]
-[ext_resource type="Texture2D" path="res://village/art/village_back.webp" id="38_hea0j"]
+[ext_resource type="Texture2D" path="res://village/art/room_bench.webp" id="1_asxrg"]
+[ext_resource type="Texture2D" path="res://village/art/room_block.webp" id="2_t36w1"]
+[ext_resource type="Texture2D" path="res://village/art/book.webp" id="3_3x1lk"]
+[ext_resource type="Texture2D" path="res://village/art/bubble.webp" id="4_j0kkj"]
+[ext_resource type="Texture2D" path="res://village/art/candle_0.webp" id="5_nnwkd"]
+[ext_resource type="Texture2D" path="res://village/art/candle_1.webp" id="6_3sni4"]
+[ext_resource type="Texture2D" path="res://village/art/candle_2.webp" id="7_gnfqo"]
+[ext_resource type="Texture2D" path="res://village/art/candle_3.webp" id="8_byo4y"]
+[ext_resource type="Texture2D" path="res://village/art/candle_4.webp" id="9_xw2sm"]
+[ext_resource type="Texture2D" path="res://village/art/card_garrison.webp" id="10_uq40d"]
+[ext_resource type="Texture2D" path="res://village/art/card_villager.webp" id="11_awrpq"]
+[ext_resource type="Texture2D" path="res://village/art/map_ground.webp" id="12_88ooh"]
+[ext_resource type="Script" path="res://village/screen/jar_art.gd" id="13_mu2mu"]
+[ext_resource type="Texture2D" path="res://village/art/jar_ruby_0.webp" id="14_hba3u"]
+[ext_resource type="Texture2D" path="res://village/art/jar_ruby_1.webp" id="15_bknd2"]
+[ext_resource type="Texture2D" path="res://village/art/jar_ruby_2.webp" id="16_p54ft"]
+[ext_resource type="Texture2D" path="res://village/art/jar_ruby_3.webp" id="17_2kqn8"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/ruby.tres" id="18_gbn48"]
+[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_0.webp" id="19_11dhv"]
+[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_1.webp" id="20_epdp4"]
+[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_2.webp" id="21_new17"]
+[ext_resource type="Texture2D" path="res://village/art/jar_sapphire_3.webp" id="22_cr17k"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/sapphire.tres" id="23_if0in"]
+[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_0.webp" id="24_213ld"]
+[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_1.webp" id="25_evwi3"]
+[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_2.webp" id="26_xljt2"]
+[ext_resource type="Texture2D" path="res://village/art/jar_moonstone_3.webp" id="27_gr5c4"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/moonstone.tres" id="28_iuq6k"]
+[ext_resource type="Texture2D" path="res://village/art/jar_amber_0.webp" id="29_hea0j"]
+[ext_resource type="Texture2D" path="res://village/art/jar_amber_1.webp" id="30_feabb"]
+[ext_resource type="Texture2D" path="res://village/art/jar_amber_2.webp" id="31_w8iv5"]
+[ext_resource type="Texture2D" path="res://village/art/jar_amber_3.webp" id="32_t14r1"]
+[ext_resource type="Resource" path="res://enchanting/content/reagents/amber.tres" id="33_poy42"]
+[ext_resource type="Texture2D" path="res://village/art/mat.webp" id="34_7hxnj"]
+[ext_resource type="Texture2D" path="res://village/art/notebook.webp" id="35_c5h77"]
+[ext_resource type="Texture2D" path="res://village/art/paper_villager.webp" id="36_h8q5h"]
+[ext_resource type="Texture2D" path="res://village/art/plaque_later.webp" id="37_vbae3"]
+[ext_resource type="Texture2D" path="res://village/art/plaque_no.webp" id="38_wbd0k"]
+[ext_resource type="Texture2D" path="res://village/art/plaque_yes.webp" id="39_vkjc6"]
+[ext_resource type="Texture2D" path="res://village/art/purse.webp" id="40_q80fy"]
+[ext_resource type="Texture2D" path="res://village/art/room_back.webp" id="41_r82qf"]
+[ext_resource type="Texture2D" path="res://village/art/rulebook.webp" id="42_8ux3g"]
+[ext_resource type="Script" path="res://village/screen/shop_art.gd" id="43_4uaqt"]
+[ext_resource type="Texture2D" path="res://village/art/map_shop.webp" id="44_ha88p"]
+[ext_resource type="Texture2D" path="res://village/art/room_table.webp" id="45_ktt25"]
+[ext_resource type="Texture2D" path="res://village/art/table_front.webp" id="46_vrpvf"]
+[ext_resource type="Texture2D" path="res://village/art/table_window.webp" id="47_3ct7v"]
 
-[sub_resource type="Resource" id="Resource_feabb"]
-script = ExtResource("6_d3xil")
-reagent = ExtResource("11_t36w1")
-levels = Array[Texture2D]([ExtResource("7_mf24a"), ExtResource("8_7ss60"), ExtResource("9_7rl5h"), ExtResource("10_asxrg")])
+[sub_resource type="Resource" id="Resource_70ag1"]
+script = ExtResource("13_mu2mu")
+reagent = ExtResource("18_gbn48")
+levels = Array[Texture2D]([ExtResource("14_hba3u"), ExtResource("15_bknd2"), ExtResource("16_p54ft"), ExtResource("17_2kqn8")])
 
-[sub_resource type="Resource" id="Resource_w8iv5"]
-script = ExtResource("6_d3xil")
-reagent = ExtResource("16_gnfqo")
-levels = Array[Texture2D]([ExtResource("12_3x1lk"), ExtResource("13_j0kkj"), ExtResource("14_nnwkd"), ExtResource("15_3sni4")])
+[sub_resource type="Resource" id="Resource_0oghh"]
+script = ExtResource("13_mu2mu")
+reagent = ExtResource("23_if0in")
+levels = Array[Texture2D]([ExtResource("19_11dhv"), ExtResource("20_epdp4"), ExtResource("21_new17"), ExtResource("22_cr17k")])
 
-[sub_resource type="Resource" id="Resource_t14r1"]
-script = ExtResource("6_d3xil")
-reagent = ExtResource("21_88ooh")
-levels = Array[Texture2D]([ExtResource("17_byo4y"), ExtResource("18_xw2sm"), ExtResource("19_uq40d"), ExtResource("20_awrpq")])
+[sub_resource type="Resource" id="Resource_5l76v"]
+script = ExtResource("13_mu2mu")
+reagent = ExtResource("28_iuq6k")
+levels = Array[Texture2D]([ExtResource("24_213ld"), ExtResource("25_evwi3"), ExtResource("26_xljt2"), ExtResource("27_gr5c4")])
 
-[sub_resource type="Resource" id="Resource_poy42"]
-script = ExtResource("6_d3xil")
-reagent = ExtResource("26_2kqn8")
-levels = Array[Texture2D]([ExtResource("22_mu2mu"), ExtResource("23_hba3u"), ExtResource("24_bknd2"), ExtResource("25_p54ft")])
+[sub_resource type="Resource" id="Resource_tld5i"]
+script = ExtResource("13_mu2mu")
+reagent = ExtResource("33_poy42")
+levels = Array[Texture2D]([ExtResource("29_hea0j"), ExtResource("30_feabb"), ExtResource("31_w8iv5"), ExtResource("32_t14r1")])
 
 [resource]
-script = ExtResource("32_if0in")
-back = ExtResource("1_al2q5")
-counter = ExtResource("5_2b60p")
-bubble = ExtResource("3_w0t26")
-rule_board = ExtResource("31_cr17k")
-sign_open = ExtResource("35_xljt2")
-sign_closed = ExtResource("34_evwi3")
-paper_villager = ExtResource("29_epdp4")
-paper_garrison = ExtResource("28_11dhv")
-slip_villager = ExtResource("37_iuq6k")
-slip_garrison = ExtResource("36_gr5c4")
-cloth = ExtResource("4_difti")
-purse = ExtResource("30_new17")
-notebook = ExtResource("27_gbn48")
-book = ExtResource("2_0s10n")
-jars = Array[ExtResource("6_d3xil")]([SubResource("Resource_feabb"), SubResource("Resource_w8iv5"), SubResource("Resource_t14r1"), SubResource("Resource_poy42")])
-village = ExtResource("38_hea0j")
-shop_building = ExtResource("33_213ld")
-shop_position = Vector2(470, 205)
+script = ExtResource("43_4uaqt")
+room = ExtResource("41_r82qf")
+table = ExtResource("45_ktt25")
+table_position = Vector2(786, 306)
+block = ExtResource("2_t36w1")
+block_position = Vector2(268, 571)
+bench = ExtResource("1_asxrg")
+bench_position = Vector2(1509, 897)
+jars = Array[ExtResource("13_mu2mu")]([SubResource("Resource_70ag1"), SubResource("Resource_0oghh"), SubResource("Resource_5l76v"), SubResource("Resource_tld5i")])
+candles = Array[Texture2D]([ExtResource("5_nnwkd"), ExtResource("6_3sni4"), ExtResource("7_gnfqo"), ExtResource("8_byo4y"), ExtResource("9_xw2sm")])
+purse = ExtResource("40_q80fy")
+notebook = ExtResource("35_c5h77")
+page = ExtResource("36_h8q5h")
+table_front = ExtResource("46_vrpvf")
+table_window = ExtResource("47_3ct7v")
+bubble = ExtResource("4_j0kkj")
+mat = ExtResource("34_7hxnj")
+rulebook = ExtResource("42_8ux3g")
+card_villager = ExtResource("11_awrpq")
+card_garrison = ExtResource("10_uq40d")
+plaque_yes = ExtResource("39_vkjc6")
+plaque_no = ExtResource("38_wbd0k")
+plaque_later = ExtResource("37_vbae3")
+book = ExtResource("3_3x1lk")
+ground = ExtResource("12_88ooh")
+shop_building = ExtResource("44_ha88p")
+shop_position = Vector2(754, 455)
+shop_door = Vector2(975, 850)

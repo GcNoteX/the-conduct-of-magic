@@ -1,25 +1,19 @@
 class_name VillageSession
 extends RefCounted
 
-## One run of the village and the rules of it: who is at the counter, taking and refusing orders,
-## handing over, and what can be done once the shop is closed. The enchanting is in
-## VillageWorkbench. It knows nothing about the screen, so tests and bots can play it too.
+## One run of the village and the rules of it: who is in the shop and how long they will wait,
+## saying yes or no, handing over, and what can be done once the shop is closed. The enchanting is
+## in VillageWorkbench. It knows nothing about the screen, so tests and bots can play it too.
 
 signal changed
-## Somebody came to the counter, or left it if `visitor` is null
-signal visitor_changed
+signal visitor_came(visitor: ShopOrder)
+signal visitor_left(visitor: ShopOrder)
+signal said(visitor: ShopOrder, text: String)
 ## Something the player should be told
 signal announced(text: String)
 
-## How many orders fit on the cord
-const MOST_ORDERS := 6
-
 var village: VillageDefinition
 var run: VillageRun
-## Who is at the counter: somebody new, or somebody collecting what they ordered
-var visitor: ShopOrder
-## What the visitor just said
-var speech := ""
 var bench: VillageWorkbench
 
 
@@ -33,95 +27,114 @@ func _init(new_village: VillageDefinition, new_run: VillageRun = null, luck: int
 	bench.changed.connect(changed.emit)
 
 
-# At the counter
+# In the shop
 
 
 func is_shop_open() -> bool:
 	return run.stage == VillageRun.Stage.SHOP
 
 
-## Lets in whoever is next: first people with something to collect, then somebody new
-func call_next() -> void:
-	if visitor != null or not is_shop_open():
+## Lets time pass for everybody who is waiting. Somebody who waited too long leaves, and takes
+## what they brought along.
+func wait(seconds: float) -> void:
+	if not is_shop_open():
 		return
-	for order in run.orders:
-		if order.is_finished():
-			visitor = order
-			speech = _one_of(village.collecting_words)
-			break
-	if visitor == null and not run.queue.is_empty():
-		visitor = run.queue[0]
-		speech = visitor.words
-	if visitor != null:
-		visitor_changed.emit()
-		changed.emit()
+	for visitor: ShopOrder in run.inside.duplicate():
+		visitor.patience -= seconds
+		if visitor.patience <= 0.0:
+			run.today.gave_up += 1
+			if visitor == run.job:
+				announced.emit(
+					(
+						"%s left and took the %s along."
+						% [visitor.person_name, visitor.goods.display_name.to_lower()]
+					)
+				)
+			_leave(visitor, village.gave_up_words)
 
 
-func is_collecting() -> bool:
-	return visitor != null and visitor in run.orders
+func has_room() -> bool:
+	return run.inside.size() < village.most_inside
 
 
-## Whether the visitor's order is on the counter, waiting for an answer
-func is_deciding() -> bool:
-	return visitor != null and not is_collecting()
-
-
-func is_cord_full() -> bool:
-	return run.orders.size() >= MOST_ORDERS
-
-
-func take_order() -> void:
-	if not is_deciding():
+## The next one comes in, if there is room
+func let_in() -> void:
+	if not is_shop_open() or run.queue.is_empty() or not has_room():
 		return
-	if is_cord_full():
-		announced.emit("There’s no room on the cord. Finish something first.")
-		return
-	var order := visitor
+	var visitor: ShopOrder = run.queue.pop_front()
+	visitor.patience = village.patience_seconds
+	run.inside.append(visitor)
+	visitor_came.emit(visitor)
+	changed.emit()
+
+
+## How much longer they will wait, from 1 down to 0
+func patience_left(visitor: ShopOrder) -> float:
+	return clampf(visitor.patience / village.patience_seconds, 0.0, 1.0)
+
+
+## What keeps the player from saying yes, or nothing
+func why_not(visitor: ShopOrder) -> String:
+	if visitor == run.job:
+		return "You already said yes."
+	if run.job != null:
+		return (
+			"Finish %s’s %s first." % [run.job.person_name, run.job.goods.display_name.to_lower()]
+		)
+	if not bench.has_item_for(visitor):
+		return "You don’t have %s. The smith does." % visitor.goods.counted(1)
+	return ""
+
+
+## Says yes: the player gets what they brought. They start waiting all over again.
+func take(visitor: ShopOrder) -> bool:
+	if visitor not in run.inside or not why_not(visitor).is_empty():
+		return false
 	for rule in village.rules:
-		if rule.is_broken_by(order):
+		if rule.is_broken_by(visitor):
 			run.today.rules_broken += 1
 			run.today.fines += rule.fine
-	run.orders.append(order)
-	run.queue.erase(order)
-	_say_goodbye(village.taken_words)
+	visitor.patience = village.patience_seconds
+	visitor.is_taken = true
+	said.emit(visitor, _one_of(village.taken_words))
+	changed.emit()
+	return true
 
 
-func turn_away() -> void:
-	if not is_deciding():
+## Says no. That can still be done after a yes, as long as nothing is on the item.
+func turn_away(visitor: ShopOrder) -> void:
+	if visitor not in run.inside or visitor.is_finished():
 		return
 	run.today.turned_away += 1
-	if not breaks_a_rule(visitor):
+	if not breaks_a_rule(visitor) and bench.has_item_for(visitor):
 		run.today.missed += 1
-	run.queue.erase(visitor)
-	_say_goodbye(village.refused_words)
+	_leave(visitor, village.refused_words)
 
 
-func breaks_a_rule(order: ShopOrder) -> bool:
-	return village.rules.any(func(r: OrderRule) -> bool: return r.is_broken_by(order))
+func breaks_a_rule(visitor: ShopOrder) -> bool:
+	return village.rules.any(func(r: OrderRule) -> bool: return r.is_broken_by(visitor))
 
 
-## Hands a finished item over. Returns whether it was the right one.
-func hand_over(order: ShopOrder) -> bool:
-	if not is_collecting() or not order.is_finished():
+## Gives somebody the finished item. Returns whether it was theirs.
+func hand_over(visitor: ShopOrder) -> bool:
+	if run.job == null or not run.job.is_finished():
 		return false
-	if order != visitor:
-		speech = "That isn’t mine."
-		changed.emit()
+	if visitor != run.job:
+		said.emit(visitor, "That isn’t mine.")
 		return false
-	run.gold += order.price
-	run.today.earned += order.price
+	run.gold += visitor.price
+	run.today.earned += visitor.price
 	run.today.handed_over += 1
-	run.orders.erase(order)
-	_say_goodbye(village.thanks_words)
+	_leave(visitor, village.thanks_words)
 	return true
 
 
 # The end of the day, and the village
 
 
-## The shop closes once nobody is waiting, whether or not every order is done
+## The shop closes once everybody has been and gone
 func can_close() -> bool:
-	return is_shop_open() and visitor == null and run.queue.is_empty() and not _has_finished()
+	return is_shop_open() and run.queue.is_empty() and run.inside.is_empty()
 
 
 func close_shop() -> void:
@@ -195,7 +208,7 @@ func learn(lesson: LessonDefinition) -> bool:
 	return true
 
 
-## Without reagents or the gold for any, no order could be done
+## Without reagents or the gold for any, nothing could be done for anybody
 func _is_stuck() -> bool:
 	var add := func(sum: int, count: int) -> int: return sum + count
 	var left: int = run.reagents.values().reduce(add, 0)
@@ -203,14 +216,10 @@ func _is_stuck() -> bool:
 	return run.gold < village.handout_below and left < given
 
 
-func _has_finished() -> bool:
-	return run.orders.any(func(o: ShopOrder) -> bool: return o.is_finished())
-
-
-func _say_goodbye(words: PackedStringArray) -> void:
-	speech = _one_of(words)
-	visitor = null
-	visitor_changed.emit()
+func _leave(visitor: ShopOrder, words: PackedStringArray) -> void:
+	run.inside.erase(visitor)
+	said.emit(visitor, _one_of(words))
+	visitor_left.emit(visitor)
 	changed.emit()
 
 
@@ -231,4 +240,5 @@ func _new_run(luck: int) -> VillageRun:
 func _start_day() -> void:
 	run.stage = VillageRun.Stage.SHOP
 	run.today = DayNotes.new()
+	run.inside.clear()
 	run.queue = VisitorMaker.new(village).make_day(run.day, run.luck, run.shapes)
